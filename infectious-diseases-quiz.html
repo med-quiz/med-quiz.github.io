@@ -228,6 +228,14 @@
   .weight-vhigh { background: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error); }
   .weight-high { background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); }
   .weight-med { background: color-mix(in srgb, var(--chart-2) 15%, transparent); color: var(--chart-2); }
+  .rag-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted-foreground); cursor: pointer; transition: all 140ms ease; }
+  .rag-pill.on { border-color: color-mix(in srgb, var(--primary) 55%, var(--border)); background: color-mix(in srgb, var(--primary) 13%, var(--card)); color: var(--primary); }
+  .rag-sources { margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--border); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .rag-src-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted-foreground); margin-right: 2px; }
+  .rag-src-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); text-decoration: none; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rag-src-chip.slide { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); color: var(--success); }
+  .rag-src-chip.web { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); color: var(--primary); }
+  .rag-src-chip.web:hover { background: color-mix(in srgb, var(--primary) 12%, var(--card)); text-decoration: underline; }
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -569,6 +577,13 @@
     <span id="aiChatLangLbl" class="text-[var(--muted-foreground)] font-semibold">Reply Language</span>
     <select id="chatLangSelect" class="lang-pill-select" style="max-width:190px;"></select>
   </div>
+  <div class="px-3.5 py-1.5 border-b border-[var(--border)] bg-[var(--content)] flex items-center justify-between gap-2 text-[10.5px]">
+    <span id="aiRagLbl" class="text-[var(--muted-foreground)] font-semibold">Hybrid RAG</span>
+    <div class="flex items-center gap-1.5">
+      <button id="ragSlideToggle" type="button" class="rag-pill on" title="Retrieve verbatim excerpts from your 37 IUHW lecture slides &amp; まとめ guides">Slides: ON</button>
+      <button id="ragWebToggle" type="button" class="rag-pill on" title="Live Web RAG (AMBOSS, NCBI/StatPearls/PubMed, Bootcamp, Sketchy)">Web: ON</button>
+    </div>
+  </div>
   <div id="aiChatMessages" class="flex-1 overflow-y-auto pill-scroll p-3.5 flex flex-col gap-2.5 bg-[var(--card)]"></div>
   <div class="px-3 py-2 border-t border-[var(--border)] bg-[var(--content)] flex items-center gap-1.5 overflow-x-auto pill-scroll">
     <button id="aiChipCompare" type="button" class="ai-chip" data-ai-quick-key="compare">Compare options</button>
@@ -626,6 +641,7 @@ const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = new Proxy({}, {
   get: function(_, k) { return (typeof k === 'string' && MATOME_CLIP_LABELS[k]) ? ('./clips/' + k + '.jpg') : undefined; }
 });
+
 
 
 
@@ -2494,28 +2510,49 @@ const MATOME_CLIPS = new Proxy({}, {
       });
     }
     let lastErr = 'Unknown error';
-    for (const model of models) {
-      try {
-        const payload = JSON.parse(JSON.stringify(bodyObj));
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          lastErr = (data && data.error && data.error.message) ? `${model}: ${data.error.message}` : `${model}: HTTP ${res.status}`;
-          if (res.status === 400 && /API key not valid/i.test(lastErr)) throw new Error(lastErr);
-          continue;
+    async function tryModels(withTools) {
+      for (const model of models) {
+        try {
+          const payload = JSON.parse(JSON.stringify(bodyObj));
+          if (!withTools) delete payload.tools;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            lastErr = (data && data.error && data.error.message) ? `${model}: ${data.error.message}` : `${model}: HTTP ${res.status}`;
+            if (res.status === 400 && /API key not valid/i.test(lastErr)) throw new Error(lastErr);
+            continue;
+          }
+          const cand = data.candidates && data.candidates[0];
+          const parts = (cand && cand.content && cand.content.parts) || [];
+          const txt = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('\n').trim();
+          const rawChunks = (cand && cand.groundingMetadata && Array.isArray(cand.groundingMetadata.groundingChunks)) ? cand.groundingMetadata.groundingChunks : [];
+          const webSources = [];
+          const seenUri = new Set();
+          rawChunks.forEach(ch => {
+            if (ch && ch.web && ch.web.uri && !seenUri.has(ch.web.uri)) {
+              seenUri.add(ch.web.uri);
+              webSources.push({ title: ch.web.title || ch.web.uri, uri: ch.web.uri });
+            }
+          });
+          if (txt) return { text: txt, model, webSources, usedWebRag: !!withTools && !!(bodyObj && bodyObj.tools) };
+          lastErr = `${model}: Empty response`;
+        } catch (e) {
+          lastErr = e.message || String(e);
+          if (/API key not valid/i.test(lastErr)) throw e;
         }
-        const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-        const txt = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('\n').trim();
-        if (txt) return { text: txt, model };
-        lastErr = `${model}: Empty response`;
-      } catch (e) {
-        lastErr = e.message || String(e);
-        if (/API key not valid/i.test(lastErr)) break;
       }
+      return null;
+    }
+    const first = await tryModels(true);
+    if (first) return first;
+    // Graceful fallback: if Google Search Grounding tools were rejected by quota/model, retry with Slide RAG only!
+    if (bodyObj && bodyObj.tools) {
+      const fallback = await tryModels(false);
+      if (fallback) return fallback;
     }
     throw new Error(lastErr);
   }
@@ -2770,7 +2807,107 @@ const MATOME_CLIPS = new Proxy({}, {
     $('aiChatMessages').innerHTML = `<div class="ai-msg-bot">${t.cleared(q ? q.id : 'this question')}</div>`;
   });
 
-  async function sendAiChat(userText) {
+    // ---- HYBRID RAG ENGINE (Client-side BM25 Slide Retriever + Live Web RAG Grounding) ----
+    const RAG_SLIDE_KEY = 'iuhw_rag_slide_on';
+    const RAG_WEB_KEY = 'iuhw_rag_web_on';
+    let ragSlideOn = true, ragWebOn = true;
+    try {
+      const s1 = localStorage.getItem(RAG_SLIDE_KEY); if (s1 !== null) ragSlideOn = s1 === '1';
+      const s2 = localStorage.getItem(RAG_WEB_KEY); if (s2 !== null) ragWebOn = s2 === '1';
+    } catch(e) {}
+
+    const ragDomainCache = {};
+    const RAG_STOP = new Set(['the','and','for','with','that','this','from','are','was','were','which','what','why','how','does','can','not','you','your','all','about','into','have','has','had','but','more','than','most','only','also','one','two','three','following','patient','presents','years','year','old','man','woman','cua','cho','voi','nhung','cac','trong','khi','nao','sao','tai','giai','thich']);
+
+    function ragTokenize(str) {
+      return String(str || '').toLowerCase()
+        .replace(/[^a-z0-9\u00c0-\u024f\u1e00-\u1eff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0e80-\u0eff]+/g, ' ')
+        .split(/\s+/).filter(w => w.length >= 2 && !RAG_STOP.has(w));
+    }
+
+    async function loadRagDomain(domId) {
+      if (!domId) return [];
+      if (ragDomainCache[domId]) return ragDomainCache[domId];
+      try {
+        const res = await fetch(`./rag/${domId}.json`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        ragDomainCache[domId] = Array.isArray(data) ? data : [];
+        return ragDomainCache[domId];
+      } catch(e) { return []; }
+    }
+
+    async function retrieveSlideRag(q, userQuery, topK) {
+      if (!q) return [];
+      const dom = DOMAINS.find(d => d.blocks.includes(q._blockId));
+      const domId = dom ? dom.id : (state.activeDomainId || 'overview');
+      const chunks = await loadRagDomain(domId);
+      if (!chunks.length) return [];
+      const qTokens = ragTokenize(`${userQuery} ${q.topicTag || ''} ${q.prompt || ''} ${(q.options || []).join(' ')}`);
+      const uniqueQ = [...new Set(qTokens)];
+      const userTokSet = new Set(ragTokenize(userQuery));
+      if (!uniqueQ.length) {
+        return chunks.filter(c => c.b === q._blockId).slice(0, topK);
+      }
+      // Compute DF across domain chunks
+      const N = chunks.length;
+      const df = {};
+      const chunkToks = chunks.map(c => {
+        const toks = ragTokenize(`${c.l || ''} ${c.t || ''}`);
+        const seen = new Set(toks);
+        seen.forEach(w => { df[w] = (df[w] || 0) + 1; });
+        return { toks, len: toks.length || 1 };
+      });
+      const avgLen = chunkToks.reduce((a, b) => a + b.len, 0) / Math.max(N, 1);
+      const k1 = 1.5, bParam = 0.75;
+      const scored = chunks.map((c, idx) => {
+        const ct = chunkToks[idx];
+        const tf = {};
+        ct.toks.forEach(w => { tf[w] = (tf[w] || 0) + 1; });
+        let score = 0;
+        uniqueQ.forEach(w => {
+          const f = tf[w] || 0;
+          if (!f) return;
+          const idf = Math.log(1 + (N - (df[w] || 0) + 0.5) / ((df[w] || 0) + 0.5));
+          const bm25 = idf * ((f * (k1 + 1)) / (f + k1 * (1 - bParam + bParam * (ct.len / avgLen))));
+          score += userTokSet.has(w) ? bm25 * 2.0 : bm25;
+        });
+        if (c.b === q._blockId) score = (score + 1.2) * 2.4;
+        return { c, score };
+      });
+      scored.sort((a, b) => b.score - a.score);
+      return scored.slice(0, topK).filter(x => x.score > 0).map(x => x.c);
+    }
+
+    function syncRagToggleUi() {
+      const sBtn = $('ragSlideToggle');
+      const wBtn = $('ragWebToggle');
+      if (sBtn) {
+        sBtn.classList.toggle('on', ragSlideOn);
+        sBtn.textContent = ragSlideOn ? 'Slides: ON' : 'Slides: OFF';
+      }
+      if (wBtn) {
+        wBtn.classList.toggle('on', ragWebOn);
+        wBtn.textContent = ragWebOn ? 'Web: ON' : 'Web: OFF';
+      }
+    }
+    syncRagToggleUi();
+    if ($('ragSlideToggle')) {
+      $('ragSlideToggle').addEventListener('click', () => {
+        ragSlideOn = !ragSlideOn;
+        try { localStorage.setItem(RAG_SLIDE_KEY, ragSlideOn ? '1' : '0'); } catch(e) {}
+        syncRagToggleUi();
+      });
+    }
+    if ($('ragWebToggle')) {
+      $('ragWebToggle').addEventListener('click', () => {
+        ragWebOn = !ragWebOn;
+        try { localStorage.setItem(RAG_WEB_KEY, ragWebOn ? '1' : '0'); } catch(e) {}
+        syncRagToggleUi();
+      });
+    }
+
+    async function sendAiChat(userText) {
     const txt = (userText || '').trim();
     if (!txt) return;
     const key = getGeminiKey();
@@ -2787,9 +2924,19 @@ const MATOME_CLIPS = new Proxy({}, {
 
     const bDiv = document.createElement('div');
     bDiv.className = 'ai-msg-bot';
-    bDiv.textContent = uiT.thinking;
+    bDiv.textContent = (ragSlideOn || ragWebOn) ? `${uiT.thinking} (RAG)` : uiT.thinking;
     msgWrap.appendChild(bDiv);
     msgWrap.scrollTop = msgWrap.scrollHeight;
+
+    // 1. Retrieve verbatim IUHW lecture slide / まとめ chunks via client-side BM25 RAG
+    let slideHits = [];
+    if (ragSlideOn && q) {
+      slideHits = await retrieveSlideRag(q, txt, 5);
+    }
+    const slideRagBlock = slideHits.length
+      ? `\n\nRETRIEVED IUHW LECTURE SLIDE & まとめ EXCERPTS (PRIMARY EXAM SOURCE OF TRUTH):\n` +
+        slideHits.map((c, i) => `[S${i + 1}: ${c.l}]\n${c.t.slice(0, 820)}`).join('\n---\n')
+      : '';
 
     const rec = q ? state.answers[q.id] : null;
     const letters = ['A','B','C','D','E','F'];
@@ -2822,7 +2969,8 @@ const MATOME_CLIPS = new Proxy({}, {
       `Explanation: ${q.explanation || ''}\n` +
       (optDetailsText ? `Slide-Verified Option Breakdown:\n${optDetailsText}\n` : '') +
       (q.studyRef ? `Lecture Reference: ${q.studyRef}` : '') +
-      termAnchor
+      termAnchor +
+      slideRagBlock
     ) : 'No question loaded.';
 
     const allowedLangs = 'English, Vietnamese (Tiếng Việt), Japanese (日本語), Korean (한국어), Simplified Chinese (中文), or Lao (ພາສາລາວ)';
@@ -2830,25 +2978,53 @@ const MATOME_CLIPS = new Proxy({}, {
       ? `Reply strictly in the SAME language the student wrote in (supported i18n languages: ${allowedLangs}; if the message is ambiguous or another language, reply in ${getLangName(uiLang)}). Follow that language's standard national medical terminology and include the original English clinical term in parentheses on first mention when replying in a non-English language.`
       : `Reply STRICTLY in ${getLangName(chatLang)}. ${(CHAT_I18N[chatLang] || CHAT_I18N.en).medGuide}`;
 
+    const webRagRule = ragWebOn
+      ? `2. WEB RAG GROUNDING: You have live Google Search enabled. When verifying mechanisms, mnemonics, or clinical details beyond the IUHW slides, prioritize authoritative medical sources: **NCBI / StatPearls / PubMed (ncbi.nlm.nih.gov)**, **AMBOSS (amboss.com)**, **Med School Bootcamp (bootcamp.com)**, **Sketchy Medical (sketchy.com)**, and **CDC / IDSA**. Always clearly separate **IUHW Slide Exam Points** from **Supplemental Web Reference (AMBOSS / NCBI / Bootcamp / Sketchy)**.`
+      : `2. If the student asks beyond the slide content, give accurate evidence-based medicine (AMBOSS / NCBI StatPearls / Bootcamp / Sketchy / Lippincott) and clearly distinguish lecture exam points from extra clinical context.`;
+
     const sysPrompt =
-      `You are a board-certified Infectious Diseases & Microbiology medical school tutor for an IUHW medical student.\n` +
+      `You are a board-certified Infectious Diseases & Microbiology medical school tutor with Hybrid RAG for an IUHW medical student.\n` +
       `ACCURACY & GROUNDING RULES:\n` +
-      `1. Ground your explanation FIRST in the provided IUHW slide-verified Question, Core Takeaway, and Option Breakdown. Never contradict the verified answer key or invent lab values/facts.\n` +
-      `2. If the student asks beyond the slide content, give accurate evidence-based medicine (Harrison's / Lippincott / CDC / IDSA) and clearly distinguish lecture exam points from extra clinical context.\n` +
-      `3. Keep exact Latin organism binomials (italicized), drug names, units, and diagnostic thresholds.\n` +
+      `1. SLIDE RAG PRIORITY: Ground your explanation FIRST in the retrieved IUHW Lecture Slide & まとめ excerpts and the verified Question/Option Breakdown below. Cite exact slide/page refs when used (e.g., [L37 まとめ p.2]). Never contradict the verified answer key.\n` +
+      `${webRagRule}\n` +
+      `3. Keep exact Latin organism binomials (*italicized*), drug names, units, and diagnostic thresholds.\n` +
       `4. Be clear, concise, structured (short bullet points + **bold** key terms), and high-yield.\n` +
       `5. LANGUAGE RULE: ${langRule}\n\n${ctxText}`;
 
     const nextContents = chatHistory.concat([{ role: 'user', parts: [{ text: txt }] }]).slice(-10);
+    const reqBody = {
+      systemInstruction: { parts: [{ text: sysPrompt }] },
+      contents: nextContents,
+      generationConfig: { temperature: 0.2 }
+    };
+    if (ragWebOn) reqBody.tools = [{ google_search: {} }];
+
     try {
-      const r = await callGeminiRobust(key, {
-        systemInstruction: { parts: [{ text: sysPrompt }] },
-        contents: nextContents,
-        generationConfig: { temperature: 0.2 }
-      }, true);
+      const r = await callGeminiRobust(key, reqBody, true);
       chatHistory.push({ role: 'user', parts: [{ text: txt }] });
       chatHistory.push({ role: 'model', parts: [{ text: r.text }] });
-      bDiv.innerHTML = renderChatMarkdown(r.text);
+      let html = renderChatMarkdown(r.text);
+
+      // Render Hybrid RAG Citation Pills (Slide Excerpts + Live Web Links)
+      const chips = [];
+      if (slideHits.length) {
+        slideHits.slice(0, 3).forEach(c => {
+          const shortLbl = `${c.b} · p.${c.p}`;
+          chips.push(`<span class="rag-src-chip slide" title="${escapeHtml(c.l)}">Slide: ${escapeHtml(shortLbl)}</span>`);
+        });
+      }
+      if (Array.isArray(r.webSources) && r.webSources.length) {
+        r.webSources.slice(0, 4).forEach(w => {
+          let host = w.title;
+          try { host = new URL(w.uri).hostname.replace(/^www\./, ''); } catch(e) {}
+          const label = w.title && w.title.length <= 28 ? w.title : host;
+          chips.push(`<a class="rag-src-chip web" href="${escapeHtml(w.uri)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(w.title || w.uri)}">Web: ${escapeHtml(label)}</a>`);
+        });
+      }
+      if (chips.length) {
+        html += `<div class="rag-sources"><span class="rag-src-lbl">RAG Sources</span>${chips.join('')}</div>`;
+      }
+      bDiv.innerHTML = html;
     } catch(e) {
       bDiv.textContent = 'Error: ' + e.message + ' — click "API Key" above to test or update your Gemini key.';
     }
