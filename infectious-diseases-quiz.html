@@ -556,8 +556,8 @@
 <aside id="aiChatDrawer" aria-label="AI Medical Tutor">
   <div class="p-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2 bg-[var(--card)]">
     <div class="min-w-0">
-      <div class="text-xs font-bold flex items-center gap-1.5">AI Medical Tutor <span id="aiChatCtxBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--primary)]">Q</span></div>
-      <div class="text-[11px] text-[var(--muted-foreground)] truncate">Gemini · Ask in any language</div>
+      <div class="text-xs font-bold flex items-center gap-1.5"><span id="aiChatTitle">AI Medical Tutor</span> <span id="aiChatCtxBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--primary)]">Q</span></div>
+      <div id="aiChatSub" class="text-[11px] text-[var(--muted-foreground)] truncate">Gemini · EN / VI / JA / KO / 中文 / ລາວ</div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
       <button id="aiKeySettingsBtn" type="button" class="text-[11px] px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)]" title="Set Gemini API Key">API Key</button>
@@ -566,17 +566,17 @@
     </div>
   </div>
   <div class="px-3.5 py-2 border-b border-[var(--border)] bg-[var(--content)] flex items-center justify-between gap-2 text-[11px]">
-    <span class="text-[var(--muted-foreground)] font-semibold">Reply Language</span>
+    <span id="aiChatLangLbl" class="text-[var(--muted-foreground)] font-semibold">Reply Language</span>
     <select id="chatLangSelect" class="lang-pill-select" style="max-width:190px;"></select>
   </div>
   <div id="aiChatMessages" class="flex-1 overflow-y-auto pill-scroll p-3.5 flex flex-col gap-2.5 bg-[var(--card)]"></div>
   <div class="px-3 py-2 border-t border-[var(--border)] bg-[var(--content)] flex items-center gap-1.5 overflow-x-auto pill-scroll">
-    <button type="button" class="ai-chip" data-ai-quick="Explain clearly why the correct answer is right and why the other options are wrong.">Compare options</button>
-    <button type="button" class="ai-chip" data-ai-quick="Give me a concise, memorable medical mnemonic for this concept.">Mnemonic</button>
-    <button type="button" class="ai-chip" data-ai-quick="Summarize the #1 high-yield exam pearl for this question in 2-3 bullet points.">Exam pearl</button>
+    <button id="aiChipCompare" type="button" class="ai-chip" data-ai-quick-key="compare">Compare options</button>
+    <button id="aiChipMnemonic" type="button" class="ai-chip" data-ai-quick-key="mnemonic">Mnemonic</button>
+    <button id="aiChipPearl" type="button" class="ai-chip" data-ai-quick-key="pearl">Exam pearl</button>
   </div>
   <form id="aiChatForm" class="p-2.5 border-t border-[var(--border)] bg-[var(--card)] flex items-end gap-2">
-    <textarea id="aiChatInput" rows="2" placeholder="Ask about this question in any language..." class="flex-1 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] resize-none"></textarea>
+    <textarea id="aiChatInput" rows="2" placeholder="Ask about this question (EN, VI, JA, KO, 中文, ລາວ)..." class="flex-1 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] resize-none"></textarea>
     <button id="aiChatSendBtn" type="submit" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 shrink-0">Send</button>
   </form>
 </aside>
@@ -626,6 +626,7 @@ const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = new Proxy({}, {
   get: function(_, k) { return (typeof k === 'string' && MATOME_CLIP_LABELS[k]) ? ('./clips/' + k + '.jpg') : undefined; }
 });
+
 
 
 
@@ -2280,43 +2281,121 @@ const MATOME_CLIPS = new Proxy({}, {
     });
   }
 
-  // All 34+ Gemini languages remain available for the AI Medical Tutor Chatbot!
-  const GEMINI_LANGUAGES = [
-    { code: 'en', label: 'English (Original)' },
-    { code: 'vi', label: 'Tiếng Việt' },
-    { code: 'ja', label: '日本語' },
-    { code: 'zh-CN', label: '中文 (简体)' },
-    { code: 'zh-TW', label: '中文 (繁體)' },
-    { code: 'ko', label: '한국어' },
-    { code: 'lo', label: 'ພາສາລາວ (Lao)' },
-    { code: 'km', label: 'ភាសាខ្មែរ (Khmer)' },
-    { code: 'mn', label: 'Монгол (Mongolian)' },
-    { code: 'dz', label: 'རྫོང་ཁ (Bhutanese)' },
-    { code: 'th', label: 'ไทย (Thai)' },
-    { code: 'my', label: 'မြန်မာ (Burmese)' },
-    { code: 'id', label: 'Bahasa Indonesia' },
-    { code: 'ms', label: 'Bahasa Melayu' },
-    { code: 'tl', label: 'Filipino / Tagalog' },
-    { code: 'hi', label: 'हिन्दी (Hindi)' },
-    { code: 'bn', label: 'বাংলা (Bengali)' },
-    { code: 'ne', label: 'नेपाली (Nepali)' },
-    { code: 'si', label: 'සිංහල (Sinhala)' },
-    { code: 'ur', label: 'اردو (Urdu)' },
-    { code: 'fr', label: 'Français' },
-    { code: 'de', label: 'Deutsch' },
-    { code: 'es', label: 'Español' },
-    { code: 'pt', label: 'Português' },
-    { code: 'it', label: 'Italiano' },
-    { code: 'ru', label: 'Русский' },
-    { code: 'ar', label: 'العربية (Arabic)' },
-    { code: 'tr', label: 'Türkçe' },
-    { code: 'uk', label: 'Українська' },
-    { code: 'pl', label: 'Polski' },
-    { code: 'nl', label: 'Nederlands' },
-    { code: 'sv', label: 'Svenska' },
-    { code: 'fa', label: 'فارسی (Persian)' },
-    { code: 'sw', label: 'Kiswahili' }
-  ];
+  const CHAT_I18N = {
+    en: {
+      title: 'AI Medical Tutor', sub: 'Slide-grounded · EN / VI / JA / KO / 中文 / ລາວ',
+      langLbl: 'Reply Language', clear: 'Clear', close: 'Close', send: 'Send', thinking: 'Thinking...',
+      placeholder: 'Ask about this question (EN, VI, JA, KO, 中文, ລາວ)...',
+      autoOpt: 'Auto (match message)',
+      chips: { compare: 'Compare options', mnemonic: 'Mnemonic', pearl: 'Exam pearl' },
+      quickPrompts: {
+        compare: 'Explain clearly why the correct answer is right and compare each distractor option concisely.',
+        mnemonic: 'Give me a concise, high-yield medical mnemonic to remember this concept for the exam.',
+        pearl: 'Summarize the top high-yield exam pearls for this question in 3 concise bullet points.'
+      },
+      welcome: (id, tag) => `Context loaded for <strong>${escapeHtml(id)}</strong>${tag ? ` (${escapeHtml(tag)})` : ''}. Ask about option comparisons, mechanisms, microbiology, or mnemonics.`,
+      cleared: id => `Conversation cleared. Ask anything about <strong>${escapeHtml(id)}</strong>.`,
+      medGuide: 'Use precise USMLE / IUHW clinical & microbiological English terminology.'
+    },
+    vi: {
+      title: 'Trợ lý Y khoa AI', sub: 'Bám sát slide bài giảng · 6 ngôn ngữ i18n',
+      langLbl: 'Ngôn ngữ trả lời', clear: 'Xóa', close: 'Đóng', send: 'Gửi', thinking: 'Đang phân tích...',
+      placeholder: 'Hỏi về câu này bằng tiếng Việt, Anh, Nhật, Hàn, Trung, Lào...',
+      autoOpt: 'Tự động (theo câu hỏi)',
+      chips: { compare: 'So sánh đáp án', mnemonic: 'Mẹo ghi nhớ', pearl: 'Trọng tâm thi' },
+      quickPrompts: {
+        compare: 'Giải thích rõ vì sao đáp án đúng chính xác và phân biệt ngắn gọn từng đáp án sai.',
+        mnemonic: 'Cho mình mẹo ghi nhớ (mnemonic) ngắn gọn, dễ nhớ để áp dụng khi thi.',
+        pearl: 'Tóm tắt 3 ý trọng tâm dễ ra thi nhất của câu hỏi này.'
+      },
+      welcome: (id, tag) => `Đã nạp ngữ cảnh câu <strong>${escapeHtml(id)}</strong>${tag ? ` (${escapeHtml(tag)})` : ''}. Bạn có thể hỏi so sánh đáp án, cơ chế bệnh sinh, vi sinh hoặc mẹo ghi nhớ.`,
+      cleared: id => `Đã xóa lịch sử trò chuyện. Hãy hỏi bất cứ điều gì về câu <strong>${escapeHtml(id)}</strong>.`,
+      medGuide: 'Use standard Vietnamese medical terminology (chuẩn thuật ngữ Y khoa Việt Nam — ĐH Y Hà Nội / ĐH Y Dược TP.HCM). Avoid awkward literal translations. Keep exact Latin organism binomials and include the original English clinical term in parentheses on first mention (e.g., "nhuộm kháng acid (acid-fast stain)").'
+    },
+    ja: {
+      title: 'AI 医学チューター', sub: '講義スライド準拠 · 6言語 i18n対応',
+      langLbl: '回答言語', clear: '消去', close: '閉じる', send: '送信', thinking: '分析中...',
+      placeholder: 'この問題について質問してください...',
+      autoOpt: '自動（入力言語に合わせる）',
+      chips: { compare: '選択肢を比較', mnemonic: '語呂合わせ', pearl: '試験の要点' },
+      quickPrompts: {
+        compare: '正解の根拠と、他の選択肢が誤りである理由を簡潔に比較して解説してください。',
+        mnemonic: 'この内容を試験で確実に覚えるための簡潔なゴロ合わせ・暗記法を教えてください。',
+        pearl: 'この問題で試験に最も出やすい重要ポイントを3点にまとめてください。'
+      },
+      welcome: (id, tag) => `<strong>${escapeHtml(id)}</strong>${tag ? `（${escapeHtml(tag)}）` : ''}の文脈を読み込みました。選択肢の比較、機序、微生物学、暗記法など何でも質問してください。`,
+      cleared: id => `会話履歴を消去しました。<strong>${escapeHtml(id)}</strong>について質問してください。`,
+      medGuide: 'Use standard Japanese medical terminology (日本医学会医学用語辞典・医師国家試験準拠). Keep exact Latin organism binomials and include the English medical term in parentheses on first mention where helpful.'
+    },
+    ko: {
+      title: 'AI 의학 튜터', sub: '강의 슬라이드 기반 · 6개 언어 i18n',
+      langLbl: '답변 언어', clear: '지우기', close: '닫기', send: '전송', thinking: '분석 중...',
+      placeholder: '이 문제에 대해 질문하세요...',
+      autoOpt: '자동 (질문 언어에 맞춤)',
+      chips: { compare: '선지 비교', mnemonic: '암기법', pearl: '시험 핵심' },
+      quickPrompts: {
+        compare: '정답의 근거와 나머지 오답 선지가 틀린 이유를 핵심만 비교 설명해 주세요.',
+        mnemonic: '시험에서 기억하기 쉬운 간결한 의학 암기법(mnemonic)을 알려주세요.',
+        pearl: '이 문제의 가장 중요한 시험 핵심 포인트를 3가지로 요약해 주세요.'
+      },
+      welcome: (id, tag) => `<strong>${escapeHtml(id)}</strong>${tag ? ` (${escapeHtml(tag)})` : ''} 문맥이 로드되었습니다. 선지 비교, 기전, 미생물학, 암기법 등을 질문하세요.`,
+      cleared: id => `대화가 초기화되었습니다. <strong>${escapeHtml(id)}</strong>에 대해 질문하세요.`,
+      medGuide: 'Use standard Korean medical terminology (대한의사협회 의학용어집 기준). Keep exact Latin organism binomials and include the English medical term in parentheses on first mention.'
+    },
+    'zh-CN': {
+      title: 'AI 医学导师', sub: '基于讲义内容 · 6语种 i18n',
+      langLbl: '回复语言', clear: '清空', close: '关闭', send: '发送', thinking: '思考中...',
+      placeholder: '关于此题提问（支持中/英/越/日/韩/老挝语）...',
+      autoOpt: '自动（匹配提问语言）',
+      chips: { compare: '对比选项', mnemonic: '记忆口诀', pearl: '高频考点' },
+      quickPrompts: {
+        compare: '请清晰解释正确答案的依据，并逐一简明对比排除其他错误选项。',
+        mnemonic: '请提供一个简洁、好记的医学记忆口诀来掌握这个考点。',
+        pearl: '请用3个要点总结本题最核心的高频考试知识点。'
+      },
+      welcome: (id, tag) => `已加载题目 <strong>${escapeHtml(id)}</strong>${tag ? `（${escapeHtml(tag)}）` : ''} 的上下文。欢迎提问选项对比、致病机制、微生物特点或记忆口诀。`,
+      cleared: id => `对话已清空，请继续提问关于 <strong>${escapeHtml(id)}</strong> 的内容。`,
+      medGuide: 'Use standard Simplified Chinese medical terminology (全国科学技术名词审定委员会医学名词标准). Keep exact Latin organism binomials and include the English medical term in parentheses on first mention.'
+    },
+    lo: {
+      title: 'ຜູ້ຊ່ວຍການແພດ AI', sub: 'ອີງຕາມສະໄລ້ບົດຮຽນ · 6 ພາສາ i18n',
+      langLbl: 'ພາສາຕອບກັບ', clear: 'ລຶບ', close: 'ປິດ', send: 'ສົ່ງ', thinking: 'ກຳລັງວິເຄາະ...',
+      placeholder: 'ຖາມກ່ຽວກັບຄຳຖາມນີ້...',
+      autoOpt: 'ອັດຕະໂນມັດ (ຕາມພາສາທີ່ຖາມ)',
+      chips: { compare: 'ປຽບທຽບຕົວເລືອກ', mnemonic: 'ວິທີຈື່', pearl: 'ຈຸດສຳຄັນສອບເສັງ' },
+      quickPrompts: {
+        compare: 'ອະທິບາຍຢ່າງຊັດເຈນວ່າເປັນຫຍັງຄຳຕອບທີ່ຖືກຕ້ອງຈຶ່ງຖືກ ແລະ ປຽບທຽບຕົວເລືອກອື່ນໆທີ່ຜິດ.',
+        mnemonic: 'ໃຫ້ວິທີຈື່ (mnemonic) ສັ້ນໆ ທີ່ຈື່ໄດ້ງ່າຍສຳລັບການສອບເສັງ.',
+        pearl: 'ສະຫຼຸບ 3 ຈຸດສຳຄັນທີ່ສຸດສຳລັບການສອບເສັງໃນຄຳຖາມນີ້.'
+      },
+      welcome: (id, tag) => `ໂຫຼດຂໍ້ມູນຂໍ້ <strong>${escapeHtml(id)}</strong>${tag ? ` (${escapeHtml(tag)})` : ''} ແລ້ວ. ສາມາດຖາມປຽບທຽບຕົວເລືອກ, ກົນໄກພະຍາດ ຫຼື ວິທີຈື່ໄດ້ເລີຍ.`,
+      cleared: id => `ລຶບປະຫວັດການສົນທະນາແລ້ວ. ຖາມຫຍັງກໍໄດ້ກ່ຽວກັບຂໍ້ <strong>${escapeHtml(id)}</strong>.`,
+      medGuide: 'Use clear, accurate standard Lao medical terminology. Keep exact Latin organism binomials and always include the original English medical term in parentheses on first mention so clinical precision is 100% preserved.'
+    }
+  };
+
+  function getActiveChatUiLang() {
+    if (chatLang !== 'auto' && CHAT_I18N[chatLang]) return chatLang;
+    if (CHAT_I18N[qLang]) return qLang;
+    return 'en';
+  }
+
+  function applyChatUiI18n() {
+    const lc = getActiveChatUiLang();
+    const t = CHAT_I18N[lc] || CHAT_I18N.en;
+    if ($('aiChatTitle')) $('aiChatTitle').textContent = t.title;
+    if ($('aiChatSub')) $('aiChatSub').textContent = t.sub;
+    if ($('aiChatLangLbl')) $('aiChatLangLbl').textContent = t.langLbl;
+    if ($('aiChatClearBtn')) $('aiChatClearBtn').textContent = t.clear;
+    if ($('aiChatCloseBtn')) $('aiChatCloseBtn').textContent = t.close;
+    if ($('aiChatSendBtn')) $('aiChatSendBtn').textContent = t.send;
+    if ($('aiChatInput')) $('aiChatInput').placeholder = t.placeholder;
+    const autoOpt = chatLangSel ? chatLangSel.querySelector('option[value="auto"]') : null;
+    if (autoOpt) autoOpt.textContent = t.autoOpt;
+    if ($('aiChipCompare')) $('aiChipCompare').textContent = t.chips.compare;
+    if ($('aiChipMnemonic')) $('aiChipMnemonic').textContent = t.chips.mnemonic;
+    if ($('aiChipPearl')) $('aiChipPearl').textContent = t.chips.pearl;
+  }
 
   function getGeminiKey() { try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch(e) { return ''; } }
   function openAiKeyModal() {
@@ -2359,10 +2438,9 @@ const MATOME_CLIPS = new Proxy({}, {
   const expLangSel = $('expLangSelect');
   const chatLangSel = $('chatLangSelect');
   const siteLangOptsHtml = SITE_LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
-  const chatLangOptsHtml = GEMINI_LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
   qLangSel.innerHTML = siteLangOptsHtml.replace('English (Original)', 'Q: English');
   expLangSel.innerHTML = siteLangOptsHtml.replace('English (Original)', 'Exp: English');
-  chatLangSel.innerHTML = `<option value="auto">Auto (match message)</option>` + chatLangOptsHtml;
+  chatLangSel.innerHTML = `<option value="auto">Auto (match message)</option>` + siteLangOptsHtml;
 
   let qLang = 'en', expLang = 'en', chatLang = 'auto';
   try {
@@ -2374,9 +2452,11 @@ const MATOME_CLIPS = new Proxy({}, {
   if (qLangSel.value !== qLang) qLang = 'en';
   expLangSel.value = SITE_LANGUAGES.some(l => l.code === expLang) ? expLang : 'en';
   if (expLangSel.value !== expLang) expLang = 'en';
-  chatLangSel.value = (chatLang === 'auto' || GEMINI_LANGUAGES.some(l => l.code === chatLang)) ? chatLang : 'auto';
+  chatLangSel.value = (chatLang === 'auto' || SITE_LANGUAGES.some(l => l.code === chatLang)) ? chatLang : 'auto';
+  if (chatLangSel.value !== chatLang) chatLang = 'auto';
   applyQuizUiI18n(qLang);
   applyExpUiI18n(expLang);
+  applyChatUiI18n();
 
   const trMemCache = {};
 
@@ -2404,8 +2484,15 @@ const MATOME_CLIPS = new Proxy({}, {
     return defaults;
   }
 
-  async function callGeminiRobust(apiKey, bodyObj) {
-    const models = await discoverGeminiModels(apiKey);
+  async function callGeminiRobust(apiKey, bodyObj, preferReasoning) {
+    let models = await discoverGeminiModels(apiKey);
+    if (preferReasoning) {
+      // Prioritize full Flash models (higher medical accuracy, still Free Tier) before Flash-Lite
+      models = [...models].sort((a, b) => {
+        const score = s => (/flash/i.test(s) && !/lite/i.test(s) ? 200 : (/pro/i.test(s) ? 150 : 50)) + (parseFloat((s.match(/gemini-(\d+(?:\.\d+)?)/i)||[])[1]||'0') * 10);
+        return score(b) - score(a);
+      });
+    }
     let lastErr = 'Unknown error';
     for (const model of models) {
       try {
@@ -2509,7 +2596,7 @@ const MATOME_CLIPS = new Proxy({}, {
   }
 
   function getLangName(code) {
-    const f = GEMINI_LANGUAGES.find(l => l.code === code);
+    const f = SITE_LANGUAGES.find(l => l.code === code);
     return f ? f.label : code;
   }
 
@@ -2638,6 +2725,7 @@ const MATOME_CLIPS = new Proxy({}, {
     qLang = qLangSel.value;
     try { localStorage.setItem(Q_LANG_STORAGE, qLang); } catch(e) {}
     applyQuestionTranslation();
+    applyChatUiI18n();
   });
   expLangSel.addEventListener('change', () => {
     expLang = expLangSel.value;
@@ -2647,21 +2735,24 @@ const MATOME_CLIPS = new Proxy({}, {
   chatLangSel.addEventListener('change', () => {
     chatLang = chatLangSel.value;
     try { localStorage.setItem(CHAT_LANG_STORAGE, chatLang); } catch(e) {}
+    applyChatUiI18n();
   });
 
-  // AI Medical Tutor Chat Drawer
+  // AI Medical Tutor Chat Drawer (6-language i18n + slide-grounded high-accuracy medical reasoning)
   let chatHistory = [];
   let chatQId = null;
   function openAiChat() {
+    applyChatUiI18n();
     $('aiChatBackdrop').classList.remove('hidden');
     $('aiChatDrawer').classList.add('open');
     const q = state.queue[state.currentIdx];
+    const t = CHAT_I18N[getActiveChatUiLang()] || CHAT_I18N.en;
     if (q) {
       $('aiChatCtxBadge').textContent = q.id;
       if (chatQId !== q.id) {
         chatQId = q.id;
         chatHistory = [];
-        $('aiChatMessages').innerHTML = `<div class="ai-msg-bot">Context loaded for <strong>${escapeHtml(q.id)}</strong> (${escapeHtml(q.topicTag || '')}). Ask anything in any language — option comparisons, mechanisms, differential diagnosis, or mnemonics.</div>`;
+        $('aiChatMessages').innerHTML = `<div class="ai-msg-bot">${t.welcome(q.id, q.topicTag || '')}</div>`;
       }
     }
   }
@@ -2675,7 +2766,8 @@ const MATOME_CLIPS = new Proxy({}, {
   $('aiChatClearBtn').addEventListener('click', () => {
     chatHistory = [];
     const q = state.queue[state.currentIdx];
-    $('aiChatMessages').innerHTML = `<div class="ai-msg-bot">Conversation cleared. Ask anything about <strong>${escapeHtml(q ? q.id : 'this question')}</strong>.</div>`;
+    const t = CHAT_I18N[getActiveChatUiLang()] || CHAT_I18N.en;
+    $('aiChatMessages').innerHTML = `<div class="ai-msg-bot">${t.cleared(q ? q.id : 'this question')}</div>`;
   });
 
   async function sendAiChat(userText) {
@@ -2685,6 +2777,8 @@ const MATOME_CLIPS = new Proxy({}, {
     if (!key) { openAiKeyModal(); return; }
     const q = state.queue[state.currentIdx];
     const msgWrap = $('aiChatMessages');
+    const uiLang = getActiveChatUiLang();
+    const uiT = CHAT_I18N[uiLang] || CHAT_I18N.en;
 
     const uDiv = document.createElement('div');
     uDiv.className = 'ai-msg-user';
@@ -2693,32 +2787,65 @@ const MATOME_CLIPS = new Proxy({}, {
 
     const bDiv = document.createElement('div');
     bDiv.className = 'ai-msg-bot';
-    bDiv.textContent = 'Thinking...';
+    bDiv.textContent = uiT.thinking;
     msgWrap.appendChild(bDiv);
     msgWrap.scrollTop = msgWrap.scrollHeight;
 
     const rec = q ? state.answers[q.id] : null;
     const letters = ['A','B','C','D','E','F'];
+    const optDetailsText = (q && Array.isArray(q.optionDetails))
+      ? q.optionDetails.map((d, i) => `${letters[i]} (${q.answer.includes(i) ? 'CORRECT' : 'WRONG'}): ${d.why || ''}${d.ref ? ` [Ref: ${d.ref}]` : ''}`).join('\n')
+      : '';
+    // Include active cached v3 translation terms (if any) so AI Tutor uses 100% consistent terminology with the quiz!
+    let termAnchor = '';
+    if (q) {
+      const targetTrLang = chatLang !== 'auto' ? chatLang : (expLang !== 'en' ? expLang : qLang);
+      if (targetTrLang && targetTrLang !== 'en') {
+        const ck = `iuhw_tr_full_v3_${q.id}_${targetTrLang}`;
+        let cachedTr = trMemCache[ck];
+        if (!cachedTr) { try { const s = localStorage.getItem(ck); if (s) cachedTr = JSON.parse(s); } catch(e) {} }
+        if (cachedTr) {
+          termAnchor = `\n\nActive ${getLangName(targetTrLang)} Quiz Translation (MUST reuse these exact translated medical terms consistently):\n` +
+            `Translated Stem: ${cachedTr.prompt || ''}\n` +
+            `Translated Options: ${(cachedTr.options || []).map((o,i) => `${letters[i]}. ${o}`).join(' | ')}`;
+        }
+      }
+    }
+
     const ctxText = q ? (
-      `Current Medical Exam Question (${q.id} — ${q.topicTag || ''}):\n` +
+      `Current IUHW Medical Exam Question (${q.id} — ${q.topicTag || ''}):\n` +
       `Stem: ${q.prompt}\n` +
       `Options:\n${q.options.map((o,i) => `${letters[i]}. ${o}`).join('\n')}\n` +
       `Correct Answer: ${q.answer.map(i => letters[i]).join(', ')}\n` +
-      `Student Selected: ${rec && rec.selected ? rec.selected.map(i => letters[i]).join(', ') : 'Not answered yet'}\n` +
+      `Student Selected: ${rec && rec.selected && rec.selected.length ? rec.selected.map(i => letters[i]).join(', ') : 'Not answered yet'}\n` +
       `Core Takeaway: ${q.coreTakeaway || ''}\n` +
-      `Explanation: ${q.explanation || ''}`
+      `Explanation: ${q.explanation || ''}\n` +
+      (optDetailsText ? `Slide-Verified Option Breakdown:\n${optDetailsText}\n` : '') +
+      (q.studyRef ? `Lecture Reference: ${q.studyRef}` : '') +
+      termAnchor
     ) : 'No question loaded.';
 
+    const allowedLangs = 'English, Vietnamese (Tiếng Việt), Japanese (日本語), Korean (한국어), Simplified Chinese (中文), or Lao (ພາສາລາວ)';
     const langRule = chatLang === 'auto'
-      ? 'Reply in the EXACT same language the student wrote their message in.'
-      : `Reply strictly in ${getLangName(chatLang)} using accurate clinical/medical terminology.`;
+      ? `Reply strictly in the SAME language the student wrote in (supported i18n languages: ${allowedLangs}; if the message is ambiguous or another language, reply in ${getLangName(uiLang)}). Follow that language's standard national medical terminology and include the original English clinical term in parentheses on first mention when replying in a non-English language.`
+      : `Reply STRICTLY in ${getLangName(chatLang)}. ${(CHAT_I18N[chatLang] || CHAT_I18N.en).medGuide}`;
+
+    const sysPrompt =
+      `You are a board-certified Infectious Diseases & Microbiology medical school tutor for an IUHW medical student.\n` +
+      `ACCURACY & GROUNDING RULES:\n` +
+      `1. Ground your explanation FIRST in the provided IUHW slide-verified Question, Core Takeaway, and Option Breakdown. Never contradict the verified answer key or invent lab values/facts.\n` +
+      `2. If the student asks beyond the slide content, give accurate evidence-based medicine (Harrison's / Lippincott / CDC / IDSA) and clearly distinguish lecture exam points from extra clinical context.\n` +
+      `3. Keep exact Latin organism binomials (italicized), drug names, units, and diagnostic thresholds.\n` +
+      `4. Be clear, concise, structured (short bullet points + **bold** key terms), and high-yield.\n` +
+      `5. LANGUAGE RULE: ${langRule}\n\n${ctxText}`;
 
     const nextContents = chatHistory.concat([{ role: 'user', parts: [{ text: txt }] }]).slice(-10);
     try {
       const r = await callGeminiRobust(key, {
-        systemInstruction: { parts: [{ text: `You are an expert medical school tutor in Infectious Diseases & Microbiology helping an IUHW medical student. Be clear, concise, high-yield, and medically accurate. ${langRule}\n\n${ctxText}` }] },
-        contents: nextContents
-      });
+        systemInstruction: { parts: [{ text: sysPrompt }] },
+        contents: nextContents,
+        generationConfig: { temperature: 0.2 }
+      }, true);
       chatHistory.push({ role: 'user', parts: [{ text: txt }] });
       chatHistory.push({ role: 'model', parts: [{ text: r.text }] });
       bDiv.innerHTML = renderChatMarkdown(r.text);
@@ -2738,8 +2865,12 @@ const MATOME_CLIPS = new Proxy({}, {
   $('aiChatInput').addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('aiChatForm').requestSubmit(); }
   });
-  document.querySelectorAll('[data-ai-quick]').forEach(btn => {
-    btn.addEventListener('click', () => sendAiChat(btn.getAttribute('data-ai-quick')));
+  document.querySelectorAll('[data-ai-quick-key]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.getAttribute('data-ai-quick-key');
+      const t = CHAT_I18N[getActiveChatUiLang()] || CHAT_I18N.en;
+      if (t.quickPrompts && t.quickPrompts[k]) sendAiChat(t.quickPrompts[k]);
+    });
   });
 
   // Wrap renderQuestion to keep URL hash, AI context badge, i18n chrome & active translations synced independently
