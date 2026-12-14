@@ -619,8 +619,6 @@
 
 <script>
 const QUIZ_BANKS = [];
-
-<script>
 const QUIZ_IMAGES = {"gram_saureus":"./qimgs/gram_saureus.jpg","cat_coag_saureus":"./qimgs/cat_coag_saureus.jpg","gram_spneu":"./qimgs/gram_spneu.jpg","optochin_spneu":"./qimgs/optochin_spneu.jpg","gram_hinf":"./qimgs/gram_hinf.jpg","xv_hinf":"./qimgs/xv_hinf.jpg","gram_mcat":"./qimgs/gram_mcat.jpg","gram_paerug":"./qimgs/gram_paerug.jpg","green_paerug":"./qimgs/green_paerug.jpg","oxidase_paerug":"./qimgs/oxidase_paerug.jpg","dfu_green_pus":"./qimgs/dfu_green_pus.jpg","gram_cdiff":"./qimgs/gram_cdiff.jpg","colon_cdiff":"./qimgs/colon_cdiff.jpg","gram_ecoli_urine":"./qimgs/gram_ecoli_urine.jpg","mac_ecoli_pink":"./qimgs/mac_ecoli_pink.jpg","tsi_sim_ecoli":"./qimgs/tsi_sim_ecoli.jpg","gram_sepiderm":"./qimgs/gram_sepiderm.jpg","gram_spyogenes":"./qimgs/gram_spyogenes.jpg","baci_spyogenes":"./qimgs/baci_spyogenes.jpg","tcbs_vcholerae":"./qimgs/tcbs_vcholerae.jpg","gram_nmening_csf":"./qimgs/gram_nmening_csf.jpg","spores_ctetani":"./qimgs/spores_ctetani.jpg","zn_stain_tb":"./qimgs/zn_stain_tb.jpg","zn_case_tb":"./qimgs/zn_case_tb.jpg","gram_listeria_csf":"./qimgs/gram_listeria_csf.jpg","india_ink_crypto":"./qimgs/india_ink_crypto.jpg","kleb_capsule":"./qimgs/kleb_capsule.jpg","gram_enteroc":"./qimgs/gram_enteroc.jpg","chlam_inclusions":"./qimgs/chlam_inclusions.jpg","pf_vs_pv_film":"./qimgs/pf_vs_pv_film.jpg","giardia_micro":"./qimgs/giardia_micro.jpg","ascaris_eggs":"./qimgs/ascaris_eggs.jpg","paragonimus_egg":"./qimgs/paragonimus_egg.jpg","smansoni_egg":"./qimgs/smansoni_egg.jpg","shaem_egg":"./qimgs/shaem_egg.jpg","anisakis_endo":"./qimgs/anisakis_endo.jpg","wbancrofti_film":"./qimgs/wbancrofti_film.jpg","esbl_caz_cva":"./qimgs/esbl_caz_cva.jpg","disk_diffusion":"./qimgs/disk_diffusion.jpg","mic_mbc_plate":"./qimgs/mic_mbc_plate.jpg","conj_plasmid":"./qimgs/conj_plasmid.jpg","clabsi_4routes":"./qimgs/clabsi_4routes.jpg","pek_vs_space":"./qimgs/pek_vs_space.jpg","asp_micro":"./qimgs/asp_micro.jpg","candida_micro":"./qimgs/candida_micro.jpg","pcp_gms":"./qimgs/pcp_gms.jpg","fungal_wall":"./qimgs/fungal_wall.jpg","c38_polymicrobial":"./qimgs/c38_polymicrobial.jpg","c38_campy":"./qimgs/c38_campy.jpg","c38_enteroc":"./qimgs/c38_enteroc.jpg","c39_asperg_hyphae":"./qimgs/c39_asperg_hyphae.jpg","c39_rhizopus_tissue":"./qimgs/c39_rhizopus_tissue.jpg","c39_crypto_ink":"./qimgs/c39_crypto_ink.jpg","c39_candida_esoph":"./qimgs/c39_candida_esoph.jpg","c40_impetigo":"./qimgs/c40_impetigo.jpg","c40_erysipelas":"./qimgs/c40_erysipelas.jpg","c40_necfasc":"./qimgs/c40_necfasc.jpg","c40_pasteurella":"./qimgs/c40_pasteurella.jpg"};
 window.__DATA_MODE = 'split';
 window.DOMAIN_META = {"domains":{"fungal":44,"overview":55,"bacterial":211,"stewardship":128,"viral":154,"syndrome":204,"parasitic":80},"totalQuestions":876};
@@ -628,6 +626,7 @@ const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = new Proxy({}, {
   get: function(_, k) { return (typeof k === 'string' && MATOME_CLIP_LABELS[k]) ? ('./clips/' + k + '.jpg') : undefined; }
 });
+
 
 
 
