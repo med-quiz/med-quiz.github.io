@@ -44,6 +44,7 @@
     --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
     --shadow-md: 0 4px 16px -4px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
     --ease: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
   html[data-theme="dark"] {
     color-scheme: dark;
@@ -272,9 +273,10 @@
   }
 
   /* Modal */
-  .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; padding: 16px; }
-  .modal-bg.open { display: flex; }
-  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 460px; width: 100%; padding: 20px 22px; box-shadow: var(--shadow-md); }
+  .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease); }
+  .modal-bg.open { opacity: 1; pointer-events: auto; }
+  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 460px; width: 100%; padding: 20px 22px; box-shadow: var(--shadow-md); transform: scale(0.96); transition: transform 180ms var(--ease); }
+  .modal-bg.open .modal-box { transform: scale(1); }
   .modal-box h3 { margin: 0 0 6px 0; font-size: 0.96rem; font-weight: 700; letter-spacing: -0.015em; }
   .modal-box p { margin: 0 0 12px 0; font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
   .modal-input { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; margin-bottom: 8px; outline: none; }
@@ -483,22 +485,43 @@ const QUIZZES = [
   }
   applyTheme(document.documentElement.getAttribute('data-theme-pref') || 'system');
 
-  // Robust Gemini helper with model fallback & clean JSON extraction
+  // Auto-discovering Gemini helper (never breaks on deprecated models!) + Free zero-API Google Translate fallback
   const API_KEY_STORAGE = 'iuhw_gemini_api_key';
-  const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
+  let discoveredModels = null;
   function getApiKey() { try { return (localStorage.getItem(API_KEY_STORAGE) || '').trim(); } catch(e) { return ''; } }
   function updateAiDot() { document.getElementById('aiDot').classList.toggle('ready', !!getApiKey()); }
   updateAiDot();
 
+  async function discoverGeminiModels(key) {
+    if (discoveredModels && discoveredModels.length) return discoveredModels;
+    const defaults = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.0-flash', 'gemini-2.5-pro'];
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+      if (res.ok) {
+        const d = await res.json();
+        const live = (d.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => String(m.name || '').replace(/^models\//, ''))
+          .filter(n => /^gemini-/i.test(n) && !/embedding|tts|imagen|veo|audio|robotics|computer-use/i.test(n));
+        if (live.length) {
+          live.sort((a, b) => {
+            const score = s => (/flash/i.test(s) ? 100 : 0) + (/lite/i.test(s) ? 10 : 0) + (parseFloat((s.match(/gemini-(\d+(?:\.\d+)?)/i)||[])[1]||'0') * 10);
+            return score(b) - score(a);
+          });
+          discoveredModels = [...new Set([...defaults.filter(x => live.includes(x)), ...live])].slice(0, 6);
+          return discoveredModels;
+        }
+      }
+    } catch(e) {}
+    return defaults;
+  }
+
   async function callGeminiRobust(key, bodyObj) {
+    const models = await discoverGeminiModels(key);
     let lastErr = 'Unknown error';
-    for (const model of GEMINI_MODELS) {
+    for (const model of models) {
       try {
         const payload = JSON.parse(JSON.stringify(bodyObj));
-        if (model.startsWith('gemini-2.5')) {
-          payload.generationConfig = payload.generationConfig || {};
-          payload.generationConfig.thinkingConfig = { thinkingBudget: 0 };
-        }
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
         });
@@ -518,6 +541,15 @@ const QUIZZES = [
       }
     }
     throw new Error(lastErr);
+  }
+
+  async function freeTranslateText(text, targetLang) {
+    if (!text) return '';
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Free Translate HTTP ' + res.status);
+    const data = await res.json();
+    return (data[0] || []).map(seg => seg[0] || '').join('');
   }
 
   const aiModal = document.getElementById('aiModal');
@@ -567,26 +599,42 @@ const QUIZZES = [
 
   let activeT = UI_I18N.en;
   async function translateHubWithGemini(code) {
-    const cacheKey = 'iuhw_hub_i18n_v2_' + code;
+    const cacheKey = 'iuhw_hub_i18n_v3_' + code;
     try { const cached = localStorage.getItem(cacheKey); if (cached) { activeT = JSON.parse(cached); render(); return; } } catch(e) {}
     const key = getApiKey();
-    if (!key) { activeT = UI_I18N.en; render(); aiModal.classList.add('open'); return; }
-    const langObj = LANGUAGES.find(l => l.code === code);
-    try {
-      const r = await callGeminiRobust(key, {
-        contents: [{ parts: [{ text: `Translate the JSON string values below accurately into ${langObj ? langObj.label : code} for a medical school quiz website. Keep exact JSON keys and return ONLY raw JSON (no markdown):\n${JSON.stringify(UI_I18N.en)}` }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-      });
-      const cleaned = r.text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-      const parsed = JSON.parse(cleaned);
-      activeT = { ...UI_I18N.en, ...parsed };
-      try { localStorage.setItem(cacheKey, JSON.stringify(activeT)); } catch(e) {}
-      render();
-    } catch(e) {
-      console.error(e);
-      activeT = UI_I18N.en;
-      render();
+    if (key) {
+      const langObj = LANGUAGES.find(l => l.code === code);
+      try {
+        const r = await callGeminiRobust(key, {
+          contents: [{ parts: [{ text: `Translate the JSON string values below accurately into ${langObj ? langObj.label : code} for a medical school quiz website. Keep exact JSON keys and return ONLY raw JSON (no markdown):\n${JSON.stringify(UI_I18N.en)}` }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+        });
+        const cleaned = r.text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        activeT = { ...UI_I18N.en, ...JSON.parse(cleaned) };
+        try { localStorage.setItem(cacheKey, JSON.stringify(activeT)); } catch(e) {}
+        render();
+        return;
+      } catch(e) { console.warn('Gemini hub translate fallback to free GTX:', e); }
     }
+    // Zero-API-key free Google Translate GTX fallback!
+    try {
+      const flat = [UI_I18N.en.sub, UI_I18N.en.heroTitle, UI_I18N.en.heroDesc, UI_I18N.en.quizzes, UI_I18N.en.totalMcqs, UI_I18N.en.allYears, UI_I18N.en.searchPh, UI_I18N.en.startQuiz, UI_I18N.en.empty, UI_I18N.en.idTitle, UI_I18N.en.idDesc, ...UI_I18N.en.years];
+      const joined = await freeTranslateText(flat.join('\n||||\n'), code);
+      const parts = joined.split(/\s*\|\|\|\|\s*/);
+      if (parts.length >= 11) {
+        activeT = {
+          sub: parts[0], heroTitle: parts[1], heroDesc: parts[2], quizzes: parts[3],
+          totalMcqs: parts[4], allYears: parts[5], searchPh: parts[6], startQuiz: parts[7],
+          empty: parts[8], idTitle: parts[9], idDesc: parts[10],
+          years: parts.slice(11, 17).length === 6 ? parts.slice(11, 17) : UI_I18N.en.years
+        };
+        try { localStorage.setItem(cacheKey, JSON.stringify(activeT)); } catch(e) {}
+        render();
+        return;
+      }
+    } catch(e) { console.error(e); }
+    activeT = UI_I18N.en;
+    render();
   }
 
   function applyHubLang(code) {
