@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<title>IUHW Infectious Diseases (L01–L44) — Interactive Exam &amp; High-Yield Quiz</title>
+<title>IUHW Infectious Diseases — Clinical Question Bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
 <script>
 (function(){
@@ -25,124 +28,84 @@
 <style>
   :root, html[data-theme="light"] {
     color-scheme: light;
-    --background: #eaf4f3 !important;
+    --background: #f6f8fa !important;
     --card: #ffffff !important;
-    --sidebar: #f3faf9 !important;
-    --content: #eff7f6 !important;
-    --foreground: #0d2129 !important;
-    --muted-foreground: #4c6c75 !important;
-    --placeholder: #83a0a8 !important;
-    --border: #c5dedc !important;
+    --sidebar: #ffffff !important;
+    --content: #f1f5f9 !important;
+    --foreground: #0f172a !important;
+    --muted-foreground: #64748b !important;
+    --placeholder: #94a3b8 !important;
+    --border: #e2e8f0 !important;
     --primary: #0d9488 !important;
     --primary-strong: #0f766e !important;
     --primary-foreground: #ffffff !important;
     --success: #059669 !important;
     --warning: #d97706 !important;
-    --error: #e11d48 !important;
+    --error: #dc2626 !important;
     --chart-1: #0284c7 !important;
     --chart-2: #0d9488 !important;
-    --chart-3: #7c3aed !important;
-    --card-shadow: 0 6px 24px -8px rgba(13, 78, 76, 0.11), 0 1px 3px rgba(13, 78, 76, 0.05);
-    --bg-glow-1: rgba(13, 148, 136, 0.11);
-    --bg-glow-2: rgba(124, 58, 237, 0.07);
-    --bg-glow-3: rgba(2, 132, 199, 0.07);
-    --microbe-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%230d9488' stroke-opacity='0.09' stroke-width='1.2'%3E%3Ccircle cx='28' cy='28' r='11'/%3E%3Ccircle cx='28' cy='28' r='4.5'/%3E%3Cline x1='28' y1='11' x2='28' y2='16'/%3E%3Cline x1='28' y1='40' x2='28' y2='45'/%3E%3Cline x1='11' y1='28' x2='16' y2='28'/%3E%3Cline x1='40' y1='28' x2='45' y2='28'/%3E%3Cline x1='16' y1='16' x2='20' y2='20'/%3E%3Cline x1='36' y1='36' x2='40' y2='40'/%3E%3Cline x1='40' y1='16' x2='36' y2='20'/%3E%3Cline x1='20' y1='36' x2='16' y2='40'/%3E%3Crect x='84' y='18' width='28' height='11' rx='5.5' transform='rotate(-22 98 23.5)'/%3E%3Ccircle cx='106' cy='92' r='7'/%3E%3Ccircle cx='118' cy='98' r='6'/%3E%3Ccircle cx='109' cy='105' r='6'/%3E%3Cpath d='M18 106 Q32 94 46 106 T74 106' stroke-dasharray='2 3'/%3E%3Cpolygon points='70,56 79,61 79,71 70,76 61,71 61,61' stroke='%237c3aed' stroke-opacity='0.08'/%3E%3C/g%3E%3C/svg%3E");
+    --chart-3: #6d28d9 !important;
+    --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --ease: cubic-bezier(0.23, 1, 0.32, 1);
   }
   html[data-theme="dark"] {
     color-scheme: dark;
-    --background: #061117 !important;
-    --card: #0c1d28 !important;
-    --sidebar: #08151e !important;
-    --content: #112634 !important;
-    --foreground: #e6f4f1 !important;
-    --muted-foreground: #8db2bf !important;
-    --placeholder: #5a7f8e !important;
-    --border: #1d3c4d !important;
+    --background: #0b0f14 !important;
+    --card: #111822 !important;
+    --sidebar: #0e141c !important;
+    --content: #182230 !important;
+    --foreground: #f1f5f9 !important;
+    --muted-foreground: #8b9bb0 !important;
+    --placeholder: #64748b !important;
+    --border: #1e293b !important;
     --primary: #14b8a6 !important;
     --primary-strong: #2dd4bf !important;
     --primary-foreground: #04211f !important;
-    --success: #34d399 !important;
-    --warning: #fbbf24 !important;
-    --error: #fb7185 !important;
+    --success: #10b981 !important;
+    --warning: #f59e0b !important;
+    --error: #f87171 !important;
     --chart-1: #38bdf8 !important;
     --chart-2: #2dd4bf !important;
     --chart-3: #a78bfa !important;
-    --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(45, 212, 191, 0.06);
-    --bg-glow-1: rgba(20, 184, 166, 0.14);
-    --bg-glow-2: rgba(139, 92, 246, 0.11);
-    --bg-glow-3: rgba(56, 189, 248, 0.09);
-    --microbe-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%232dd4bf' stroke-opacity='0.095' stroke-width='1.2'%3E%3Ccircle cx='28' cy='28' r='11'/%3E%3Ccircle cx='28' cy='28' r='4.5'/%3E%3Cline x1='28' y1='11' x2='28' y2='16'/%3E%3Cline x1='28' y1='40' x2='28' y2='45'/%3E%3Cline x1='11' y1='28' x2='16' y2='28'/%3E%3Cline x1='40' y1='28' x2='45' y2='28'/%3E%3Cline x1='16' y1='16' x2='20' y2='20'/%3E%3Cline x1='36' y1='36' x2='40' y2='40'/%3E%3Cline x1='40' y1='16' x2='36' y2='20'/%3E%3Cline x1='20' y1='36' x2='16' y2='40'/%3E%3Crect x='84' y='18' width='28' height='11' rx='5.5' transform='rotate(-22 98 23.5)'/%3E%3Ccircle cx='106' cy='92' r='7'/%3E%3Ccircle cx='118' cy='98' r='6'/%3E%3Ccircle cx='109' cy='105' r='6'/%3E%3Cpath d='M18 106 Q32 94 46 106 T74 106' stroke-dasharray='2 3'/%3E%3Cpolygon points='70,56 79,61 79,71 70,76 61,71 61,61' stroke='%23a78bfa' stroke-opacity='0.11'/%3E%3C/g%3E%3C/svg%3E");
+    --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    --ease: cubic-bezier(0.23, 1, 0.32, 1);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; width: 100%; max-width: 100vw; overflow-x: clip;
     background-color: var(--background);
-    background-image:
-      radial-gradient(ellipse 65% 50% at 90% 4%, var(--bg-glow-1), transparent 70%),
-      radial-gradient(ellipse 55% 48% at 10% 94%, var(--bg-glow-2), transparent 70%),
-      radial-gradient(ellipse 45% 40% at 52% 45%, var(--bg-glow-3), transparent 75%),
-      var(--microbe-svg);
-    background-attachment: fixed;
     color: var(--foreground);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    -webkit-font-smoothing: antialiased;
     -webkit-text-size-adjust: 100%;
-    transition: background-color 180ms ease, color 180ms ease;
+    transition: background-color 180ms var(--ease), color 180ms var(--ease);
   }
-  @supports (-webkit-touch-callout: none) {
-    html, body { background-attachment: scroll; }
-  }
-  button, input, textarea { font-family: inherit; touch-action: manipulation; }
+  button, input, textarea, select { font-family: inherit; touch-action: manipulation; }
   button { cursor: pointer; color: inherit; }
-  .bio-header-accent {
-    height: 3px;
-    width: 100%;
-    background: linear-gradient(90deg, #0d9488 0%, #0284c7 48%, #7c3aed 100%);
-  }
+  .ico { width: 14px; height: 14px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; display: inline-block; vertical-align: middle; }
+  .ico-sm { width: 13px; height: 13px; }
+  .bio-header-accent { display: none; }
   .bio-card {
     background-color: var(--card);
     border: 1px solid var(--border);
     box-shadow: var(--card-shadow);
-    transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
   }
-  .bio-card-accent {
-    position: relative;
-    overflow: hidden;
-  }
-  .bio-card-accent::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, var(--primary) 0%, var(--chart-1) 55%, var(--chart-3) 100%);
-    opacity: 0.9;
-  }
+  .bio-card-accent { position: relative; }
   .theme-seg {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px;
-    border-radius: 9999px;
-    background: var(--content);
-    border: 1px solid var(--border);
-    gap: 2px;
+    display: inline-flex; align-items: center; padding: 2px; border-radius: 8px;
+    background: var(--content); border: 1px solid var(--border); gap: 2px;
   }
   .theme-btn {
-    border: none;
-    background: transparent;
-    color: var(--muted-foreground);
-    padding: 3px 8px;
-    border-radius: 9999px;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.25;
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    border: none; background: transparent; color: var(--muted-foreground);
+    padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+    line-height: 1.25; display: inline-flex; align-items: center; gap: 4px;
+    transition: background-color 140ms var(--ease), color 140ms var(--ease);
   }
   .theme-btn:hover { color: var(--foreground); }
   .theme-btn.theme-active {
-    background: var(--primary);
-    color: var(--primary-foreground);
-    box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+    background: var(--card); color: var(--foreground);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.12);
   }
   .theme-lbl { display: none; }
   .hub-lbl { display: none; }
@@ -150,23 +113,16 @@
   @media (min-width: 640px) { .header-badge-sm { display: inline-block; } .hub-lbl { display: inline; } }
   @media (min-width: 768px) { .theme-lbl { display: inline; } }
   .bio-crest {
-    width: 30px; height: 30px; border-radius: 9px;
-    background: linear-gradient(135deg, var(--primary) 0%, var(--chart-1) 60%, var(--chart-3) 100%);
-    color: #ffffff;
-    display: inline-flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    box-shadow: 0 3px 10px -2px color-mix(in srgb, var(--primary) 50%, transparent);
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--primary); color: var(--primary-foreground);
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
-  .title-gradient {
-    background: linear-gradient(90deg, var(--foreground) 0%, var(--primary-strong) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .opt-btn { transition: background-color 130ms ease, border-color 130ms ease, opacity 130ms ease, transform 120ms ease, box-shadow 130ms ease; }
-  .opt-btn:hover:not(:disabled) { border-color: var(--primary); box-shadow: 0 3px 12px -4px color-mix(in srgb, var(--primary) 30%, transparent); }
-  .preset-btn { transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease; }
-  .preset-btn:hover { transform: translateY(-1px); }
+  .title-gradient { color: var(--foreground); letter-spacing: -0.02em; }
+  .opt-btn { transition: background-color 130ms var(--ease), border-color 130ms var(--ease), opacity 130ms var(--ease), transform 110ms var(--ease); }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); }
+  .opt-btn:active:not(:disabled) { transform: scale(0.992); }
+  .preset-btn { transition: border-color 140ms var(--ease), background-color 140ms var(--ease); }
+  .preset-btn:hover { border-color: var(--primary); }
   .lang-pill-select {
     font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 8px;
     border: 1px solid var(--border); background: var(--content); color: var(--foreground);
@@ -274,54 +230,49 @@
     <div class="bio-header-accent"></div>
     <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <a id="homeHubLink" href="/" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold hover:border-[var(--primary)] shrink-0 inline-flex items-center gap-1" style="text-decoration:none; color:var(--foreground);" title="Back to IUHW Medical Quiz Hub">
-          🏠<span class="hub-lbl"> Hub</span>
+        <a id="homeHubLink" href="/" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold hover:border-[var(--primary)] shrink-0 inline-flex items-center gap-1.5" style="text-decoration:none; color:var(--foreground);" title="Back to IUHW Medical Quiz Hub">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span class="hub-lbl">Hub</span>
         </a>
-        <button id="mobileMenuBtn" class="lg:hidden px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold hover:opacity-90" aria-label="Toggle lecture list">
-          ☰ Blocks
+        <button id="mobileMenuBtn" class="lg:hidden px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold hover:opacity-90 inline-flex items-center gap-1.5" aria-label="Toggle blocks">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg> Blocks
         </button>
         <div class="bio-crest" aria-hidden="true" title="Infectious Diseases · 感染症">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="5"/>
-            <circle cx="12" cy="12" r="1.6" fill="currentColor"/>
-            <line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/>
-            <line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/>
-            <line x1="4.9" y1="4.9" x2="7.1" y2="7.1"/><line x1="16.9" y1="16.9" x2="19.1" y2="19.1"/>
-            <line x1="19.1" y1="4.9" x2="16.9" y2="7.1"/><line x1="7.1" y1="16.9" x2="4.9" y2="19.1"/>
+          <svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px;">
+            <path d="M6 18h8M3 22h18M14 22a7 7 0 1 0 0-14h-1M9 14h2M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>
           </svg>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="text-sm sm:text-base font-extrabold tracking-tight truncate title-gradient">IUHW Infectious Diseases — Interactive Quiz</span>
-            <span class="header-badge-sm text-xs px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--primary)] font-semibold shrink-0">感染症 · L01–L44</span>
+            <span class="text-sm sm:text-base font-bold tracking-tight truncate title-gradient">Infectious Diseases</span>
+            <span class="header-badge-sm text-[11px] px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--primary)] font-semibold shrink-0">感染症 · L01–L44</span>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)] truncate">Slide-Focused High-Yield &amp; Past Exams (1期–9期) · Eliminate &amp; Highlight Tools · Visual まとめ References</p>
+          <p class="text-[11px] text-[var(--muted-foreground)] truncate">Clinical Question Bank · High-Yield &amp; Past Exams (1期–9期)</p>
         </div>
       </div>
 
       <div class="flex items-center flex-wrap gap-2 text-xs">
         <div id="themeSwitcher" class="theme-seg" role="group" aria-label="Color theme">
-          <button type="button" class="theme-btn" data-theme-set="light" title="Light Mode (Daylight Lab)">☀️<span class="theme-lbl"> Light</span></button>
-          <button type="button" class="theme-btn" data-theme-set="dark" title="Dark Mode (Darkfield Microscopy)">🌙<span class="theme-lbl"> Dark</span></button>
-          <button type="button" class="theme-btn" data-theme-set="system" title="Follow System Theme">💻<span class="theme-lbl"> Auto</span></button>
+          <button type="button" class="theme-btn" data-theme-set="light" title="Light Mode"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="theme-lbl">Light</span></button>
+          <button type="button" class="theme-btn" data-theme-set="dark" title="Dark Mode"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span class="theme-lbl">Dark</span></button>
+          <button type="button" class="theme-btn" data-theme-set="system" title="System Theme"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="theme-lbl">Auto</span></button>
         </div>
-        <div class="flex items-center gap-3 px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono tabular-nums">
-          <span title="Answered / Total">Done: <strong id="statDone">0/0</strong></span>
-          <span title="Accuracy">Acc: <strong id="statAcc" class="text-[var(--success)]">—</strong></span>
-          <span title="Flagged questions">⚑ <strong id="statFlag" class="text-[var(--warning)]">0</strong></span>
+        <div class="flex items-center gap-3 px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono tabular-nums text-[11px]">
+          <span title="Answered / Total">Done <strong id="statDone">0/0</strong></span>
+          <span title="Accuracy">Acc <strong id="statAcc" class="text-[var(--success)]">—</strong></span>
+          <span title="Flagged" class="inline-flex items-center gap-1"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg><strong id="statFlag" class="text-[var(--warning)]">0</strong></span>
         </div>
-        <button id="aiTutorBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--content)] font-bold hover:opacity-90 flex items-center gap-1" title="Open AI Medical Tutor Chatbot (supports all Gemini languages)">
-          🤖 <span class="theme-lbl">AI Tutor</span>
+        <button id="aiTutorBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--content)] font-semibold hover:opacity-90 flex items-center gap-1.5" title="Open AI Medical Tutor">
+          <svg class="ico ico-sm text-[var(--primary)]" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="theme-lbl">AI Tutor</span>
         </button>
-        <button id="progressBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--content)] font-semibold hover:opacity-90 flex items-center gap-1.5" title="Save, export, or restore your quiz progress">
+        <button id="progressBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)] flex items-center gap-1.5" title="Save, export, or restore progress">
           <span id="saveStatusDot" class="w-2 h-2 rounded-full inline-block" style="background:var(--success)"></span>
-          <span id="saveBtnLabel">💾 Save / Load</span>
+          <span id="saveBtnLabel">Save / Load</span>
         </button>
-        <button id="blueprintBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:opacity-90">
-          📊 Blueprint
+        <button id="blueprintBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)] inline-flex items-center gap-1.5">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg> Blueprint
         </button>
         <button id="resetBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--error)]">
-          ↺ Reset
+          Reset
         </button>
       </div>
     </div>
@@ -359,24 +310,12 @@
         </div>
         <input id="blockSearch" type="search" placeholder="Search study block or topic..." class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
         <div class="grid grid-cols-2 gap-1.5 text-xs">
-          <button data-preset="PRED_ALL" class="preset-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-semibold hover:border-[var(--primary)]">
-            🎯 Predicted High-Yield
-          </button>
-          <button data-preset="PAST_ALL" class="preset-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-semibold hover:border-[var(--primary)]">
-            📝 Past Exams (試験)
-          </button>
-          <button data-preset="IMG_ALL" class="preset-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-semibold hover:border-[var(--primary)]">
-            🔬 Image &amp; Stain Qs
-          </button>
-          <button data-preset="STAR_ALL" class="preset-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-semibold hover:border-[var(--primary)]">
-            ★ All Starred Slides
-          </button>
-          <button data-preset="MOCK_50" class="preset-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-semibold hover:border-[var(--primary)]">
-            ⏱ 50Q Mock Exam
-          </button>
-          <button data-preset="REVIEW_QUEUE" class="preset-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-semibold hover:border-[var(--primary)]">
-            🔁 Wrong / Flagged
-          </button>
+          <button data-preset="PRED_ALL" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Predicted High-Yield</button>
+          <button data-preset="PAST_ALL" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Past Exams (試験)</button>
+          <button data-preset="IMG_ALL" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Image &amp; Stain Qs</button>
+          <button data-preset="STAR_ALL" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">High-Yield Core</button>
+          <button data-preset="MOCK_50" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">50Q Timed Mock</button>
+          <button data-preset="REVIEW_QUEUE" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Wrong / Flagged</button>
         </div>
       </div>
 
@@ -397,12 +336,12 @@
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <div id="mockTimerBox" class="hidden px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs font-mono font-bold text-[var(--warning)]">
-              ⏱ <span id="mockTimerText">60:00</span>
+              <span id="mockTimerText">60:00</span>
             </div>
             <button id="shuffleBtn" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)]" title="Shuffle current queue">
-              🔀 Shuffle
+              Shuffle
             </button>
-            <button id="modeToggleBtn" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)]" title="Switch between Study Mode (instant feedback) and Exam Mode (grade on submit)">
+            <button id="modeToggleBtn" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)]" title="Switch between Study Mode and Exam Mode">
               Mode: Study
             </button>
           </div>
@@ -411,13 +350,13 @@
         <!-- FILTER BAR -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
           <div id="filterChips" class="flex items-center gap-1.5 overflow-x-auto pill-scroll pb-0.5 text-xs">
-            <button data-filter="all" class="filter-chip px-2.5 py-1 rounded-full border font-semibold whitespace-nowrap">All</button>
-            <button data-filter="pred" class="filter-chip px-2.5 py-1 rounded-full border font-semibold whitespace-nowrap">🎯 Predicted High-Yield</button>
-            <button data-filter="past" class="filter-chip px-2.5 py-1 rounded-full border font-semibold whitespace-nowrap">📝 Past Exam (試験)</button>
-            <button data-filter="img" class="filter-chip px-2.5 py-1 rounded-full border font-semibold whitespace-nowrap">🔬 With Image</button>
-            <button data-filter="starred" class="filter-chip px-2.5 py-1 rounded-full border font-semibold whitespace-nowrap">★ Starred</button>
-            <button data-filter="unanswered" class="filter-chip px-2.5 py-1 rounded-full border font-semibold whitespace-nowrap">Unanswered</button>
-            <button data-filter="missed" class="filter-chip px-2.5 py-1 rounded-full border font-semibold whitespace-nowrap">Missed / Flagged</button>
+            <button data-filter="all" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">All</button>
+            <button data-filter="pred" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">Predicted</button>
+            <button data-filter="past" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">Past Exam (試験)</button>
+            <button data-filter="img" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">With Image</button>
+            <button data-filter="starred" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">High-Yield</button>
+            <button data-filter="unanswered" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">Unanswered</button>
+            <button data-filter="missed" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">Missed / Flagged</button>
           </div>
           <div class="text-xs font-mono text-[var(--muted-foreground)] whitespace-nowrap">
             Showing <strong id="queueCountText" class="text-[var(--foreground)]">0</strong> Qs
@@ -446,16 +385,16 @@
             <div class="flex items-center flex-wrap gap-1.5">
               <select id="qLangSelect" class="lang-pill-select" title="Question & Options Language (independent from Explanation)"></select>
               <button id="hlToggleBtn" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--warning)]" title="Toggle Highlighter: select text in the prompt to highlight key clues; click highlighted text to remove">
-                🖍 Highlight: OFF
+                Highlight: OFF
               </button>
               <button id="hlClearBtn" type="button" class="hidden text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--error)]" title="Clear all highlights on this question">
                 Clear HL
               </button>
               <button id="clearElimBtn" type="button" class="hidden text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--primary)]" title="Restore all crossed-out options">
-                ↺ Unstrike
+                Unstrike
               </button>
               <button id="flagBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--warning)]">
-                ⚑ Flag
+                Flag
               </button>
             </div>
           </div>
@@ -497,13 +436,13 @@
                 <span id="qStudyRefBadge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]"></span>
               </div>
             </div>
-            <div id="qCoreTakeawayBox" class="hidden rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-2">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">💡 Core Concept &amp; Clinical Reasoning</div>
+            <div id="qCoreTakeawayBox" class="hidden rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">Core Concept &amp; Clinical Reasoning</div>
               <div id="qCoreTakeaway" class="text-xs text-[var(--foreground)] leading-relaxed"></div>
               <div id="qMainClipWrap" class="hidden pt-2 border-t border-[var(--border)] space-y-1.5">
                 <div class="flex items-center justify-between gap-2 text-[11px]">
                   <span id="qMainClipLabel" class="font-semibold text-[var(--primary)] truncate"></span>
-                  <span class="text-[var(--muted-foreground)] shrink-0">Click excerpt to zoom 🔍</span>
+                  <span class="text-[var(--muted-foreground)] shrink-0">Click excerpt to zoom</span>
                 </div>
                 <img id="qMainClipImg" src="" alt="Relevant まとめ.pdf excerpt" class="w-full max-h-[340px] object-contain rounded border border-[var(--border)] bg-white cursor-zoom-in shadow-sm" />
               </div>
@@ -511,7 +450,7 @@
             <div id="qExpBody" class="whitespace-pre-line text-[var(--foreground)]"></div>
             <div id="qOptionBreakdownWrap" class="hidden space-y-1.5 pt-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">📖 Option-by-Option Breakdown &amp; Slide / まとめ Excerpts</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Option-by-Option Breakdown &amp; まとめ Excerpts</span>
               </div>
               <div id="qOptionBreakdown" class="space-y-1.5"></div>
             </div>
@@ -607,47 +546,49 @@
 <!-- AI MEDICAL TUTOR CHAT DRAWER -->
 <div id="aiChatBackdrop" class="hidden fixed inset-0 z-50 bg-black/45"></div>
 <aside id="aiChatDrawer" aria-label="AI Medical Tutor">
-  <div class="p-3 border-b border-[var(--border)] flex items-center justify-between gap-2 bg-[var(--card)]">
+  <div class="p-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2 bg-[var(--card)]">
     <div class="min-w-0">
-      <div class="text-xs font-extrabold flex items-center gap-1.5">🤖 AI Medical Tutor <span id="aiChatCtxBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--primary)]">Q</span></div>
-      <div class="text-[10.5px] text-[var(--muted-foreground)] truncate">Powered by Gemini · Ask in any language</div>
+      <div class="text-xs font-bold flex items-center gap-1.5">AI Medical Tutor <span id="aiChatCtxBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--primary)]">Q</span></div>
+      <div class="text-[11px] text-[var(--muted-foreground)] truncate">Gemini · Ask in any language</div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
-      <button id="aiKeySettingsBtn" type="button" class="text-[11px] px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)]" title="Set Gemini API Key">🔑 Key</button>
-      <button id="aiChatClearBtn" type="button" class="text-[11px] px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--error)]" title="Clear conversation">🗑</button>
-      <button id="aiChatCloseBtn" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold">✕</button>
+      <button id="aiKeySettingsBtn" type="button" class="text-[11px] px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)]" title="Set Gemini API Key">API Key</button>
+      <button id="aiChatClearBtn" type="button" class="text-[11px] px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--error)]" title="Clear conversation">Clear</button>
+      <button id="aiChatCloseBtn" type="button" class="text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] font-semibold">Close</button>
     </div>
   </div>
-  <div class="px-3 py-1.5 border-b border-[var(--border)] bg-[var(--content)] flex items-center justify-between gap-2 text-[11px]">
-    <span class="text-[var(--muted-foreground)] font-semibold">Reply Language:</span>
+  <div class="px-3.5 py-2 border-b border-[var(--border)] bg-[var(--content)] flex items-center justify-between gap-2 text-[11px]">
+    <span class="text-[var(--muted-foreground)] font-semibold">Reply Language</span>
     <select id="chatLangSelect" class="lang-pill-select" style="max-width:190px;"></select>
   </div>
-  <div id="aiChatMessages" class="flex-1 overflow-y-auto pill-scroll p-3 flex flex-col gap-2.5 bg-[var(--card)]"></div>
-  <div class="px-3 py-1.5 border-t border-[var(--border)] bg-[var(--content)] flex items-center gap-1.5 overflow-x-auto pill-scroll">
-    <button type="button" class="ai-chip" data-ai-quick="Explain clearly why the correct answer is right and why the other options are wrong.">⚖️ Compare options</button>
-    <button type="button" class="ai-chip" data-ai-quick="Give me a concise, memorable medical mnemonic for this concept.">🧠 Mnemonic</button>
-    <button type="button" class="ai-chip" data-ai-quick="Summarize the #1 high-yield exam pearl for this question in 2-3 bullet points.">🎯 Exam pearl</button>
+  <div id="aiChatMessages" class="flex-1 overflow-y-auto pill-scroll p-3.5 flex flex-col gap-2.5 bg-[var(--card)]"></div>
+  <div class="px-3 py-2 border-t border-[var(--border)] bg-[var(--content)] flex items-center gap-1.5 overflow-x-auto pill-scroll">
+    <button type="button" class="ai-chip" data-ai-quick="Explain clearly why the correct answer is right and why the other options are wrong.">Compare options</button>
+    <button type="button" class="ai-chip" data-ai-quick="Give me a concise, memorable medical mnemonic for this concept.">Mnemonic</button>
+    <button type="button" class="ai-chip" data-ai-quick="Summarize the #1 high-yield exam pearl for this question in 2-3 bullet points.">Exam pearl</button>
   </div>
   <form id="aiChatForm" class="p-2.5 border-t border-[var(--border)] bg-[var(--card)] flex items-end gap-2">
-    <textarea id="aiChatInput" rows="2" placeholder="Ask about this question in any language..." class="flex-1 p-2 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] resize-none"></textarea>
-    <button id="aiChatSendBtn" type="submit" class="px-3 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 shrink-0">Send</button>
+    <textarea id="aiChatInput" rows="2" placeholder="Ask about this question in any language..." class="flex-1 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] resize-none"></textarea>
+    <button id="aiChatSendBtn" type="submit" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 shrink-0">Send</button>
   </form>
 </aside>
 
 <!-- GEMINI API KEY MODAL -->
 <div id="aiKeyModal" class="hidden fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-3">
-  <div class="max-w-md w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3 shadow-2xl" onclick="event.stopPropagation()">
+  <div class="max-w-md w-full bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3 shadow-2xl" onclick="event.stopPropagation()">
     <div class="flex items-center justify-between gap-2">
-      <h2 class="text-sm font-bold">🔑 Gemini API Key (Translation &amp; AI Tutor)</h2>
-      <button id="closeAiKeyModal" type="button" class="px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold">✕</button>
+      <h2 class="text-sm font-bold">Gemini API Key (Translation &amp; AI Tutor)</h2>
+      <button id="closeAiKeyModal" type="button" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold">Close</button>
     </div>
     <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-      Enter your free <strong>Google AI Studio Gemini API Key</strong> (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--primary); text-decoration:underline;">aistudio.google.com/apikey</a>). Stored <strong>only</strong> in your browser's localStorage — never uploaded anywhere.
+      Enter your free <strong>Google AI Studio Gemini API Key</strong> (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--primary); text-decoration:underline;">aistudio.google.com/apikey</a>). Stored strictly in your browser's localStorage.
     </p>
-    <input id="quizAiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
-    <div class="flex items-center justify-end gap-2">
+    <input id="quizAiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+    <div id="quizAiKeyTestMsg" class="text-[11px] min-h-[16px] text-[var(--muted-foreground)]"></div>
+    <div class="flex items-center justify-end gap-2 flex-wrap">
+      <button id="testQuizAiKeyBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold">Test Connection</button>
       <button id="clearQuizAiKeyBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold">Clear</button>
-      <button id="saveQuizAiKeyBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Save Key</button>
+      <button id="saveQuizAiKeyBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Save Key</button>
     </div>
   </div>
 </div>
@@ -681,6 +622,8 @@ const MATOME_CLIPS = new Proxy({}, {
 
 
 
+
+
 // ==================== APPLICATION ENGINE ====================
 (function () {
   const STORAGE_KEY = 'iuhw_id_quiz_progress_v3';
@@ -693,51 +636,51 @@ const MATOME_CLIPS = new Proxy({}, {
     {
       id: 'overview',
       title: 'Overview of Infectious Diseases',
-      icon: '🧬',
+      icon: '01',
       desc: 'Clinical approach, history of ID, pathophysiology, chains & steps of infection, and transmission routes.',
       blocks: ['L01', 'L02', 'L03']
     },
     {
       id: 'bacterial',
       title: 'Bacterial Infections',
-      icon: '🦠',
+      icon: '02',
       desc: 'Bacterial overview & diagnostics, Gram-positive, Gram-negative, tuberculosis, NTM & leprosy, atypicals & Rickettsia.',
       blocks: ['L04', 'L05', 'L06', 'L13', 'L15', 'L16', 'L36', 'L37']
     },
     {
       id: 'parasitic',
       title: 'Parasitic Infections',
-      icon: '🔬',
+      icon: '03',
       desc: 'Protozoan infections, helminthic infections & diagnostic parasitology.',
       blocks: ['L07', 'L08', 'L24']
     },
     {
       id: 'viral',
       title: 'Viral Infections',
-      icon: '🧪',
+      icon: '04',
       desc: 'Virology overview, retroviruses, respiratory & epidemic viruses, viral hepatitis, antivirals & COVID-19.',
       blocks: ['L11', 'L14', 'L30', 'L31', 'L35', 'L41', 'L44']
     },
     {
       id: 'fungal',
       title: 'Fungal Infections',
-      icon: '🍄',
+      icon: '05',
       desc: 'Characteristics of fungi & clinical mycology (Candida, Aspergillus, Mucor, Cryptococcus, Pneumocystis & dimorphs).',
       blocks: ['L34', 'L39']
     },
     {
       id: 'syndrome',
       title: 'Organ-System & Clinical Syndromes',
-      icon: '🏥',
+      icon: '06',
       desc: 'Diarrhoea, STIs, pneumonia, CNS, UTIs, bloodstream, intra-abdominal, SSTIs & clinical cases.',
       blocks: ['L09', 'L12', 'L19', 'L20', 'L23', 'L28', 'L33', 'L38', 'L40']
     },
     {
       id: 'stewardship',
       title: 'Prevention, Travel & Stewardship',
-      icon: '🛡️',
+      icon: '07',
       desc: 'Vaccines, travel medicine, healthcare-associated infections (HAIs) & antimicrobial resistance (AMR).',
-      blocks: ['L18', 'L27', 'L29', 'L32']
+      blocks: ['L17', 'L18', 'L21', 'L27', 'L29', 'L32']
     }
   ];
 
@@ -1041,10 +984,10 @@ const MATOME_CLIPS = new Proxy({}, {
       lbl.textContent = persist.dirtySinceExport ? '💾 Saving...' : '💾 File Linked';
     } else if (persist.localStorageOk || persist.indexedDbOk) {
       dot.style.background = 'var(--success)';
-      lbl.textContent = '💾 Save / Load';
+      lbl.textContent = 'Save / Load';
     } else {
       dot.style.background = (hasProgress && persist.dirtySinceExport) ? 'var(--warning)' : 'var(--muted-foreground)';
-      lbl.textContent = (hasProgress && persist.dirtySinceExport) ? '💾 Save Backup' : '💾 Save / Load';
+      lbl.textContent = (hasProgress && persist.dirtySinceExport) ? '💾 Save Backup' : 'Save / Load';
     }
   }
 
@@ -1251,10 +1194,10 @@ const MATOME_CLIPS = new Proxy({}, {
       btn.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="text-sm shrink-0">${dom.icon}</span>
-            <span class="text-xs font-bold truncate">${dom.title}</span>
+            <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--primary)] shrink-0">${dom.icon}</span>
+            <span class="text-xs font-semibold truncate">${dom.title}</span>
           </div>
-          <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] shrink-0">${total}Q</span>
+          <span class="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] shrink-0">${total}Q</span>
         </div>
         <p class="text-[11px] text-[var(--muted-foreground)] mt-1 line-clamp-2 leading-snug">${dom.desc}</p>
         <div class="flex items-center justify-between gap-2 mt-2">
@@ -1400,7 +1343,7 @@ const MATOME_CLIPS = new Proxy({}, {
     });
     promptEl.innerHTML = html;
     promptEl.classList.toggle('hl-active', state.hlMode);
-    $('hlToggleBtn').textContent = state.hlMode ? '🖍 Highlight: ON' : '🖍 Highlight: OFF';
+    $('hlToggleBtn').textContent = state.hlMode ? 'Highlight: ON' : 'Highlight: OFF';
     $('hlToggleBtn').style.borderColor = state.hlMode ? '#eab308' : '';
     $('hlToggleBtn').style.background = state.hlMode ? 'color-mix(in srgb, #eab308 18%, var(--content))' : '';
     $('hlClearBtn').classList.toggle('hidden', phrases.length === 0);
@@ -1430,7 +1373,7 @@ const MATOME_CLIPS = new Proxy({}, {
     $('qMainClipImg').classList.remove('hidden');
     $('qMainClipImg').src = MATOME_CLIPS[key];
     const lbl = (typeof MATOME_CLIP_LABELS !== 'undefined' && MATOME_CLIP_LABELS[key]) ? MATOME_CLIP_LABELS[key] : (q.studyRef || 'まとめ.pdf Excerpt');
-    $('qMainClipLabel').textContent = `📄 ${lbl}`;
+    $('qMainClipLabel').textContent = lbl;
   }
 
   function renderQuestion() {
@@ -1466,7 +1409,7 @@ const MATOME_CLIPS = new Proxy({}, {
 
     $('clearElimBtn').classList.toggle('hidden', elim.length === 0 || showFeedback);
     const isFlagged = !!state.flags[q.id];
-    $('flagBtn').textContent = isFlagged ? '⚑ Flagged' : '⚑ Flag';
+    $('flagBtn').textContent = isFlagged ? 'Flagged' : 'Flag';
     $('flagBtn').style.borderColor = isFlagged ? 'var(--warning)' : '';
     $('flagBtn').style.color = isFlagged ? 'var(--warning)' : '';
 
@@ -1592,10 +1535,10 @@ const MATOME_CLIPS = new Proxy({}, {
                 </div>
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:${tagBg}; color:${tagCol};">${tagText}</span>
               </div>
-              <div class="text-xs text-[var(--foreground)] leading-relaxed pl-6">${escapeHtml(det.why || '')}</div>
+              <div class="opt-why-text text-xs text-[var(--foreground)] leading-relaxed pl-6">${escapeHtml(det.why || '')}</div>
               <div class="text-[11px] text-[var(--muted-foreground)] pl-6 pt-0.5 flex flex-wrap items-center justify-between gap-1.5">
-                ${det.ref ? `<span class="flex items-start gap-1"><span class="shrink-0">📑</span><span><strong class="text-[var(--foreground)]">Slide / まとめ:</strong> ${escapeHtml(det.ref)}</span></span>` : '<span></span>'}
-                ${(det.clip && ((typeof MATOME_CLIPS !== 'undefined' && MATOME_CLIPS[det.clip]) || window.__MATOME_LOADING)) ? `<button type="button" class="opt-clip-toggle px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[10.5px] font-semibold text-[var(--primary)] hover:border-[var(--primary)] shrink-0" data-clip="${escapeHtml(det.clip)}">📄 View まとめ Excerpt</button>` : ''}
+                ${det.ref ? `<span class="flex items-start gap-1"><span><strong class="text-[var(--foreground)]">Ref:</strong> ${escapeHtml(det.ref)}</span></span>` : '<span></span>'}
+                ${(det.clip && ((typeof MATOME_CLIPS !== 'undefined' && MATOME_CLIPS[det.clip]) || window.__MATOME_LOADING)) ? `<button type="button" class="opt-clip-toggle px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[10.5px] font-semibold text-[var(--primary)] hover:border-[var(--primary)] shrink-0" data-clip="${escapeHtml(det.clip)}">View Excerpt</button>` : ''}
               </div>
               <div class="opt-clip-box hidden pl-6 pt-1.5"></div>
             </div>
@@ -1607,15 +1550,15 @@ const MATOME_CLIPS = new Proxy({}, {
             const ck = btn.dataset.clip;
             if (!box.classList.contains('hidden')) {
               box.classList.add('hidden');
-              btn.textContent = '📄 View まとめ Excerpt';
+              btn.textContent = 'View Excerpt';
               return;
             }
             const src = (typeof MATOME_CLIPS !== 'undefined') ? MATOME_CLIPS[ck] : null;
             if (!src) {
               box.dataset.pendingClip = ck;
-              box.innerHTML = `<div class="rounded border border-[var(--border)] bg-[var(--content)] p-2 text-[11px] text-[var(--muted-foreground)]">⏳ Loading HD まとめ excerpt in background...</div>`;
+              box.innerHTML = `<div class="rounded border border-[var(--border)] bg-[var(--content)] p-2 text-[11px] text-[var(--muted-foreground)]">Loading HD excerpt...</div>`;
               box.classList.remove('hidden');
-              btn.textContent = '▲ Hide Excerpt';
+              btn.textContent = 'Hide Excerpt';
               return;
             }
             delete box.dataset.pendingClip;
@@ -1624,14 +1567,14 @@ const MATOME_CLIPS = new Proxy({}, {
               <div class="rounded border border-[var(--border)] bg-[var(--content)] p-1.5 space-y-1">
                 <div class="flex items-center justify-between gap-2 text-[10.5px] text-[var(--muted-foreground)]">
                   <span class="truncate font-medium">${escapeHtml(lbl)}</span>
-                  <span class="shrink-0 text-[var(--primary)] font-semibold">Click to zoom 🔍</span>
+                  <span class="shrink-0 text-[var(--primary)] font-semibold">Click to zoom</span>
                 </div>
-                <img src="${src}" alt="Option まとめ excerpt" class="opt-clip-img w-full max-h-60 object-contain rounded bg-white cursor-zoom-in border border-[var(--border)]" />
+                <img src="${src}" loading="lazy" alt="Option まとめ excerpt" class="opt-clip-img w-full max-h-60 object-contain rounded bg-white cursor-zoom-in border border-[var(--border)]" />
               </div>
             `;
             box.querySelector('.opt-clip-img').addEventListener('click', () => openLightbox(src, lbl));
             box.classList.remove('hidden');
-            btn.textContent = '▲ Hide Excerpt';
+            btn.textContent = 'Hide Excerpt';
           });
         });
       } else {
@@ -2101,9 +2044,9 @@ const MATOME_CLIPS = new Proxy({}, {
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     if (showMsg) {
-      const msg = pref === 'light' ? '☀️ Light Mode (Daylight Lab)'
-        : pref === 'dark' ? '🌙 Dark Mode (Darkfield Microscopy)'
-        : ('💻 System Theme (' + (resolved === 'dark' ? 'Dark' : 'Light') + ')');
+      const msg = pref === 'light' ? 'Light Mode'
+        : pref === 'dark' ? 'Dark Mode'
+        : ('System Theme (' + (resolved === 'dark' ? 'Dark' : 'Light') + ')');
       showToast(msg);
     }
   }
@@ -2190,46 +2133,48 @@ const MATOME_CLIPS = new Proxy({}, {
   const Q_LANG_STORAGE = 'iuhw_quiz_q_lang';
   const EXP_LANG_STORAGE = 'iuhw_quiz_exp_lang';
   const CHAT_LANG_STORAGE = 'iuhw_quiz_chat_lang';
+  const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
   const GEMINI_LANGUAGES = [
-    { code: 'en', label: '🌐 EN (Original)' },
-    { code: 'vi', label: '🇻🇳 Tiếng Việt' },
-    { code: 'ja', label: '🇯🇵 日本語' },
-    { code: 'zh-CN', label: '🇨🇳 中文 (简体)' },
-    { code: 'zh-TW', label: '🇹🇼 中文 (繁體)' },
-    { code: 'ko', label: '🇰🇷 한국어' },
-    { code: 'lo', label: '🇱🇦 ພາສາລາວ (Lao)' },
-    { code: 'km', label: '🇰🇭 ភាសាខ្មែរ (Khmer)' },
-    { code: 'mn', label: '🇲🇳 Монгол (Mongolian)' },
-    { code: 'dz', label: '🇧🇹 རྫོང་ཁ (Bhutanese)' },
-    { code: 'th', label: '🇹🇭 ไทย (Thai)' },
-    { code: 'my', label: '🇲🇲 မြန်မာ (Burmese)' },
-    { code: 'id', label: '🇮🇩 Bahasa Indonesia' },
-    { code: 'ms', label: '🇲🇾 Bahasa Melayu' },
-    { code: 'tl', label: '🇵🇭 Filipino / Tagalog' },
-    { code: 'hi', label: '🇮🇳 हिन्दी (Hindi)' },
-    { code: 'bn', label: '🇧🇩 বাংলা (Bengali)' },
-    { code: 'ne', label: '🇳🇵 नेपाली (Nepali)' },
-    { code: 'si', label: '🇱🇰 සිංහල (Sinhala)' },
-    { code: 'ur', label: '🇵🇰 اردو (Urdu)' },
-    { code: 'fr', label: '🇫🇷 Français' },
-    { code: 'de', label: '🇩🇪 Deutsch' },
-    { code: 'es', label: '🇪🇸 Español' },
-    { code: 'pt', label: '🇧🇷 Português' },
-    { code: 'it', label: '🇮🇹 Italiano' },
-    { code: 'ru', label: '🇷🇺 Русский' },
-    { code: 'ar', label: '🇸🇦 العربية (Arabic)' },
-    { code: 'tr', label: '🇹🇷 Türkçe' },
-    { code: 'uk', label: '🇺🇦 Українська' },
-    { code: 'pl', label: '🇵🇱 Polski' },
-    { code: 'nl', label: '🇳🇱 Nederlands' },
-    { code: 'sv', label: '🇸🇪 Svenska' },
-    { code: 'fa', label: '🇮🇷 فارسی (Persian)' },
-    { code: 'sw', label: '🇰🇪 Kiswahili' }
+    { code: 'en', label: 'English (Original)' },
+    { code: 'vi', label: 'Tiếng Việt' },
+    { code: 'ja', label: '日本語' },
+    { code: 'zh-CN', label: '中文 (简体)' },
+    { code: 'zh-TW', label: '中文 (繁體)' },
+    { code: 'ko', label: '한국어' },
+    { code: 'lo', label: 'ພາສາລາວ (Lao)' },
+    { code: 'km', label: 'ភាសាខ្មែរ (Khmer)' },
+    { code: 'mn', label: 'Монгол (Mongolian)' },
+    { code: 'dz', label: 'རྫོང་ཁ (Bhutanese)' },
+    { code: 'th', label: 'ไทย (Thai)' },
+    { code: 'my', label: 'မြန်မာ (Burmese)' },
+    { code: 'id', label: 'Bahasa Indonesia' },
+    { code: 'ms', label: 'Bahasa Melayu' },
+    { code: 'tl', label: 'Filipino / Tagalog' },
+    { code: 'hi', label: 'हिन्दी (Hindi)' },
+    { code: 'bn', label: 'বাংলা (Bengali)' },
+    { code: 'ne', label: 'नेपाली (Nepali)' },
+    { code: 'si', label: 'සිංහල (Sinhala)' },
+    { code: 'ur', label: 'اردو (Urdu)' },
+    { code: 'fr', label: 'Français' },
+    { code: 'de', label: 'Deutsch' },
+    { code: 'es', label: 'Español' },
+    { code: 'pt', label: 'Português' },
+    { code: 'it', label: 'Italiano' },
+    { code: 'ru', label: 'Русский' },
+    { code: 'ar', label: 'العربية (Arabic)' },
+    { code: 'tr', label: 'Türkçe' },
+    { code: 'uk', label: 'Українська' },
+    { code: 'pl', label: 'Polski' },
+    { code: 'nl', label: 'Nederlands' },
+    { code: 'sv', label: 'Svenska' },
+    { code: 'fa', label: 'فارسی (Persian)' },
+    { code: 'sw', label: 'Kiswahili' }
   ];
 
-  function getGeminiKey() { try { return localStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch(e) { return ''; } }
+  function getGeminiKey() { try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch(e) { return ''; } }
   function openAiKeyModal() {
     $('quizAiKeyInput').value = getGeminiKey();
+    if ($('quizAiKeyTestMsg')) $('quizAiKeyTestMsg').textContent = '';
     $('aiKeyModal').classList.remove('hidden');
   }
   $('closeAiKeyModal').addEventListener('click', () => $('aiKeyModal').classList.add('hidden'));
@@ -2238,24 +2183,38 @@ const MATOME_CLIPS = new Proxy({}, {
   $('clearQuizAiKeyBtn').addEventListener('click', () => {
     try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch(e) {}
     $('quizAiKeyInput').value = '';
+    if ($('quizAiKeyTestMsg')) $('quizAiKeyTestMsg').textContent = 'Key cleared.';
     showToast('Cleared Gemini API key');
   });
+  if ($('testQuizAiKeyBtn')) {
+    $('testQuizAiKeyBtn').addEventListener('click', async () => {
+      const k = $('quizAiKeyInput').value.trim();
+      const msgEl = $('quizAiKeyTestMsg');
+      if (!k) { msgEl.style.color = 'var(--error)'; msgEl.textContent = 'Please paste a Gemini API key first.'; return; }
+      msgEl.style.color = 'var(--muted-foreground)'; msgEl.textContent = 'Testing connection...';
+      try {
+        const r = await callGeminiRobust(k, { contents: [{ parts: [{ text: 'Reply with OK' }] }] });
+        msgEl.style.color = 'var(--success)'; msgEl.textContent = `Connected successfully (${r.model}).`;
+      } catch(e) {
+        msgEl.style.color = 'var(--error)'; msgEl.textContent = e.message;
+      }
+    });
+  }
   $('saveQuizAiKeyBtn').addEventListener('click', () => {
     const k = $('quizAiKeyInput').value.trim();
     try { if (k) localStorage.setItem(GEMINI_KEY_STORAGE, k); else localStorage.removeItem(GEMINI_KEY_STORAGE); } catch(e) {}
     $('aiKeyModal').classList.add('hidden');
-    showToast(k ? '🔑 Gemini API key saved!' : 'Key removed');
+    showToast(k ? 'Gemini API key saved' : 'Key removed');
     if (k) { applyQuestionTranslation(); applyExplanationTranslation(); }
   });
 
-  // Populate independent language dropdowns
   const qLangSel = $('qLangSelect');
   const expLangSel = $('expLangSelect');
   const chatLangSel = $('chatLangSelect');
   const langOptsHtml = GEMINI_LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
-  qLangSel.innerHTML = langOptsHtml.replace('🌐 EN (Original)', '🌐 Q: English');
-  expLangSel.innerHTML = langOptsHtml.replace('🌐 EN (Original)', '🌐 Exp: English');
-  chatLangSel.innerHTML = `<option value="auto">🌐 Auto (match my message)</option>` + langOptsHtml;
+  qLangSel.innerHTML = langOptsHtml.replace('English (Original)', 'Q: English');
+  expLangSel.innerHTML = langOptsHtml.replace('English (Original)', 'Exp: English');
+  chatLangSel.innerHTML = `<option value="auto">Auto (match message)</option>` + langOptsHtml;
 
   let qLang = 'en', expLang = 'en', chatLang = 'auto';
   try {
@@ -2268,26 +2227,60 @@ const MATOME_CLIPS = new Proxy({}, {
   chatLangSel.value = (chatLang === 'auto' || GEMINI_LANGUAGES.some(l => l.code === chatLang)) ? chatLang : 'auto';
 
   const trMemCache = {};
+
+  async function callGeminiRobust(apiKey, bodyObj) {
+    let lastErr = 'Unknown error';
+    for (const model of GEMINI_MODELS) {
+      try {
+        const payload = JSON.parse(JSON.stringify(bodyObj));
+        if (model.startsWith('gemini-2.5')) {
+          payload.generationConfig = payload.generationConfig || {};
+          payload.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+        }
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          lastErr = (data && data.error && data.error.message) ? `${model}: ${data.error.message}` : `${model}: HTTP ${res.status}`;
+          if (res.status === 400 && /API key not valid/i.test(lastErr)) throw new Error(lastErr);
+          continue;
+        }
+        const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+        const txt = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('\n').trim();
+        if (txt) return { text: txt, model };
+        lastErr = `${model}: Empty response`;
+      } catch (e) {
+        lastErr = e.message || String(e);
+        if (/API key not valid/i.test(lastErr)) break;
+      }
+    }
+    throw new Error(lastErr);
+  }
+
+  function parseJsonSafe(rawText) {
+    const stripped = String(rawText || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    try { return JSON.parse(stripped); } catch(e) {}
+    const m = stripped.match(/\{[\s\S]*\}/);
+    if (m) return JSON.parse(m[0]);
+    throw new Error('Invalid JSON response from model');
+  }
+
   async function callGeminiJson(promptText) {
     const key = getGeminiKey();
     if (!key) { openAiKeyModal(); throw new Error('NO_KEY'); }
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: promptText }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-      })
+    const r = await callGeminiRobust(key, {
+      contents: [{ parts: [{ text: promptText }] }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
     });
-    if (!res.ok) throw new Error('Gemini API HTTP ' + res.status);
-    const data = await res.json();
-    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    return JSON.parse(raw);
+    return parseJsonSafe(r.text);
   }
 
   function getLangName(code) {
     const f = GEMINI_LANGUAGES.find(l => l.code === code);
-    return f ? f.label.replace(/^[^\s]+\s+/, '') : code;
+    return f ? f.label : code;
   }
 
   async function applyQuestionTranslation() {
@@ -2297,28 +2290,27 @@ const MATOME_CLIPS = new Proxy({}, {
       _origRenderQuestion();
       return;
     }
-    const cacheKey = `iuhw_tr_q_${q.id}_${qLang}`;
+    const cacheKey = `iuhw_tr_q_v2_${q.id}_${qLang}`;
     let tr = trMemCache[cacheKey];
     if (!tr) {
       try { const s = localStorage.getItem(cacheKey); if (s) tr = JSON.parse(s); } catch(e) {}
     }
     if (!tr) {
-      $('qPrompt').innerHTML = `<span class="text-[var(--muted-foreground)] italic">🌐 Translating question to ${escapeHtml(getLangName(qLang))}...</span>`;
+      $('qPrompt').innerHTML = `<span class="text-[var(--muted-foreground)] italic">Translating question to ${escapeHtml(getLangName(qLang))}...</span>`;
       try {
         tr = await callGeminiJson(
-          `You are a board-certified medical translator specializing in Infectious Diseases & Microbiology. Translate the following exam question and its options accurately into ${getLangName(qLang)}. Preserve exact organism Latin binomials, drug names, lab values, units, and clinical meaning. Return ONLY valid JSON with keys "prompt" (string) and "options" (array of ${q.options.length} strings in exact same order):\n` +
+          `You are a board-certified medical translator specializing in Infectious Diseases & Microbiology. Translate the following exam question and its options accurately into ${getLangName(qLang)}. Preserve exact Latin organism binomials, drug names, lab values, units, and clinical nuance. Return ONLY valid raw JSON with keys "prompt" (string) and "options" (array of ${q.options.length} strings in exact same order):\n` +
           JSON.stringify({ prompt: q.prompt, options: q.options })
         );
         trMemCache[cacheKey] = tr;
         try { localStorage.setItem(cacheKey, JSON.stringify(tr)); } catch(e) {}
       } catch(e) {
-        if (e.message !== 'NO_KEY') showToast('⚠️ Translation failed: ' + e.message);
+        if (e.message !== 'NO_KEY') showToast('Translation error: ' + e.message);
         qLang = 'en'; qLangSel.value = 'en';
         _origRenderQuestion();
         return;
       }
     }
-    // Verify user is still on the same question
     if (!state.queue[state.currentIdx] || state.queue[state.currentIdx].id !== q.id) return;
     if (tr && tr.prompt) $('qPrompt').textContent = tr.prompt;
     if (tr && Array.isArray(tr.options)) {
@@ -2335,13 +2327,13 @@ const MATOME_CLIPS = new Proxy({}, {
       if (qLang !== 'en') applyQuestionTranslation();
       return;
     }
-    const cacheKey = `iuhw_tr_e_${q.id}_${expLang}`;
+    const cacheKey = `iuhw_tr_e_v2_${q.id}_${expLang}`;
     let tr = trMemCache[cacheKey];
     if (!tr) {
       try { const s = localStorage.getItem(cacheKey); if (s) tr = JSON.parse(s); } catch(e) {}
     }
     if (!tr) {
-      $('qExpBody').textContent = `🌐 Translating explanation to ${getLangName(expLang)}...`;
+      $('qExpBody').textContent = `Translating explanation to ${getLangName(expLang)}...`;
       try {
         const payload = {
           coreTakeaway: q.coreTakeaway || '',
@@ -2349,13 +2341,13 @@ const MATOME_CLIPS = new Proxy({}, {
           optionWhy: (q.optionDetails || []).map(d => d.why || '')
         };
         tr = await callGeminiJson(
-          `You are a board-certified medical educator in Infectious Diseases. Translate the following clinical explanation accurately into ${getLangName(expLang)}. Preserve exact Latin organism names, drug names, lab values, and medical accuracy. Return ONLY valid JSON with keys "coreTakeaway" (string), "explanation" (string), and "optionWhy" (array of strings matching length):\n` +
+          `You are a board-certified medical educator in Infectious Diseases. Translate the following clinical explanation accurately into ${getLangName(expLang)}. Preserve exact Latin organism names, drug names, lab values, and clinical precision. Return ONLY valid raw JSON with keys "coreTakeaway" (string), "explanation" (string), and "optionWhy" (array of strings matching length):\n` +
           JSON.stringify(payload)
         );
         trMemCache[cacheKey] = tr;
         try { localStorage.setItem(cacheKey, JSON.stringify(tr)); } catch(e) {}
       } catch(e) {
-        if (e.message !== 'NO_KEY') showToast('⚠️ Explanation translation failed: ' + e.message);
+        if (e.message !== 'NO_KEY') showToast('Explanation translation error: ' + e.message);
         expLang = 'en'; expLangSel.value = 'en';
         _origRenderQuestion();
         return;
@@ -2365,10 +2357,8 @@ const MATOME_CLIPS = new Proxy({}, {
     if (tr.coreTakeaway && $('qCoreTakeaway')) $('qCoreTakeaway').textContent = tr.coreTakeaway;
     if (tr.explanation) $('qExpBody').textContent = tr.explanation;
     if (Array.isArray(tr.optionWhy)) {
-      const cards = document.querySelectorAll('#qOptionBreakdown > div');
-      cards.forEach((card, idx) => {
-        const whyDiv = card.querySelector('.text-xs.text-\\[var\\(--foreground\\)\\]');
-        if (whyDiv && tr.optionWhy[idx]) whyDiv.textContent = tr.optionWhy[idx];
+      document.querySelectorAll('#qOptionBreakdown .opt-why-text').forEach((whyDiv, idx) => {
+        if (tr.optionWhy[idx]) whyDiv.textContent = tr.optionWhy[idx];
       });
     }
   }
@@ -2400,7 +2390,7 @@ const MATOME_CLIPS = new Proxy({}, {
       if (chatQId !== q.id) {
         chatQId = q.id;
         chatHistory = [];
-        $('aiChatMessages').innerHTML = `<div class="ai-msg-bot">👋 Hi! I can see question <strong>${escapeHtml(q.id)}</strong> (${escapeHtml(q.topicTag || '')}). Ask me anything in <strong>any language</strong> — why an option is right/wrong, differential diagnosis, or a mnemonic!</div>`;
+        $('aiChatMessages').innerHTML = `<div class="ai-msg-bot">Context loaded for <strong>${escapeHtml(q.id)}</strong> (${escapeHtml(q.topicTag || '')}). Ask anything in any language — option comparisons, mechanisms, differential diagnosis, or mnemonics.</div>`;
       }
     }
   }
@@ -2414,7 +2404,7 @@ const MATOME_CLIPS = new Proxy({}, {
   $('aiChatClearBtn').addEventListener('click', () => {
     chatHistory = [];
     const q = state.queue[state.currentIdx];
-    $('aiChatMessages').innerHTML = `<div class="ai-msg-bot">Conversation cleared. Ask anything about <strong>${escapeHtml(q ? q.id : 'this question')}</strong>!</div>`;
+    $('aiChatMessages').innerHTML = `<div class="ai-msg-bot">Conversation cleared. Ask anything about <strong>${escapeHtml(q ? q.id : 'this question')}</strong>.</div>`;
   });
 
   async function sendAiChat(userText) {
@@ -2432,7 +2422,7 @@ const MATOME_CLIPS = new Proxy({}, {
 
     const bDiv = document.createElement('div');
     bDiv.className = 'ai-msg-bot';
-    bDiv.textContent = '⏳ Thinking...';
+    bDiv.textContent = 'Thinking...';
     msgWrap.appendChild(bDiv);
     msgWrap.scrollTop = msgWrap.scrollHeight;
 
@@ -2452,23 +2442,17 @@ const MATOME_CLIPS = new Proxy({}, {
       ? 'Reply in the EXACT same language the student wrote their message in.'
       : `Reply strictly in ${getLangName(chatLang)} using accurate clinical/medical terminology.`;
 
-    chatHistory.push({ role: 'user', parts: [{ text: txt }] });
+    const nextContents = chatHistory.concat([{ role: 'user', parts: [{ text: txt }] }]).slice(-10);
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: `You are an expert medical school tutor in Infectious Diseases & Microbiology helping an IUHW medical student. Be clear, concise, high-yield, and medically accurate. ${langRule}\n\n${ctxText}` }] },
-          contents: chatHistory.slice(-10)
-        })
+      const r = await callGeminiRobust(key, {
+        systemInstruction: { parts: [{ text: `You are an expert medical school tutor in Infectious Diseases & Microbiology helping an IUHW medical student. Be clear, concise, high-yield, and medically accurate. ${langRule}\n\n${ctxText}` }] },
+        contents: nextContents
       });
-      if (!res.ok) throw new Error('Gemini API HTTP ' + res.status);
-      const data = await res.json();
-      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '(No response)';
-      chatHistory.push({ role: 'model', parts: [{ text: reply }] });
-      bDiv.textContent = reply;
+      chatHistory.push({ role: 'user', parts: [{ text: txt }] });
+      chatHistory.push({ role: 'model', parts: [{ text: r.text }] });
+      bDiv.textContent = r.text;
     } catch(e) {
-      bDiv.textContent = '⚠️ Error: ' + e.message + ' (check your Gemini API key via 🔑 Key).';
+      bDiv.textContent = 'Error: ' + e.message + ' — click "API Key" above to test or update your Gemini key.';
     }
     msgWrap.scrollTop = msgWrap.scrollHeight;
   }
