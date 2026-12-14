@@ -1,0 +1,11 @@
+name = "med-quiz-ai-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+DAILY_LIMIT = "500"
+
+# Set these secrets in Cloudflare Dashboard -> Workers & Pages -> med-quiz-ai-proxy -> Settings -> Variables and Secrets (100% FREE):
+#   GEMINI_KEYS  = "AIzaSyKey1,AIzaSyKey2,AIzaSyKey3"   (1 or more free Google AI Studio keys, comma-separated)
+#   OWNER_TOKEN  = "your-secret-owner-passcode"         (gives YOU unlimited requests, bypassing the 500/day cap)
+#   GROQ_API_KEY = "gsk_..."                            (optional free Groq backup key from console.groq.com)

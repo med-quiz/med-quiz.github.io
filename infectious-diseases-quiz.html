@@ -234,6 +234,7 @@
   .rag-src-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted-foreground); margin-right: 2px; }
   .rag-src-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); text-decoration: none; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rag-src-chip.slide { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); color: var(--success); }
+  .rag-src-chip.bank { border-color: color-mix(in srgb, var(--warning) 45%, var(--border)); color: var(--warning); }
   .rag-src-chip.web { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); color: var(--primary); }
   .rag-src-chip.web:hover { background: color-mix(in srgb, var(--primary) 12%, var(--card)); text-decoration: underline; }
 </style>
@@ -596,22 +597,35 @@
   </form>
 </aside>
 
-<!-- GEMINI API KEY MODAL -->
+<!-- GEMINI AI ACCESS / PROXY / OWNER MODAL -->
 <div id="aiKeyModal" class="hidden fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-3">
   <div class="max-w-md w-full bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3 shadow-2xl" onclick="event.stopPropagation()">
     <div class="flex items-center justify-between gap-2">
-      <h2 class="text-sm font-bold">Gemini API Key (Translation &amp; AI Tutor)</h2>
+      <h2 class="text-sm font-bold">AI Access &amp; Proxy Settings (100% Free)</h2>
       <button id="closeAiKeyModal" type="button" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold">Close</button>
     </div>
     <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-      Enter your free <strong>Google AI Studio Gemini API Key</strong> (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--primary); text-decoration:underline;">aistudio.google.com/apikey</a>). Stored strictly in your browser's localStorage.
+      When the shared <strong>Cloudflare Free Proxy</strong> is connected, visitors get <strong>500 AI requests/day free with zero API key</strong>. You can also enter your personal free <strong>Google AI Studio Key</strong> (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--primary); text-decoration:underline;">aistudio.google.com/apikey</a>) or your <strong>Owner Passcode</strong> for unlimited access.
     </p>
-    <input id="quizAiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+    <div class="space-y-2">
+      <div>
+        <label class="block text-[11px] font-semibold text-[var(--muted-foreground)] mb-1">Personal Gemini API Key (optional if Proxy is active)</label>
+        <input id="quizAiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-[var(--muted-foreground)] mb-1">Cloudflare Free Proxy URL (optional)</label>
+        <input id="quizAiProxyInput" type="url" placeholder="https://med-quiz-ai-proxy.xxx.workers.dev" autocomplete="off" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-[var(--muted-foreground)] mb-1">Owner Passcode (Unlimited — Server Owner Only)</label>
+        <input id="quizOwnerTokenInput" type="password" placeholder="Leave blank for normal 500/day user access" autocomplete="off" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+      </div>
+    </div>
     <div id="quizAiKeyTestMsg" class="text-[11px] min-h-[16px] text-[var(--muted-foreground)]"></div>
     <div class="flex items-center justify-end gap-2 flex-wrap">
       <button id="testQuizAiKeyBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold">Test Connection</button>
       <button id="clearQuizAiKeyBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold">Clear</button>
-      <button id="saveQuizAiKeyBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Save Key</button>
+      <button id="saveQuizAiKeyBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Save</button>
     </div>
   </div>
 </div>
@@ -641,6 +655,7 @@ const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = new Proxy({}, {
   get: function(_, k) { return (typeof k === 'string' && MATOME_CLIP_LABELS[k]) ? ('./clips/' + k + '.jpg') : undefined; }
 });
+
 
 
 
@@ -2413,9 +2428,23 @@ const MATOME_CLIPS = new Proxy({}, {
     if ($('aiChipPearl')) $('aiChipPearl').textContent = t.chips.pearl;
   }
 
+  // Set DEFAULT_AI_PROXY_URL once your free Cloudflare Worker is deployed (e.g. 'https://med-quiz-ai-proxy.xxx.workers.dev')
+  const DEFAULT_AI_PROXY_URL = '';
+  const AI_PROXY_STORAGE = 'iuhw_ai_proxy_url';
+  const OWNER_TOKEN_STORAGE = 'iuhw_owner_token';
+
   function getGeminiKey() { try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch(e) { return ''; } }
+  function getAiProxyUrl() {
+    try { const u = (localStorage.getItem(AI_PROXY_STORAGE) || '').trim(); if (u) return u.replace(/\/+$/, ''); } catch(e) {}
+    return DEFAULT_AI_PROXY_URL ? DEFAULT_AI_PROXY_URL.replace(/\/+$/, '') : '';
+  }
+  function getOwnerToken() { try { return (localStorage.getItem(OWNER_TOKEN_STORAGE) || '').trim(); } catch(e) { return ''; } }
+  function hasAiAccess() { return !!(getAiProxyUrl() || getGeminiKey()); }
+
   function openAiKeyModal() {
     $('quizAiKeyInput').value = getGeminiKey();
+    if ($('quizAiProxyInput')) $('quizAiProxyInput').value = getAiProxyUrl();
+    if ($('quizOwnerTokenInput')) $('quizOwnerTokenInput').value = getOwnerToken();
     if ($('quizAiKeyTestMsg')) $('quizAiKeyTestMsg').textContent = '';
     $('aiKeyModal').classList.remove('hidden');
   }
@@ -2423,20 +2452,29 @@ const MATOME_CLIPS = new Proxy({}, {
   $('aiKeyModal').addEventListener('click', () => $('aiKeyModal').classList.add('hidden'));
   $('aiKeySettingsBtn').addEventListener('click', openAiKeyModal);
   $('clearQuizAiKeyBtn').addEventListener('click', () => {
-    try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch(e) {}
+    try {
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      localStorage.removeItem(AI_PROXY_STORAGE);
+      localStorage.removeItem(OWNER_TOKEN_STORAGE);
+    } catch(e) {}
     $('quizAiKeyInput').value = '';
-    if ($('quizAiKeyTestMsg')) $('quizAiKeyTestMsg').textContent = 'Key cleared.';
-    showToast('Cleared Gemini API key');
+    if ($('quizAiProxyInput')) $('quizAiProxyInput').value = DEFAULT_AI_PROXY_URL;
+    if ($('quizOwnerTokenInput')) $('quizOwnerTokenInput').value = '';
+    if ($('quizAiKeyTestMsg')) $('quizAiKeyTestMsg').textContent = 'Cleared saved settings.';
+    showToast('Cleared AI settings');
   });
   if ($('testQuizAiKeyBtn')) {
     $('testQuizAiKeyBtn').addEventListener('click', async () => {
       const k = $('quizAiKeyInput').value.trim();
+      const pUrl = $('quizAiProxyInput') ? $('quizAiProxyInput').value.trim().replace(/\/+$/, '') : '';
+      const oTok = $('quizOwnerTokenInput') ? $('quizOwnerTokenInput').value.trim() : '';
       const msgEl = $('quizAiKeyTestMsg');
-      if (!k) { msgEl.style.color = 'var(--error)'; msgEl.textContent = 'Please paste a Gemini API key first.'; return; }
+      if (!k && !pUrl) { msgEl.style.color = 'var(--error)'; msgEl.textContent = 'Enter a Cloudflare Proxy URL or a personal Gemini API key first.'; return; }
       msgEl.style.color = 'var(--muted-foreground)'; msgEl.textContent = 'Testing connection...';
       try {
-        const r = await callGeminiRobust(k, { contents: [{ parts: [{ text: 'Reply with OK' }] }] });
-        msgEl.style.color = 'var(--success)'; msgEl.textContent = `Connected successfully (${r.model}).`;
+        const r = await callGeminiRobust(k, { contents: [{ parts: [{ text: 'Reply with OK' }] }] }, false, { proxyUrl: pUrl, ownerToken: oTok, mode: 'tutor' });
+        const via = r.viaProxy ? (r.rateRemaining === 'unlimited' ? 'Proxy · Owner Unlimited' : `Free Proxy (${r.rateRemaining || '500'}/500 left today)`) : 'Personal Key';
+        msgEl.style.color = 'var(--success)'; msgEl.textContent = `Connected (${r.model} · ${via}).`;
       } catch(e) {
         msgEl.style.color = 'var(--error)'; msgEl.textContent = e.message;
       }
@@ -2444,10 +2482,16 @@ const MATOME_CLIPS = new Proxy({}, {
   }
   $('saveQuizAiKeyBtn').addEventListener('click', () => {
     const k = $('quizAiKeyInput').value.trim();
-    try { if (k) localStorage.setItem(GEMINI_KEY_STORAGE, k); else localStorage.removeItem(GEMINI_KEY_STORAGE); } catch(e) {}
+    const pUrl = $('quizAiProxyInput') ? $('quizAiProxyInput').value.trim().replace(/\/+$/, '') : '';
+    const oTok = $('quizOwnerTokenInput') ? $('quizOwnerTokenInput').value.trim() : '';
+    try {
+      if (k) localStorage.setItem(GEMINI_KEY_STORAGE, k); else localStorage.removeItem(GEMINI_KEY_STORAGE);
+      if (pUrl) localStorage.setItem(AI_PROXY_STORAGE, pUrl); else localStorage.removeItem(AI_PROXY_STORAGE);
+      if (oTok) localStorage.setItem(OWNER_TOKEN_STORAGE, oTok); else localStorage.removeItem(OWNER_TOKEN_STORAGE);
+    } catch(e) {}
     $('aiKeyModal').classList.add('hidden');
-    showToast(k ? 'Gemini API key saved' : 'Key removed');
-    if (k) { applyQuestionTranslation(); applyExplanationTranslation(); }
+    showToast(hasAiAccess() ? 'AI settings saved' : 'AI settings cleared');
+    if (hasAiAccess()) { applyQuestionTranslation(); applyExplanationTranslation(); }
   });
 
   const qLangSel = $('qLangSelect');
@@ -2500,7 +2544,45 @@ const MATOME_CLIPS = new Proxy({}, {
     return defaults;
   }
 
-  async function callGeminiRobust(apiKey, bodyObj, preferReasoning) {
+  async function callGeminiRobust(apiKey, bodyObj, preferReasoning, opts) {
+    const o = opts || {};
+    const proxyUrl = o.proxyUrl !== undefined ? o.proxyUrl : getAiProxyUrl();
+    const ownerTok = o.ownerToken !== undefined ? o.ownerToken : getOwnerToken();
+
+    // 1. Prefer 100% Free Cloudflare Worker Proxy (Zero API key for visitors, Shared Edge Cache, 500/day/user, Owner Unlimited)
+    if (proxyUrl) {
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (ownerTok) headers['X-Owner-Token'] = ownerTok;
+        const pRes = await fetch(proxyUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            mode: o.mode || (preferReasoning ? 'tutor' : 'translate'),
+            cacheKey: o.cacheKey || '',
+            body: bodyObj
+          })
+        });
+        const pData = await pRes.json().catch(() => ({}));
+        if (pRes.ok && pData && pData.text) {
+          return {
+            text: pData.text,
+            model: pData.model || 'gemini-proxy',
+            webSources: Array.isArray(pData.webSources) ? pData.webSources : [],
+            usedWebRag: !!pData.usedWebRag,
+            viaProxy: true,
+            cacheStatus: pRes.headers.get('X-Cache-Status') || '',
+            rateRemaining: pRes.headers.get('X-RateLimit-Remaining') || ''
+          };
+        }
+        // If user has no personal key fallback, throw proxy error directly (e.g. 429 daily limit)
+        if (!apiKey) throw new Error((pData && pData.error) ? pData.error : `Proxy HTTP ${pRes.status}`);
+      } catch (proxyErr) {
+        if (!apiKey) throw proxyErr;
+      }
+    }
+
+    if (!apiKey) throw new Error('NO_KEY');
     let models = await discoverGeminiModels(apiKey);
     if (preferReasoning) {
       // Prioritize full Flash models (higher medical accuracy, still Free Tier) before Flash-Lite
@@ -2622,13 +2704,13 @@ const MATOME_CLIPS = new Proxy({}, {
     throw new Error('Invalid JSON response from model');
   }
 
-  async function callGeminiJson(promptText) {
+  async function callGeminiJson(promptText, sharedCacheKey) {
     const key = getGeminiKey();
-    if (!key) { openAiKeyModal(); throw new Error('NO_KEY'); }
+    if (!hasAiAccess()) { openAiKeyModal(); throw new Error('NO_KEY'); }
     const r = await callGeminiRobust(key, {
       contents: [{ parts: [{ text: promptText }] }],
       generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-    });
+    }, false, { mode: 'translate', cacheKey: sharedCacheKey || '' });
     return parseJsonSafe(r.text);
   }
 
@@ -2658,7 +2740,8 @@ const MATOME_CLIPS = new Proxy({}, {
       `1. Use 100% IDENTICAL, consistent standard medical terminology across prompt, options, coreTakeaway, explanation, and optionWhy (never translate the same English term with two different synonyms between the question and explanation).\n` +
       `2. Preserve exact Latin organism binomials, drug names, lab values, units, and clinical accuracy.\n` +
       `3. Return ONLY valid raw JSON with exact keys: "prompt" (string), "options" (array of ${payload.options.length} strings), "coreTakeaway" (string), "explanation" (string), "optionWhy" (array of ${payload.optionWhy.length} strings).\n` +
-      JSON.stringify(payload)
+      JSON.stringify(payload),
+      cacheKey
     ).then(res => {
       trMemCache[cacheKey] = res;
       try { localStorage.setItem(cacheKey, JSON.stringify(res)); } catch(e) {}
@@ -2841,7 +2924,18 @@ const MATOME_CLIPS = new Proxy({}, {
       if (!q) return [];
       const dom = DOMAINS.find(d => d.blocks.includes(q._blockId));
       const domId = dom ? dom.id : (state.activeDomainId || 'overview');
-      const chunks = await loadRagDomain(domId);
+      const domainsToLoad = new Set([domId]);
+      // Cross-domain med-quiz RAG: auto-include other lecture domains if student asks cross-topic terms
+      const ql = String(userQuery || '').toLowerCase();
+      if (/fung|candida|asperg|crypto|mucor|pneumocystis|azole|amphotericin|echinocandin/.test(ql)) domainsToLoad.add('fungal');
+      if (/virus|viral|hiv|htlv|hbv|hcv|hav|hepatitis|covid|measles|rubella|mumps|varicella|influenza|rsv|antiviral/.test(ql)) domainsToLoad.add('viral');
+      if (/parasit|malaria|plasmodium|giardia|amoeba|helminth|schistosom|ascaris|anisakis|filaria|paragonimus/.test(ql)) domainsToLoad.add('parasitic');
+      if (/antibiotic|antimicrobial|resistance|esbl|mrsa|vre|cre|vancomycin|carbapenem|vaccine|hai|clabsi|cauti|travel/.test(ql)) domainsToLoad.add('stewardship');
+      if (/pneumonia|meningitis|uti|pyelonephritis|diarrhea|sepsis|endocarditis|cellulitis|fasciitis|syphilis|gonorrh|chlamydia|sti|intraabdominal/.test(ql)) domainsToLoad.add('syndrome');
+      if (/gram|staph|strep|pseudomonas|klebsiella|ecoli|tuberculosis|mycobacter|leprosy|ntm|rickettsia|mycoplasma|legionella/.test(ql)) domainsToLoad.add('bacterial');
+
+      const loadedLists = await Promise.all([...domainsToLoad].map(d => loadRagDomain(d)));
+      const chunks = loadedLists.flat();
       if (!chunks.length) return [];
       const qTokens = ragTokenize(`${userQuery} ${q.topicTag || ''} ${q.prompt || ''} ${(q.options || []).join(' ')}`);
       const uniqueQ = [...new Set(qTokens)];
@@ -2849,7 +2943,6 @@ const MATOME_CLIPS = new Proxy({}, {
       if (!uniqueQ.length) {
         return chunks.filter(c => c.b === q._blockId).slice(0, topK);
       }
-      // Compute DF across domain chunks
       const N = chunks.length;
       const df = {};
       const chunkToks = chunks.map(c => {
@@ -2870,13 +2963,32 @@ const MATOME_CLIPS = new Proxy({}, {
           if (!f) return;
           const idf = Math.log(1 + (N - (df[w] || 0) + 0.5) / ((df[w] || 0) + 0.5));
           const bm25 = idf * ((f * (k1 + 1)) / (f + k1 * (1 - bParam + bParam * (ct.len / avgLen))));
-          score += userTokSet.has(w) ? bm25 * 2.0 : bm25;
+          score += userTokSet.has(w) ? bm25 * 2.2 : bm25;
         });
-        if (c.b === q._blockId) score = (score + 1.2) * 2.4;
+        if (c.b === q._blockId) score = (score + 1.2) * 2.2;
         return { c, score };
       });
       scored.sort((a, b) => b.score - a.score);
       return scored.slice(0, topK).filter(x => x.score > 0).map(x => x.c);
+    }
+
+    // Full-web med-quiz.github.io Question Bank RAG: retrieves related verified MCQs & core takeaways
+    function retrieveBankRag(q, userQuery, topK) {
+      if (!Array.isArray(ALL_QUESTIONS) || !ALL_QUESTIONS.length) return [];
+      const uToks = ragTokenize(`${userQuery} ${q ? (q.topicTag || '') : ''}`);
+      if (!uToks.length) return [];
+      const uSet = new Set(uToks);
+      const scored = [];
+      ALL_QUESTIONS.forEach(cand => {
+        if (q && cand.id === q.id) return;
+        const hay = `${cand.topicTag || ''} ${cand.prompt || ''} ${cand.coreTakeaway || ''}`.toLowerCase();
+        let hits = 0;
+        uSet.forEach(w => { if (hay.includes(w)) hits += (w.length >= 5 ? 2 : 1); });
+        if (q && cand._blockId === q._blockId && hits > 0) hits += 1.5;
+        if (hits >= 3) scored.push({ cand, hits });
+      });
+      scored.sort((a, b) => b.hits - a.hits);
+      return scored.slice(0, topK).map(x => x.cand);
     }
 
     function syncRagToggleUi() {
@@ -2907,11 +3019,11 @@ const MATOME_CLIPS = new Proxy({}, {
       });
     }
 
-    async function sendAiChat(userText) {
+    async function sendAiChat(userText, quickKey) {
     const txt = (userText || '').trim();
     if (!txt) return;
     const key = getGeminiKey();
-    if (!key) { openAiKeyModal(); return; }
+    if (!hasAiAccess()) { openAiKeyModal(); return; }
     const q = state.queue[state.currentIdx];
     const msgWrap = $('aiChatMessages');
     const uiLang = getActiveChatUiLang();
@@ -2928,14 +3040,20 @@ const MATOME_CLIPS = new Proxy({}, {
     msgWrap.appendChild(bDiv);
     msgWrap.scrollTop = msgWrap.scrollHeight;
 
-    // 1. Retrieve verbatim IUHW lecture slide / まとめ chunks via client-side BM25 RAG
+    // 1. Retrieve verbatim IUHW lecture slide / まとめ / Lippincott / Bootcamp chunks + related med-quiz.github.io bank pearls
     let slideHits = [];
+    let bankHits = [];
     if (ragSlideOn && q) {
       slideHits = await retrieveSlideRag(q, txt, 5);
+      bankHits = retrieveBankRag(q, txt, 2);
     }
     const slideRagBlock = slideHits.length
-      ? `\n\nRETRIEVED IUHW LECTURE SLIDE & まとめ EXCERPTS (PRIMARY EXAM SOURCE OF TRUTH):\n` +
+      ? `\n\nRETRIEVED IUHW LECTURE SLIDE & まとめ / LIPPINCOTT / BOOTCAMP EXCERPTS (PRIMARY EXAM SOURCE OF TRUTH):\n` +
         slideHits.map((c, i) => `[S${i + 1}: ${c.l}]\n${c.t.slice(0, 820)}`).join('\n---\n')
+      : '';
+    const bankRagBlock = bankHits.length
+      ? `\n\nRELATED VERIFIED QUESTIONS FROM MED-QUIZ.GITHUB.IO BANK:\n` +
+        bankHits.map(b => `[Bank ${b.id} · ${b.topicTag || ''}]: ${b.coreTakeaway || b.explanation || ''}`).join('\n')
       : '';
 
     const rec = q ? state.answers[q.id] : null;
@@ -2970,7 +3088,8 @@ const MATOME_CLIPS = new Proxy({}, {
       (optDetailsText ? `Slide-Verified Option Breakdown:\n${optDetailsText}\n` : '') +
       (q.studyRef ? `Lecture Reference: ${q.studyRef}` : '') +
       termAnchor +
-      slideRagBlock
+      slideRagBlock +
+      bankRagBlock
     ) : 'No question loaded.';
 
     const allowedLangs = 'English, Vietnamese (Tiếng Việt), Japanese (日本語), Korean (한국어), Simplified Chinese (中文), or Lao (ພາສາລາວ)';
@@ -2999,18 +3118,27 @@ const MATOME_CLIPS = new Proxy({}, {
     };
     if (ragWebOn) reqBody.tools = [{ google_search: {} }];
 
+    const sharedTutorCacheKey = (quickKey && q && chatHistory.length === 0)
+      ? `tutor_v1_${q.id}_${quickKey}_${chatLang === 'auto' ? uiLang : chatLang}_${ragWebOn ? 'w1' : 'w0'}`
+      : '';
+
     try {
-      const r = await callGeminiRobust(key, reqBody, true);
+      const r = await callGeminiRobust(key, reqBody, true, { mode: 'tutor', cacheKey: sharedTutorCacheKey });
       chatHistory.push({ role: 'user', parts: [{ text: txt }] });
       chatHistory.push({ role: 'model', parts: [{ text: r.text }] });
       let html = renderChatMarkdown(r.text);
 
-      // Render Hybrid RAG Citation Pills (Slide Excerpts + Live Web Links)
+      // Render Hybrid RAG Citation Pills (Slide Excerpts + med-quiz Bank Pearls + Live Web Links)
       const chips = [];
       if (slideHits.length) {
         slideHits.slice(0, 3).forEach(c => {
           const shortLbl = `${c.b} · p.${c.p}`;
           chips.push(`<span class="rag-src-chip slide" title="${escapeHtml(c.l)}">Slide: ${escapeHtml(shortLbl)}</span>`);
+        });
+      }
+      if (bankHits.length) {
+        bankHits.forEach(b => {
+          chips.push(`<span class="rag-src-chip bank" title="${escapeHtml(b.topicTag || b.id)}">Bank: ${escapeHtml(b.id)}</span>`);
         });
       }
       if (Array.isArray(r.webSources) && r.webSources.length) {
@@ -3021,12 +3149,16 @@ const MATOME_CLIPS = new Proxy({}, {
           chips.push(`<a class="rag-src-chip web" href="${escapeHtml(w.uri)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(w.title || w.uri)}">Web: ${escapeHtml(label)}</a>`);
         });
       }
+      if (r.viaProxy && r.rateRemaining) {
+        const quotaTxt = r.rateRemaining === 'unlimited' ? 'Owner · Unlimited' : (r.rateRemaining === 'cached' ? 'Shared Cache · 0 API' : `${r.rateRemaining}/500 left`);
+        chips.push(`<span class="rag-src-chip" style="opacity:0.75">${escapeHtml(quotaTxt)}</span>`);
+      }
       if (chips.length) {
         html += `<div class="rag-sources"><span class="rag-src-lbl">RAG Sources</span>${chips.join('')}</div>`;
       }
       bDiv.innerHTML = html;
     } catch(e) {
-      bDiv.textContent = 'Error: ' + e.message + ' — click "API Key" above to test or update your Gemini key.';
+      bDiv.textContent = 'Error: ' + e.message + ' — click "API Key" above to test or update your settings.';
     }
     msgWrap.scrollTop = msgWrap.scrollHeight;
   }
@@ -3045,7 +3177,7 @@ const MATOME_CLIPS = new Proxy({}, {
     btn.addEventListener('click', () => {
       const k = btn.getAttribute('data-ai-quick-key');
       const t = CHAT_I18N[getActiveChatUiLang()] || CHAT_I18N.en;
-      if (t.quickPrompts && t.quickPrompts[k]) sendAiChat(t.quickPrompts[k]);
+      if (t.quickPrompts && t.quickPrompts[k]) sendAiChat(t.quickPrompts[k], k);
     });
   });
 
