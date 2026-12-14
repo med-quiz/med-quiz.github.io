@@ -813,6 +813,7 @@ const MATOME_CLIPS = new Proxy({}, {
 
 
 
+
 // ==================== APPLICATION ENGINE ====================
 (function () {
   const STORAGE_KEY = 'iuhw_id_quiz_progress_v3';
@@ -2313,6 +2314,45 @@ const MATOME_CLIPS = new Proxy({}, {
     const parts = raw.split('/');
     const key = parts[0];
     const num = parts[1] ? parseInt(parts[1], 10) : 1;
+
+    // Launch custom session created from AMBOSS Session Builder on homepage
+    if (key === 'custom') {
+      let cfg = null;
+      try { cfg = JSON.parse(localStorage.getItem('iuhw_custom_session_v1') || 'null'); } catch(_) {}
+      if (!cfg || !Array.isArray(cfg.blocks) || !cfg.blocks.length) return false;
+      await loadAllDomains();
+      const blkSet = new Set(cfg.blocks);
+      const hamSet = new Set(Array.isArray(cfg.hammers) && cfg.hammers.length ? cfg.hammers.map(Number) : [1,2,3,4,5]);
+      let pool = ALL_QUESTIONS.filter(q => {
+        if (!blkSet.has(q._blockId)) return false;
+        if (!hamSet.has(getQuestionHammers(q))) return false;
+        const r = state.answers[q.id];
+        if (cfg.status === 'unanswered' && r && r.checked) return false;
+        if (cfg.status === 'missed' && !((r && r.checked && !r.correct) || state.flags[q.id])) return false;
+        if (cfg.status === 'past' && !q.isPastExam) return false;
+        if (cfg.status === 'starred' && !q.isStarred) return false;
+        if (cfg.status === 'img' && !q.imgKey) return false;
+        return true;
+      });
+      if (cfg.shuffle) {
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+      }
+      if (cfg.limit && cfg.limit > 0 && pool.length > cfg.limit) {
+        pool = pool.slice(0, cfg.limit);
+      }
+      state.activeMode = 'CUSTOM_SESSION';
+      state.quizMode = cfg.quizMode === 'exam' ? 'exam' : 'study';
+      state.queue = pool;
+      state.currentIdx = (!isNaN(num) && num >= 1 && num <= pool.length) ? num - 1 : 0;
+      renderAll();
+      if ($('activeTitle')) $('activeTitle').textContent = `Custom Session · Microbiology (${pool.length} Qs)`;
+      if ($('activeStarredSummary')) $('activeStarredSummary').textContent = `${cfg.blocks.length} lectures selected · Status: ${cfg.status} · Hammers: ${[...hamSet].sort().join(',')}`;
+      return true;
+    }
+
     const presetModes = ['PRED_ALL', 'PAST_ALL', 'IMG_ALL', 'STAR_ALL', 'MOCK_50', 'REVIEW_QUEUE'];
     if (DOMAINS.some(d => d.id === key)) {
       state.activeMode = 'domain';
