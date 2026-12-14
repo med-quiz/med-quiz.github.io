@@ -8,7 +8,7 @@
 <title>IUHW Medical Quiz Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <script>
 (function(){
   try {
@@ -26,79 +26,99 @@
 <style>
   :root, html[data-theme="light"] {
     color-scheme: light;
-    --bg: #f6f8fa;
+    --bg: #f8f8f5;
     --card: #ffffff;
-    --surface: #f1f5f9;
-    --surface-hover: #e8eef5;
-    --fg: #0f172a;
-    --fg-secondary: #334155;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --primary: #0d9488;
-    --primary-hover: #0f766e;
-    --primary-soft: rgba(13, 148, 136, 0.09);
+    --surface: #f1f2ee;
+    --surface-hover: #e7e9e3;
+    --fg: #111317;
+    --fg-secondary: #374151;
+    --muted: #646a73;
+    --border: rgba(17, 19, 23, 0.09);
+    --border-strong: rgba(17, 19, 23, 0.18);
+    --primary: #0b7a6c;
+    --primary-hover: #086357;
+    --primary-soft: rgba(11, 122, 108, 0.08);
     --primary-fg: #ffffff;
-    --success: #059669;
-    --error: #dc2626;
-    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-    --shadow-md: 0 4px 16px -4px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --success: #0d7a5f;
+    --error: #c83232;
+    --shadow-sm: 0 1px 2px rgba(17, 19, 23, 0.04);
+    --shadow-md: 0 10px 28px -10px rgba(17, 19, 23, 0.10), 0 1px 2px rgba(17, 19, 23, 0.04);
     --ease: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+    --font-serif: "Instrument Serif", Georgia, serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   html[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #0b0f14;
-    --card: #111822;
-    --surface: #182230;
-    --surface-hover: #1f2c3d;
-    --fg: #f1f5f9;
-    --fg-secondary: #cbd5e1;
-    --muted: #8b9bb0;
-    --border: #1e293b;
-    --border-strong: #334155;
-    --primary: #14b8a6;
-    --primary-hover: #2dd4bf;
-    --primary-soft: rgba(20, 184, 166, 0.13);
-    --primary-fg: #04211f;
-    --success: #10b981;
+    --bg: #0a0c0f;
+    --card: #11151b;
+    --surface: #171c24;
+    --surface-hover: #1e2530;
+    --fg: #f3f5f7;
+    --fg-secondary: #c5cdd8;
+    --muted: #8490a0;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.17);
+    --primary: #2dd4bf;
+    --primary-hover: #5eead4;
+    --primary-soft: rgba(45, 212, 191, 0.11);
+    --primary-fg: #041f1c;
+    --success: #34d399;
     --error: #f87171;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 14px 34px -10px rgba(0, 0, 0, 0.55);
     --ease: cubic-bezier(0.23, 1, 0.32, 1);
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+    --font-serif: "Instrument Serif", Georgia, serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; min-height: 100vh; min-height: 100dvh;
     background-color: var(--bg); color: var(--fg);
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    line-height: 1.5;
+    line-height: 1.55;
     transition: background-color 180ms var(--ease), color 180ms var(--ease);
+  }
+
+  @keyframes enterUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .enter-1 { animation: enterUp 420ms var(--ease) both; }
+  .enter-2 { animation: enterUp 480ms var(--ease) 70ms both; }
+  .enter-3 { animation: enterUp 520ms var(--ease) 130ms both; }
+  @media (prefers-reduced-motion: reduce) {
+    .enter-1, .enter-2, .enter-3 { animation: none; }
   }
 
   .ico { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
   .ico-sm { width: 13px; height: 13px; }
-  .ico-lg { width: 19px; height: 19px; }
+  .ico-lg { width: 18px; height: 18px; }
 
   header {
     position: sticky; top: 0; z-index: 20;
-    background: var(--card); border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--card) 86%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
   }
   .header-inner {
-    max-width: 1100px; margin: 0 auto; padding: 12px 20px;
+    max-width: 1120px; margin: 0 auto; padding: 13px 24px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
   .brand { display: flex; align-items: center; gap: 11px; cursor: pointer; user-select: none; }
   .brand-mark {
     width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
-    background: var(--primary); color: var(--primary-fg);
+    background: var(--fg); color: var(--bg);
     display: flex; align-items: center; justify-content: center;
-    box-shadow: var(--shadow-sm);
+    transition: transform 150ms var(--ease);
   }
-  .brand-title { font-size: 0.96rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
-  .brand-sub { font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+  .brand:hover .brand-mark { transform: translateY(-1px); }
+  .brand-title { font-size: 0.94rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
+  .brand-sub { font-size: 0.7rem; color: var(--muted); font-weight: 500; letter-spacing: 0.01em; }
 
   .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .select-wrap {
@@ -141,23 +161,35 @@
   .theme-btn:hover { color: var(--fg); }
   .theme-btn.active { background: var(--card); color: var(--fg); box-shadow: var(--shadow-sm); }
 
-  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px calc(48px + env(safe-area-inset-bottom, 0px)); }
+  main { max-width: 1120px; margin: 0 auto; padding: 38px 24px calc(56px + env(safe-area-inset-bottom, 0px)); }
 
   .hero {
     display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-    gap: 16px; padding-bottom: 22px; margin-bottom: 22px;
+    gap: 20px; padding-bottom: 28px; margin-bottom: 28px;
     border-bottom: 1px solid var(--border);
   }
   .hero-kicker {
-    font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
-    color: var(--primary); margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--primary); margin-bottom: 8px;
   }
-  .hero h1 { margin: 0 0 6px 0; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
-  .hero p { margin: 0; font-size: 0.86rem; color: var(--muted); max-width: 580px; }
+  .hero h1 {
+    margin: 0 0 8px 0;
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 3.8vw, 2.75rem);
+    font-weight: 400; letter-spacing: -0.02em; line-height: 1.06;
+  }
+  .hero p { margin: 0; font-size: 0.88rem; color: var(--muted); max-width: 560px; line-height: 1.6; }
 
   .hero-stats { display: flex; gap: 10px; }
   .stat-box {
-    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; min-width: 118px;
+    transition: border-color 160ms var(--ease);
+  }
+  .stat-box:hover { border-color: var(--border-strong); }
+  .stat-num { font-family: var(--font-mono); font-size: 1.35rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 600; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
     padding: 10px 16px; min-width: 104px; box-shadow: var(--shadow-sm);
   }
   .stat-num { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
@@ -345,7 +377,7 @@
 </header>
 
 <main>
-  <section class="hero">
+  <section class="hero enter-1">
     <div>
       <div class="hero-kicker">International University of Health and Welfare</div>
       <h1 id="heroTitle">Medical Question Bank</h1>
@@ -365,13 +397,13 @@
     </div>
   </div>
 
-  <section id="folderGrid" class="folder-grid" aria-label="Academic year folders"></section>
+  <section id="folderGrid" class="folder-grid enter-2" aria-label="Academic year folders"></section>
 
-  <div class="section-heading">
+  <div class="section-heading enter-3">
     <span id="sectionTitle">1年 — Question Banks</span>
     <span id="sectionSub" class="section-sub"></span>
   </div>
-  <section id="quizGrid" class="quiz-grid"></section>
+  <section id="quizGrid" class="quiz-grid enter-3"></section>
 </main>
 
 <footer id="footerText">
@@ -430,7 +462,7 @@ const QUIZZES = [
     questions: 876,
     meta: "876 Qs · 7 Blocks · Past Exams 1期–9期",
     desc: "876 high-yield & past-exam questions across 7 clinical blocks with multi-select items, strikeout/highlight tools, AI medical translation & tutor, and HD まとめ references.",
-    url: "./infectious-diseases-quiz.html?v=11"
+    url: "./infectious-diseases-quiz.html?v=12"
   }
 ];
 
@@ -632,9 +664,26 @@ const QUIZZES = [
 
     const grid = document.getElementById('quizGrid');
     if (!list.length) { grid.innerHTML = `<div class="empty">${escapeHtml(activeT.empty)}</div>`; return; }
+    // Read live progress from localStorage so the Hub card displays real mastery!
+    let liveDone = 0, liveCorrect = 0;
+    try {
+      const saved = JSON.parse(localStorage.getItem('iuhw_id_quiz_progress_v3') || '{}');
+      const ans = saved && saved.answers ? Object.values(saved.answers) : [];
+      ans.forEach(a => { if (a && a.checked) { liveDone++; if (a.correct) liveCorrect++; } });
+    } catch(_) {}
     grid.innerHTML = list.map(q => {
       const tTitle = q.id === 'infectious-diseases' ? (activeT.idTitle || q.title) : q.title;
       const tDesc = q.id === 'infectious-diseases' ? (activeT.idDesc || q.desc) : q.desc;
+      const pct = q.id === 'infectious-diseases' && q.questions ? Math.round((liveDone / q.questions) * 100) : 0;
+      const acc = liveDone ? Math.round((liveCorrect / liveDone) * 100) : null;
+      const progBar = (q.id === 'infectious-diseases' && liveDone > 0)
+        ? `<div style="display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);">
+             <div style="flex:1;height:5px;border-radius:999px;background:var(--surface);overflow:hidden;">
+               <div style="height:100%;width:${pct}%;background:var(--primary);border-radius:999px;"></div>
+             </div>
+             <span>${liveDone}/${q.questions} (${pct}%)${acc !== null ? ` · Acc ${acc}%` : ''}</span>
+           </div>`
+        : '';
       return `
         <a class="quiz-card" href="${escapeHtml(q.url)}">
           <div class="quiz-top">
@@ -646,6 +695,7 @@ const QUIZZES = [
           </div>
           <h2 class="quiz-title">${escapeHtml(tTitle)}</h2>
           <p class="quiz-desc">${escapeHtml(tDesc)}</p>
+          ${progBar}
           <div class="quiz-meta">
             <span>${escapeHtml(q.meta)}</span>
             <span class="quiz-cta">${escapeHtml(activeT.startQuiz)} ${svgArrow}</span>
