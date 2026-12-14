@@ -500,6 +500,9 @@
               <button id="clearElimBtn" type="button" class="hidden text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--primary)]" title="Restore all crossed-out options">
                 Unstrike
               </button>
+              <button id="hintToggleBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--warning)]" title="Show Attending Tip / Hint (Study Mode only; tracked in Study Analysis)">
+                Attending Tip
+              </button>
               <button id="flagBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--warning)]">
                 Flag
               </button>
@@ -508,6 +511,12 @@
 
           <!-- PROMPT -->
           <div id="qPrompt" class="text-sm sm:text-[15px] font-semibold leading-relaxed whitespace-pre-line"></div>
+
+          <!-- AMBOSS ATTENDING TIP / HINT BOX (STUDY MODE) -->
+          <div id="qHintBox" class="hidden rounded-xl border p-3 text-xs leading-relaxed" style="border-color:color-mix(in srgb, var(--warning) 48%, var(--border)); background:color-mix(in srgb, var(--warning) 10%, var(--card));">
+            <div class="font-bold uppercase tracking-wide text-[10.5px] mb-1" style="color:var(--warning);">Attending Tip (Hint)</div>
+            <div id="qHintText" class="text-[var(--foreground)] italic"></div>
+          </div>
 
           <!-- CLINICAL / MICROSCOPY IMAGE (OPTIONAL) -->
           <div id="qImageWrap" class="hidden rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 flex flex-col items-center gap-2">
@@ -803,6 +812,7 @@ const MATOME_CLIPS = new Proxy({}, {
 
 
 
+
 // ==================== APPLICATION ENGINE ====================
 (function () {
   const STORAGE_KEY = 'iuhw_id_quiz_progress_v3';
@@ -1010,6 +1020,7 @@ const MATOME_CLIPS = new Proxy({}, {
       savedAt: new Date().toISOString(),
       answers: state.answers,
       flags: state.flags,
+      hintsUsed: state.hintsUsed || {},
       eliminated: state.eliminated,
       highlights: state.highlights,
       activeMode: state.activeMode,
@@ -1035,7 +1046,8 @@ const MATOME_CLIPS = new Proxy({}, {
           const clean = {
             selected: Array.isArray(r.selected) ? r.selected.map(Number) : [],
             checked: !!r.checked,
-            correct: !!r.correct
+            correct: !!r.correct,
+            usedHint: !!r.usedHint
           };
           if (merge && nextAnswers[k] && nextAnswers[k].checked && !clean.checked) return;
           nextAnswers[k] = clean;
@@ -1066,6 +1078,11 @@ const MATOME_CLIPS = new Proxy({}, {
       });
     }
     state.highlights = nextHl;
+    const nextHints = merge ? { ...(state.hintsUsed || {}) } : {};
+    if (data.hintsUsed && typeof data.hintsUsed === 'object') {
+      Object.keys(data.hintsUsed).forEach(k => { if (data.hintsUsed[k]) nextHints[k] = true; });
+    }
+    state.hintsUsed = nextHints;
 
     if (!merge) {
       const validModes = ['domain', 'PRED_ALL', 'PAST_ALL', 'IMG_ALL', 'STAR_ALL', 'MOCK_50', 'REVIEW_QUEUE'];
@@ -1857,6 +1874,7 @@ const MATOME_CLIPS = new Proxy({}, {
     if (q.format === 'multi2' && rec.selected.length !== 2) return;
     rec.checked = true;
     rec.correct = arraysEqualSorted(rec.selected, q.answer);
+    rec.usedHint = !!(state.hintsUsed && state.hintsUsed[q.id]);
     saveState();
     renderHeaderStats();
     renderSidebar();
@@ -3711,7 +3729,56 @@ const MATOME_CLIPS = new Proxy({}, {
     if (e.key === 'Escape' && $('qSearchModal') && !$('qSearchModal').classList.contains('hidden')) closeQbankSearch();
   });
 
-  // Wrap renderQuestion to keep URL hash, AMBOSS hammers, AI context badge, i18n chrome & active translations synced independently
+  // AMBOSS Attending Tip / Hint in Study Mode (persisted in state.hintsUsed for 3-segment Study Analysis Donut)
+  if (!state.hintsUsed) state.hintsUsed = {};
+  function buildAttendingHint(q) {
+    if (!q) return '';
+    const refPart = q.studyRef ? `Focus area: ${q.topicTag || q._blockShort} (${q.studyRef}). ` : (q.topicTag ? `Focus area: ${q.topicTag}. ` : '');
+    let clue = (q.coreTakeaway || q.explanation || '').split(/(?<=[.!?])\s+/)[0] || '';
+    // Redact exact answer option strings from the clue so the hint guides without giving away the answer
+    (q.answer || []).forEach(idx => {
+      const opt = (q.options && q.options[idx]) ? String(q.options[idx]).trim() : '';
+      if (opt && opt.length >= 4) {
+        const escaped = opt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        clue = clue.replace(new RegExp(escaped, 'gi'), '[target answer]');
+      }
+    });
+    const multiTip = q.format === 'multi2' ? ' Remember to select TWO options.' : (q.format === 'multi_all' ? ' Evaluate each statement independently (multiple may be correct).' : '');
+    return `${refPart}${clue}${multiTip}`.trim();
+  }
+  function renderHintUi(q) {
+    const btn = $('hintToggleBtn');
+    const box = $('qHintBox');
+    const txtEl = $('qHintText');
+    if (!btn || !box || !q) return;
+    const isStudy = state.quizMode === 'study' && state.activeMode !== 'MOCK_50';
+    btn.classList.toggle('hidden', !isStudy);
+    const used = !!(state.hintsUsed && state.hintsUsed[q.id]);
+    if (isStudy && used) {
+      if (txtEl) txtEl.textContent = buildAttendingHint(q);
+      box.classList.remove('hidden');
+      btn.style.borderColor = 'var(--warning)';
+      btn.style.color = 'var(--warning)';
+      btn.textContent = 'Tip Shown';
+    } else {
+      box.classList.add('hidden');
+      btn.style.borderColor = '';
+      btn.style.color = '';
+      btn.textContent = 'Attending Tip';
+    }
+  }
+  if ($('hintToggleBtn')) {
+    $('hintToggleBtn').addEventListener('click', () => {
+      const q = state.queue[state.currentIdx];
+      if (!q || state.quizMode !== 'study') return;
+      if (!state.hintsUsed) state.hintsUsed = {};
+      state.hintsUsed[q.id] = true;
+      saveState();
+      renderHintUi(q);
+    });
+  }
+
+  // Wrap renderQuestion to keep URL hash, AMBOSS hammers, Attending Tip, AI context badge, i18n chrome & active translations synced independently
   const _origRenderQuestion = renderQuestion;
   renderQuestion = function () {
     _origRenderQuestion();
@@ -3721,6 +3788,7 @@ const MATOME_CLIPS = new Proxy({}, {
     const q = state.queue[state.currentIdx];
     if (q) {
       renderHammerBadge(q);
+      renderHintUi(q);
       if ($('aiChatCtxBadge')) $('aiChatCtxBadge').textContent = q.id;
     }
     if (qLang !== 'en') applyQuestionTranslation();

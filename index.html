@@ -309,12 +309,20 @@
   .quiz-cta { font-weight: 700; color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
 
   /* AMBOSS Donut Analysis Card */
-  .donut-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
-  .donut-svg { width: 154px; height: 154px; }
-  .donut-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; }
-  .mini-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; text-align: left; }
-  .mini-stat-lbl { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-  .mini-stat-val { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+  .donut-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+  .donut-svg { width: 176px; height: 176px; }
+  .analysis-legend { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; }
+  .analysis-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 2px; }
+  .legend-row { display: flex; align-items: center; gap: 9px; color: var(--fg); }
+  .legend-dot { width: 11px; height: 11px; border-radius: 999px; flex-shrink: 0; }
+  .analysis-cta {
+    display: block; width: 100%; text-align: center; text-decoration: none;
+    background: var(--primary); color: var(--primary-fg);
+    padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 0.82rem;
+    transition: background-color 140ms var(--ease), transform 120ms var(--ease);
+  }
+  .analysis-cta:hover { background: var(--primary-hover); }
+  .analysis-cta:active { transform: scale(0.985); }
 
   .empty { text-align: center; padding: 30px 16px; border: 1px dashed var(--border-strong); border-radius: 10px; color: var(--muted); font-size: 0.82rem; }
   footer { max-width: 1080px; margin: 32px auto 0; padding: 16px 20px 28px; text-align: center; font-size: 0.73rem; color: var(--muted); border-top: 1px solid var(--border); }
@@ -446,7 +454,7 @@
       <div id="analysisPanel" class="panel">
         <div class="panel-head">
           <span id="analysisTitle">Study analysis</span>
-          <a href="./infectious-diseases-quiz.html?v=14" style="font-size:0.74rem; color:var(--primary); text-decoration:none; font-weight:700;">Open Qbank &rarr;</a>
+          <a href="./infectious-diseases-quiz.html?v=15" style="font-size:0.74rem; color:var(--primary); text-decoration:none; font-weight:700;">Open Qbank &rarr;</a>
         </div>
         <div class="panel-body">
           <div id="donutMount" class="donut-wrap"></div>
@@ -491,7 +499,7 @@ const QUIZZES = [
     questions: 876,
     meta: '876 Qs · 7 Blocks · Past Exams 1期–9期',
     desc: '876 high-yield and past-exam questions across 7 clinical blocks with 5-hammer difficulty ratings, strikeout and highlight tools, 6-language medical translation, Hybrid RAG AI Tutor, and HD matome excerpts.',
-    url: './infectious-diseases-quiz.html?v=14'
+    url: './infectious-diseases-quiz.html?v=15'
   }
 ];
 
@@ -694,10 +702,21 @@ const HUB_I18N = {
       });
     });
 
-    let liveDone = 0, liveCorrect = 0;
+    let liveDone = 0, liveCorrectPure = 0, liveCorrectHint = 0, liveWrong = 0;
     try {
       const saved = JSON.parse(localStorage.getItem('iuhw_id_quiz_progress_v3') || '{}');
-      Object.values(saved.answers || {}).forEach(a => { if (a && a.checked) { liveDone++; if (a.correct) liveCorrect++; } });
+      const hintsMap = saved.hintsUsed || {};
+      Object.entries(saved.answers || {}).forEach(([qid, a]) => {
+        if (a && a.checked) {
+          liveDone++;
+          if (a.correct) {
+            if (a.usedHint || hintsMap[qid]) liveCorrectHint++;
+            else liveCorrectPure++;
+          } else {
+            liveWrong++;
+          }
+        }
+      });
     } catch(_) {}
 
     const qStr = searchMode === 'search' ? query.trim().toLowerCase() : '';
@@ -741,24 +760,33 @@ const HUB_I18N = {
       }).join('');
     }
 
-    // AMBOSS SVG Donut Analysis Ring
-    const acc = liveDone ? Math.round((liveCorrect / liveDone) * 100) : 0;
-    const total = QUIZZES.reduce((s, q) => s + q.questions, 0);
-    const C = 2 * Math.PI * 56;
-    const correctArc = liveDone ? (liveCorrect / liveDone) * C : 0;
-    const wrongArc = liveDone ? ((liveDone - liveCorrect) / liveDone) * C : 0;
+    // AMBOSS 3-Segment SVG Donut Analysis Ring (Correct / Correct using hints / Incorrect)
+    const pctPure = liveDone ? Math.round((liveCorrectPure / liveDone) * 100) : 0;
+    const pctHint = liveDone ? Math.round((liveCorrectHint / liveDone) * 100) : 0;
+    const pctWrong = liveDone ? Math.max(0, 100 - pctPure - pctHint) : 0;
+    const pctCombined = liveDone ? Math.round(((liveCorrectPure + liveCorrectHint) / liveDone) * 100) : 0;
+    const C = 2 * Math.PI * 62;
+    const arcPure = liveDone ? (liveCorrectPure / liveDone) * C : 0;
+    const arcHint = liveDone ? (liveCorrectHint / liveDone) * C : 0;
+    const arcWrong = liveDone ? (liveWrong / liveDone) * C : 0;
+    const qWord = n => n === 1 ? 'question' : 'questions';
     document.getElementById('donutMount').innerHTML = `
-      <svg class="donut-svg" viewBox="0 0 140 140" aria-label="Performance donut">
-        <circle cx="70" cy="70" r="56" fill="none" stroke="var(--surface-hover)" stroke-width="14"/>
-        ${liveDone > 0 ? `<circle cx="70" cy="70" r="56" fill="none" stroke="var(--error)" stroke-width="14" stroke-dasharray="${wrongArc} ${C}" stroke-dashoffset="${-correctArc}" transform="rotate(-90 70 70)"/>` : ''}
-        ${liveDone > 0 ? `<circle cx="70" cy="70" r="56" fill="none" stroke="var(--primary)" stroke-width="14" stroke-dasharray="${correctArc} ${C}" transform="rotate(-90 70 70)"/>` : ''}
-        <text x="70" y="67" text-anchor="middle" fill="var(--fg)" font-family="var(--font-mono)" font-size="22" font-weight="800">${liveDone ? acc + '%' : '—'}</text>
-        <text x="70" y="85" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="600">${esc(t.accuracy)}</text>
+      <svg class="donut-svg" viewBox="0 0 160 160" aria-label="Study analysis donut">
+        <circle cx="80" cy="80" r="62" fill="none" stroke="var(--surface-hover)" stroke-width="15"/>
+        ${arcWrong > 0 ? `<circle cx="80" cy="80" r="62" fill="none" stroke="#dc3545" stroke-width="15" stroke-dasharray="${arcWrong} ${C}" stroke-dashoffset="${-(arcPure + arcHint)}" transform="rotate(-90 80 80)"/>` : ''}
+        ${arcHint > 0 ? `<circle cx="80" cy="80" r="62" fill="none" stroke="#f5b841" stroke-width="15" stroke-dasharray="${arcHint} ${C}" stroke-dashoffset="${-arcPure}" transform="rotate(-90 80 80)"/>` : ''}
+        ${arcPure > 0 ? `<circle cx="80" cy="80" r="62" fill="none" stroke="var(--primary)" stroke-width="15" stroke-dasharray="${arcPure} ${C}" stroke-dashoffset="0" transform="rotate(-90 80 80)"/>` : ''}
+        <text x="80" y="72" text-anchor="middle" fill="var(--fg)" font-family="var(--font-sans)" font-size="25" font-weight="800">${liveDone ? pctCombined + '%' : '—'}</text>
+        <text x="80" y="91" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="600">Correct +</text>
+        <text x="80" y="105" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="600">Using hints</text>
       </svg>
-      <div class="donut-meta">
-        <div class="mini-stat"><div class="mini-stat-lbl">${esc(t.answered)}</div><div class="mini-stat-val">${liveDone}/${total}</div></div>
-        <div class="mini-stat"><div class="mini-stat-lbl">${esc(t.accuracy)}</div><div class="mini-stat-val" style="color:var(--success);">${liveDone ? acc + '%' : '—'}</div></div>
-      </div>`;
+      <div class="analysis-legend">
+        <div class="analysis-sub">Overall you answered ${liveDone} ${qWord(liveDone)}:</div>
+        <div class="legend-row"><span class="legend-dot" style="background:var(--primary);"></span><span><strong>${pctPure}% correctly</strong> <span style="color:var(--muted);">(${liveCorrectPure} ${qWord(liveCorrectPure)})</span></span></div>
+        <div class="legend-row"><span class="legend-dot" style="background:#f5b841;"></span><span><strong>${pctHint}% correctly using hints</strong> <span style="color:var(--muted);">(${liveCorrectHint} ${qWord(liveCorrectHint)})</span></span></div>
+        <div class="legend-row"><span class="legend-dot" style="background:#dc3545;"></span><span><strong>${pctWrong}% incorrectly</strong> <span style="color:var(--muted);">(${liveWrong} ${qWord(liveWrong)})</span></span></div>
+      </div>
+      <a class="analysis-cta" href="./infectious-diseases-quiz.html?v=15">Create a question session</a>`;
   }
 
   // Events
