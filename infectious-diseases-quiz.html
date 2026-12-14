@@ -245,6 +245,9 @@
   .ai-stop-btn:hover { background: var(--error); color: #fff; }
   .ai-tts-btn { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--muted-foreground); cursor: pointer; }
   .ai-tts-btn:hover, .ai-tts-btn.speaking { border-color: var(--primary); color: var(--primary); }
+  .ai-msg-bot ul { list-style-type: disc !important; padding-left: 18px !important; margin: 5px 0 !important; }
+  .ai-msg-bot ol { list-style-type: decimal !important; padding-left: 18px !important; margin: 5px 0 !important; }
+  .ai-msg-bot li { display: list-item !important; margin: 3px 0 !important; }
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -678,6 +681,7 @@ const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = new Proxy({}, {
   get: function(_, k) { return (typeof k === 'string' && MATOME_CLIP_LABELS[k]) ? ('./clips/' + k + '.jpg') : undefined; }
 });
+
 
 
 
@@ -3086,14 +3090,33 @@ const MATOME_CLIPS = new Proxy({}, {
     }
 
     let activeSpeakingBtn = null;
+    let activeTtsAudio = null;
+    let ttsCancelFlag = false;
+
+    function detectTextLang(str) {
+      const s = String(str || '');
+      if (/[\u0e80-\u0eff]/.test(s)) return 'lo';
+      if (/[\uac00-\ud7af]/.test(s)) return 'ko';
+      if (/[\u3040-\u30ff]/.test(s)) return 'ja';
+      if (/[\u4e00-\u9fff]/.test(s)) return 'zh-CN';
+      if (/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i.test(s)) return 'vi';
+      return 'en';
+    }
+
     function stopSpeaking() {
+      ttsCancelFlag = true;
       if (window.speechSynthesis) window.speechSynthesis.cancel();
+      if (activeTtsAudio) {
+        try { activeTtsAudio.pause(); activeTtsAudio.src = ''; } catch(e) {}
+        activeTtsAudio = null;
+      }
       if (activeSpeakingBtn) {
         activeSpeakingBtn.classList.remove('speaking');
         activeSpeakingBtn.textContent = 'Listen';
         activeSpeakingBtn = null;
       }
     }
+
     function cleanSpeechText(md) {
       return String(md || '')
         .replace(/```[\s\S]*?```/g, ' ')
@@ -3101,18 +3124,87 @@ const MATOME_CLIPS = new Proxy({}, {
         .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
         .replace(/\s+/g, ' ').trim();
     }
+
+    function chunkSpeechText(text, maxLen) {
+      const parts = text.split(/(?<=[.!?。！？\n])\s+/);
+      const chunks = [];
+      let cur = '';
+      parts.forEach(p => {
+        if (!p) return;
+        if ((cur + ' ' + p).trim().length <= maxLen) {
+          cur = (cur ? cur + ' ' : '') + p;
+        } else {
+          if (cur) chunks.push(cur);
+          if (p.length <= maxLen) cur = p;
+          else {
+            for (let i = 0; i < p.length; i += maxLen) chunks.push(p.slice(i, i + maxLen));
+            cur = '';
+          }
+        }
+      });
+      if (cur) chunks.push(cur);
+      return chunks;
+    }
+
+    async function speakViaProxyTts(plain, langCode, btnEl) {
+      const proxyBase = getAiProxyUrl();
+      if (!proxyBase) return false;
+      const chunks = chunkSpeechText(plain, 170);
+      ttsCancelFlag = false;
+      if (btnEl) {
+        activeSpeakingBtn = btnEl;
+        btnEl.classList.add('speaking');
+        btnEl.textContent = 'Stop Voice';
+      }
+      for (const ch of chunks) {
+        if (ttsCancelFlag) break;
+        const ok = await new Promise(resolve => {
+          const audio = new Audio(`${proxyBase}/tts?tl=${encodeURIComponent(langCode)}&q=${encodeURIComponent(ch)}`);
+          activeTtsAudio = audio;
+          audio.onended = () => resolve(true);
+          audio.onerror = () => resolve(false);
+          audio.play().catch(() => resolve(false));
+        });
+        if (!ok) break;
+      }
+      if (btnEl && activeSpeakingBtn === btnEl) {
+        btnEl.classList.remove('speaking');
+        btnEl.textContent = 'Listen';
+        activeSpeakingBtn = null;
+      }
+      activeTtsAudio = null;
+      return true;
+    }
+
     function speakAiText(rawMd, btnEl, langCode) {
-      if (!window.speechSynthesis) { showToast('Text-to-Speech not supported in this browser'); return; }
       if (btnEl && activeSpeakingBtn === btnEl) { stopSpeaking(); return; }
       stopSpeaking();
       const plain = cleanSpeechText(rawMd);
       if (!plain) return;
+      // Always detect the actual language of the reply so Vietnamese/Lao/Japanese/Korean/Chinese never speaks in English!
+      const actualLang = detectTextLang(plain);
+      const useLang = (langCode && langCode !== 'auto' && langCode === actualLang) ? langCode : actualLang;
+      const locale = SPEECH_LOCALE[useLang] || 'en-US';
+
+      // Check if browser has a real native voice for this language
+      const voices = (window.speechSynthesis && window.speechSynthesis.getVoices) ? window.speechSynthesis.getVoices() : [];
+      const prefix = locale.slice(0, 2).toLowerCase();
+      const nativeVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+
+      // If no local voice installed for vi/lo/ja/ko/zh-CN (very common on Windows), stream free native audio via Cloudflare /tts!
+      if (!nativeVoice && getAiProxyUrl()) {
+        speakViaProxyTts(plain, useLang, btnEl);
+        return;
+      }
+      if (!window.speechSynthesis) {
+        if (getAiProxyUrl()) speakViaProxyTts(plain, useLang, btnEl);
+        else showToast('Text-to-Speech not supported in this browser');
+        return;
+      }
+
       const utt = new SpeechSynthesisUtterance(plain);
-      const locale = SPEECH_LOCALE[langCode] || SPEECH_LOCALE[getActiveChatUiLang()] || 'en-US';
       utt.lang = locale;
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const exact = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(locale.slice(0, 2).toLowerCase()));
-      if (exact) utt.voice = exact;
+      if (nativeVoice) utt.voice = nativeVoice;
       utt.rate = 1.03;
       if (btnEl) {
         activeSpeakingBtn = btnEl;
