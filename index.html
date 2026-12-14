@@ -479,7 +479,7 @@
       <div id="analysisPanel" class="panel">
         <div class="panel-head">
           <span id="analysisTitle">Study analysis</span>
-          <a href="./infectious-diseases-quiz.html?v=16" style="font-size:0.74rem; color:var(--primary); text-decoration:none; font-weight:700;">Open Qbank &rarr;</a>
+          <a href="./infectious-diseases-quiz.html?v=17" style="font-size:0.74rem; color:var(--primary); text-decoration:none; font-weight:700;">Open Qbank &rarr;</a>
         </div>
         <div class="panel-body">
           <div id="donutMount" class="donut-wrap"></div>
@@ -640,7 +640,7 @@ const QUIZZES = [
     questions: 876,
     meta: '876 Qs · 7 Blocks · Past Exams 1期–9期',
     desc: '876 high-yield and past-exam questions across 7 clinical blocks with 5-hammer difficulty ratings, strikeout and highlight tools, 6-language medical translation, Hybrid RAG AI Tutor, and HD matome excerpts.',
-    url: './infectious-diseases-quiz.html?v=16'
+    url: './infectious-diseases-quiz.html?v=17'
   }
 ];
 
@@ -1181,7 +1181,7 @@ const HUB_I18N = {
       createdAt: Date.now()
     };
     try { localStorage.setItem('iuhw_custom_session_v1', JSON.stringify(cfg)); } catch(_) {}
-    window.location.href = './infectious-diseases-quiz.html?v=16#custom';
+    window.location.href = './infectious-diseases-quiz.html?v=17#custom';
   });
 
   function clearAutofill() { if (/^https?:\/\//i.test(searchBox.value.trim())) { searchBox.value = ''; query = ''; renderYearsAndQuizzes(); } }

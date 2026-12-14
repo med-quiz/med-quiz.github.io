@@ -514,7 +514,10 @@
 
           <!-- AMBOSS ATTENDING TIP / HINT BOX (STUDY MODE) -->
           <div id="qHintBox" class="hidden rounded-xl border p-3 text-xs leading-relaxed" style="border-color:color-mix(in srgb, var(--warning) 48%, var(--border)); background:color-mix(in srgb, var(--warning) 10%, var(--card));">
-            <div class="font-bold uppercase tracking-wide text-[10.5px] mb-1" style="color:var(--warning);">Attending Tip (Hint)</div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="font-bold uppercase tracking-wide text-[10.5px]" style="color:var(--warning);">Attending Tip (Hint)</div>
+              <select id="hintLangSelect" class="lang-pill-select" style="max-width:138px; padding:2px 6px; font-size:10.5px;" title="Attending Tip / Hint Language"></select>
+            </div>
             <div id="qHintText" class="text-[var(--foreground)] italic"></div>
           </div>
 
@@ -788,6 +791,7 @@ const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = new Proxy({}, {
   get: function(_, k) { return (typeof k === 'string' && MATOME_CLIP_LABELS[k]) ? ('./clips/' + k + '.jpg') : undefined; }
 });
+
 
 
 
@@ -3769,13 +3773,28 @@ const MATOME_CLIPS = new Proxy({}, {
     if (e.key === 'Escape' && $('qSearchModal') && !$('qSearchModal').classList.contains('hidden')) closeQbankSearch();
   });
 
-  // AMBOSS Attending Tip / Hint in Study Mode (persisted in state.hintsUsed for 3-segment Study Analysis Donut)
+  // AMBOSS Attending Tip / Hint in Study Mode + independent 6-language translation
   if (!state.hintsUsed) state.hintsUsed = {};
+  const HINT_LANG_STORAGE = 'iuhw_quiz_hint_lang';
+  const hintLangSel = $('hintLangSelect');
+  let hintLang = 'en';
+  if (hintLangSel) {
+    hintLangSel.innerHTML = siteLangOptsHtml.replace('English (Original)', 'Hint: English');
+    try { hintLang = localStorage.getItem(HINT_LANG_STORAGE) || 'en'; } catch(_) {}
+    hintLangSel.value = SITE_LANGUAGES.some(l => l.code === hintLang) ? hintLang : 'en';
+    if (hintLangSel.value !== hintLang) hintLang = 'en';
+    hintLangSel.addEventListener('change', () => {
+      hintLang = hintLangSel.value;
+      try { localStorage.setItem(HINT_LANG_STORAGE, hintLang); } catch(_) {}
+      const q = state.queue[state.currentIdx];
+      if (q) applyHintTranslation(q);
+    });
+  }
+
   function buildAttendingHint(q) {
     if (!q) return '';
     const refPart = q.studyRef ? `Focus area: ${q.topicTag || q._blockShort} (${q.studyRef}). ` : (q.topicTag ? `Focus area: ${q.topicTag}. ` : '');
     let clue = (q.coreTakeaway || q.explanation || '').split(/(?<=[.!?])\s+/)[0] || '';
-    // Redact exact answer option strings from the clue so the hint guides without giving away the answer
     (q.answer || []).forEach(idx => {
       const opt = (q.options && q.options[idx]) ? String(q.options[idx]).trim() : '';
       if (opt && opt.length >= 4) {
@@ -3786,6 +3805,43 @@ const MATOME_CLIPS = new Proxy({}, {
     const multiTip = q.format === 'multi2' ? ' Remember to select TWO options.' : (q.format === 'multi_all' ? ' Evaluate each statement independently (multiple may be correct).' : '');
     return `${refPart}${clue}${multiTip}`.trim();
   }
+
+  async function applyHintTranslation(q) {
+    const txtEl = $('qHintText');
+    if (!txtEl || !q) return;
+    const baseHint = buildAttendingHint(q);
+    if (hintLang === 'en') {
+      txtEl.textContent = baseHint;
+      return;
+    }
+    const targetLang = hintLang;
+    const ck = `iuhw_hint_v1_${q.id}_${targetLang}`;
+    let cached = trMemCache[ck];
+    if (!cached) { try { cached = localStorage.getItem(ck) || ''; if (cached) trMemCache[ck] = cached; } catch(_) {} }
+    if (cached) {
+      txtEl.textContent = cached;
+      return;
+    }
+    if (!hasAiAccess()) { txtEl.textContent = baseHint; return; }
+    txtEl.textContent = `Translating hint to ${getLangName(targetLang)}...`;
+    try {
+      const r = await callGeminiRobust(getGeminiKey(), {
+        contents: [{ parts: [{ text: `Translate this short medical exam hint accurately into ${getLangName(targetLang)} using standard medical terminology. Keep Latin organism names and [target answer] intact. Return ONLY the translated hint text:\n${baseHint}` }] }],
+        generationConfig: { temperature: 0.1, thinkingConfig: { thinkingBudget: 0 } }
+      }, false, { mode: 'translate', effort: 'low', cacheKey: ck });
+      const outTxt = (r.text || '').trim();
+      if (outTxt) {
+        trMemCache[ck] = outTxt;
+        try { localStorage.setItem(ck, outTxt); } catch(_) {}
+      }
+      if (hintLang === targetLang && state.queue[state.currentIdx] && state.queue[state.currentIdx].id === q.id) {
+        txtEl.textContent = outTxt || baseHint;
+      }
+    } catch(_) {
+      if (state.queue[state.currentIdx] && state.queue[state.currentIdx].id === q.id) txtEl.textContent = baseHint;
+    }
+  }
+
   function renderHintUi(q) {
     const btn = $('hintToggleBtn');
     const box = $('qHintBox');
@@ -3795,11 +3851,11 @@ const MATOME_CLIPS = new Proxy({}, {
     btn.classList.toggle('hidden', !isStudy);
     const used = !!(state.hintsUsed && state.hintsUsed[q.id]);
     if (isStudy && used) {
-      if (txtEl) txtEl.textContent = buildAttendingHint(q);
       box.classList.remove('hidden');
       btn.style.borderColor = 'var(--warning)';
       btn.style.color = 'var(--warning)';
       btn.textContent = 'Tip Shown';
+      applyHintTranslation(q);
     } else {
       box.classList.add('hidden');
       btn.style.borderColor = '';
