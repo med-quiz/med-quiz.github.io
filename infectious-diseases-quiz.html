@@ -143,9 +143,16 @@
     background: var(--primary); color: var(--primary-foreground); font-size: 12px; line-height: 1.45; white-space: pre-wrap;
   }
   .ai-msg-bot {
-    align-self: flex-start; max-width: 92%; padding: 9px 12px; border-radius: 12px 12px 12px 3px;
-    background: var(--content); border: 1px solid var(--border); color: var(--foreground); font-size: 12px; line-height: 1.5; white-space: pre-wrap;
+    align-self: flex-start; max-width: 92%; padding: 10px 13px; border-radius: 12px 12px 12px 3px;
+    background: var(--content); border: 1px solid var(--border); color: var(--foreground); font-size: 12.2px; line-height: 1.55;
   }
+  .ai-msg-bot p { margin: 0 0 6px 0; }
+  .ai-msg-bot p:last-child { margin-bottom: 0; }
+  .ai-msg-bot ul, .ai-msg-bot ol { margin: 4px 0 7px 0; padding-left: 18px; }
+  .ai-msg-bot li { margin-bottom: 3px; }
+  .ai-msg-bot strong { font-weight: 700; color: var(--foreground); }
+  .ai-msg-bot em { font-style: italic; }
+  .ai-msg-bot code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; padding: 1px 4px; border-radius: 4px; background: var(--card); border: 1px solid var(--border); }
   .ai-chip {
     font-size: 11px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border);
     background: var(--content); color: var(--foreground); font-weight: 600; white-space: nowrap;
@@ -620,6 +627,8 @@ const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = new Proxy({}, {
   get: function(_, k) { return (typeof k === 'string' && MATOME_CLIP_LABELS[k]) ? ('./clips/' + k + '.jpg') : undefined; }
 });
+
+
 
 
 
@@ -1331,10 +1340,19 @@ const MATOME_CLIPS = new Proxy({}, {
     });
   }
 
+  function getDisplayedPromptText(q) {
+    if (!q) return '';
+    if (typeof window.__getActiveTranslatedPrompt === 'function') {
+      const trText = window.__getActiveTranslatedPrompt(q.id);
+      if (trText) return trText;
+    }
+    return q.prompt;
+  }
+
   function renderPromptWithHighlights(q) {
     const promptEl = $('qPrompt');
     const phrases = state.highlights[q.id] || [];
-    let html = escapeHtml(q.prompt);
+    let html = escapeHtml(getDisplayedPromptText(q));
     // Apply saved highlights safely without overlapping tags
     phrases.forEach((phrase, idx) => {
       if (!phrase || phrase.length < 2) return;
@@ -2137,6 +2155,40 @@ const MATOME_CLIPS = new Proxy({}, {
   const EXP_LANG_STORAGE = 'iuhw_quiz_exp_lang';
   const CHAT_LANG_STORAGE = 'iuhw_quiz_chat_lang';
   let discoveredGeminiModels = null;
+  // 6 Web UI i18n Languages (English, Vietnamese, Japanese, Korean, Chinese, Lao)
+  const SITE_LANGUAGES = [
+    { code: 'en', label: 'English (Original)' },
+    { code: 'vi', label: 'Tiếng Việt' },
+    { code: 'ja', label: '日本語' },
+    { code: 'ko', label: '한국어' },
+    { code: 'zh-CN', label: '中文 (简体)' },
+    { code: 'lo', label: 'ພາສາລາວ (Lao)' }
+  ];
+  const QUIZ_UI_I18N = {
+    en: { prev: '← Prev', next: 'Next →', check: 'Check Answer', retry: 'Retry Q', shuffle: 'Shuffle', flag: 'Flag', flagged: 'Flagged', hlOn: 'Highlight: ON', hlOff: 'Highlight: OFF', coreTitle: 'Core Concept & Clinical Reasoning', optTitle: 'Option-by-Option Breakdown & まとめ Excerpts', navTitle: 'Question Navigator', saveLoad: 'Save / Load', blueprint: 'Blueprint', reset: 'Reset', searchPh: 'Search study block or topic...' },
+    vi: { prev: '← Câu trước', next: 'Câu sau →', check: 'Kiểm tra đáp án', retry: 'Làm lại', shuffle: 'Trộn câu', flag: 'Đánh dấu', flagged: 'Đã đánh dấu', hlOn: 'Highlight: BẬT', hlOff: 'Highlight: TẮT', coreTitle: 'Kiến thức cốt lõi & Lập luận lâm sàng', optTitle: 'Giải thích từng đáp án & Trích đoạn まとめ', navTitle: 'Danh sách câu hỏi', saveLoad: 'Lưu / Tải', blueprint: 'Phân bổ đề', reset: 'Đặt lại', searchPh: 'Tìm block hoặc chủ đề...' },
+    ja: { prev: '← 前の問題', next: '次の問題 →', check: '解答を確認', retry: 'やり直す', shuffle: 'シャッフル', flag: 'フラグ', flagged: 'フラグ済', hlOn: 'マーカー: ON', hlOff: 'マーカー: OFF', coreTitle: '重要ポイント・臨床推論', optTitle: '選択肢ごとの解説・まとめ抜粋', navTitle: '問題ナビゲーター', saveLoad: '保存 / 読込', blueprint: '出題傾向', reset: 'リセット', searchPh: 'ブロックやトピックを検索...' },
+    ko: { prev: '← 이전', next: '다음 →', check: '정답 확인', retry: '다시 풀기', shuffle: '섞기', flag: '플래그', flagged: '플래그됨', hlOn: '형광펜: ON', hlOff: '형광펜: OFF', coreTitle: '핵심 개념 및 임상 추론', optTitle: '선택지별 해설 및 요약 발췌', navTitle: '문항 네비게이터', saveLoad: '저장 / 불러오기', blueprint: '출제 분석', reset: '초기화', searchPh: '블록 또는 주제 검색...' },
+    'zh-CN': { prev: '← 上一题', next: '下一题 →', check: '核对答案', retry: '重做此题', shuffle: '随机顺序', flag: '标记', flagged: '已标记', hlOn: '高亮: 开', hlOff: '高亮: 关', coreTitle: '核心概念与临床推理', optTitle: '逐项解析与总结截图', navTitle: '题目导航', saveLoad: '保存 / 读取', blueprint: '考情分析', reset: '重置', searchPh: '搜索模块或主题...' },
+    lo: { prev: '← ຂໍ້ກ່ອນ', next: 'ຂໍ້ຕໍ່ໄປ →', check: 'ກວດຄຳຕອບ', retry: 'ເຮັດໃໝ່', shuffle: 'ສຸ່ມຄຳຖາມ', flag: 'ໝາຍໄວ້', flagged: 'ໝາຍໄວ້ແລ້ວ', hlOn: 'ໄຮໄລ້: ເປີດ', hlOff: 'ໄຮໄລ້: ປິດ', coreTitle: 'ແນວຄວາມຄິດຫຼັກ ແລະ ການວິນິດໄສ', optTitle: 'ຄຳອະທິບາຍແຕ່ລະຕົວເລືອກ', navTitle: 'ລາຍການຄຳຖາມ', saveLoad: 'ບັນທຶກ / ໂຫຼດ', blueprint: 'ໂຄງສ້າງຂໍ້ສອບ', reset: 'ຣີເຊັດ', searchPh: 'ຄົ້ນຫາຫົວຂໍ້...' }
+  };
+
+  function applyQuizUiI18n(code) {
+    const t = QUIZ_UI_I18N[code] || QUIZ_UI_I18N.en;
+    if ($('prevBtn')) $('prevBtn').textContent = t.prev;
+    if ($('nextBtn')) $('nextBtn').textContent = t.next;
+    if ($('clearAnsBtn')) $('clearAnsBtn').textContent = t.retry;
+    if ($('shuffleBtn')) $('shuffleBtn').textContent = t.shuffle;
+    if ($('saveBtnLabel')) $('saveBtnLabel').textContent = t.saveLoad;
+    if ($('resetBtn')) $('resetBtn').textContent = t.reset;
+    if ($('blockSearch')) $('blockSearch').placeholder = t.searchPh;
+    const coreH = $('qCoreTakeawayBox') ? $('qCoreTakeawayBox').querySelector('.uppercase') : null;
+    if (coreH) coreH.textContent = t.coreTitle;
+    const optH = $('qOptionBreakdownWrap') ? $('qOptionBreakdownWrap').querySelector('.uppercase') : null;
+    if (optH) optH.textContent = t.optTitle;
+  }
+
+  // All 34+ Gemini languages remain available for the AI Medical Tutor Chatbot!
   const GEMINI_LANGUAGES = [
     { code: 'en', label: 'English (Original)' },
     { code: 'vi', label: 'Tiếng Việt' },
@@ -2214,10 +2266,11 @@ const MATOME_CLIPS = new Proxy({}, {
   const qLangSel = $('qLangSelect');
   const expLangSel = $('expLangSelect');
   const chatLangSel = $('chatLangSelect');
-  const langOptsHtml = GEMINI_LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
-  qLangSel.innerHTML = langOptsHtml.replace('English (Original)', 'Q: English');
-  expLangSel.innerHTML = langOptsHtml.replace('English (Original)', 'Exp: English');
-  chatLangSel.innerHTML = `<option value="auto">Auto (match message)</option>` + langOptsHtml;
+  const siteLangOptsHtml = SITE_LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
+  const chatLangOptsHtml = GEMINI_LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
+  qLangSel.innerHTML = siteLangOptsHtml.replace('English (Original)', 'Q: English');
+  expLangSel.innerHTML = siteLangOptsHtml.replace('English (Original)', 'Exp: English');
+  chatLangSel.innerHTML = `<option value="auto">Auto (match message)</option>` + chatLangOptsHtml;
 
   let qLang = 'en', expLang = 'en', chatLang = 'auto';
   try {
@@ -2225,9 +2278,12 @@ const MATOME_CLIPS = new Proxy({}, {
     expLang = localStorage.getItem(EXP_LANG_STORAGE) || 'en';
     chatLang = localStorage.getItem(CHAT_LANG_STORAGE) || 'auto';
   } catch(e) {}
-  qLangSel.value = GEMINI_LANGUAGES.some(l => l.code === qLang) ? qLang : 'en';
-  expLangSel.value = GEMINI_LANGUAGES.some(l => l.code === expLang) ? expLang : 'en';
+  qLangSel.value = SITE_LANGUAGES.some(l => l.code === qLang) ? qLang : 'en';
+  if (qLangSel.value !== qLang) qLang = 'en';
+  expLangSel.value = SITE_LANGUAGES.some(l => l.code === expLang) ? expLang : 'en';
+  if (expLangSel.value !== expLang) expLang = 'en';
   chatLangSel.value = (chatLang === 'auto' || GEMINI_LANGUAGES.some(l => l.code === chatLang)) ? chatLang : 'auto';
+  applyQuizUiI18n(qLang);
 
   const trMemCache = {};
 
@@ -2284,26 +2340,61 @@ const MATOME_CLIPS = new Proxy({}, {
     throw new Error(lastErr);
   }
 
-  async function freeTranslateBatch(strings, targetLang) {
-    // Free, zero-API-key Google Translate GTX endpoint (supports all major languages including vi, ja, zh-CN, ko, lo, km, mn, dz!)
-    const sep = '\n<<<SEP>>>\n';
-    const joined = strings.map(s => String(s || '')).join(sep);
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(joined)}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('Free Translate HTTP ' + res.status);
-    const data = await res.json();
-    const out = (data[0] || []).map(seg => seg[0] || '').join('');
-    const parts = out.split(/\s*<<<\s*SEP\s*>>>\s*/i);
-    if (parts.length === strings.length) return parts;
-    // Fallback: translate one by one if separator got altered
-    const results = [];
-    for (const s of strings) {
-      if (!s) { results.push(''); continue; }
-      const r2 = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(s)}`);
-      const d2 = await r2.json();
-      results.push((d2[0] || []).map(seg => seg[0] || '').join(''));
+  // Expose active translated prompt so renderPromptWithHighlights NEVER resets back to English!
+  window.__getActiveTranslatedPrompt = function (qId) {
+    if (qLang === 'en') return null;
+    const cacheKey = `iuhw_tr_q_v2_${qId}_${qLang}`;
+    let tr = trMemCache[cacheKey];
+    if (!tr) {
+      try { const s = localStorage.getItem(cacheKey); if (s) { tr = JSON.parse(s); trMemCache[cacheKey] = tr; } } catch(e) {}
     }
-    return results;
+    return (tr && tr.prompt) ? tr.prompt : null;
+  };
+
+  // Safe, clean Markdown renderer for AI Chatbot replies (**bold**, *italic*, bullets, numbered lists, `code`)
+  function renderChatMarkdown(md) {
+    const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+    let html = '';
+    let inUl = false, inOl = false;
+    function closeLists() {
+      if (inUl) { html += '</ul>'; inUl = false; }
+      if (inOl) { html += '</ol>'; inOl = false; }
+    }
+    function formatInline(str) {
+      let s = escapeHtml(str);
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+      s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
+      return s;
+    }
+    lines.forEach(raw => {
+      const line = raw.trim();
+      if (!line) { closeLists(); return; }
+      const hMatch = line.match(/^#{1,4}\s+(.*)$/);
+      if (hMatch) {
+        closeLists();
+        html += `<p><strong>${formatInline(hMatch[1])}</strong></p>`;
+        return;
+      }
+      const ulMatch = line.match(/^[-*•]\s+(.*)$/);
+      if (ulMatch) {
+        if (inOl) { html += '</ol>'; inOl = false; }
+        if (!inUl) { html += '<ul>'; inUl = true; }
+        html += `<li>${formatInline(ulMatch[1])}</li>`;
+        return;
+      }
+      const olMatch = line.match(/^\d+\.\s+(.*)$/);
+      if (olMatch) {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (!inOl) { html += '<ol>'; inOl = true; }
+        html += `<li>${formatInline(olMatch[1])}</li>`;
+        return;
+      }
+      closeLists();
+      html += `<p>${formatInline(line)}</p>`;
+    });
+    closeLists();
+    return html || '<p></p>';
   }
 
   function parseJsonSafe(rawText) {
@@ -2343,31 +2434,23 @@ const MATOME_CLIPS = new Proxy({}, {
     }
     if (!tr) {
       $('qPrompt').innerHTML = `<span class="text-[var(--muted-foreground)] italic">Translating question to ${escapeHtml(getLangName(qLang))}...</span>`;
-      const key = getGeminiKey();
-      if (key) {
-        try {
-          tr = await callGeminiJson(
-            `You are a board-certified medical translator specializing in Infectious Diseases & Microbiology. Translate the following exam question and its options accurately into ${getLangName(qLang)}. Preserve exact Latin organism binomials, drug names, lab values, units, and clinical nuance. Return ONLY valid raw JSON with keys "prompt" (string) and "options" (array of ${q.options.length} strings in exact same order):\n` +
-            JSON.stringify({ prompt: q.prompt, options: q.options })
-          );
-        } catch(e) { console.warn('Gemini translate failed, falling back to free GTX:', e); }
+      try {
+        tr = await callGeminiJson(
+          `You are a board-certified medical translator specializing in Infectious Diseases & Microbiology. Translate the following exam question and its options accurately into ${getLangName(qLang)}. Preserve exact Latin organism binomials, drug names, lab values, units, and clinical nuance. Return ONLY valid raw JSON with keys "prompt" (string) and "options" (array of ${q.options.length} strings in exact same order):\n` +
+          JSON.stringify({ prompt: q.prompt, options: q.options })
+        );
+        trMemCache[cacheKey] = tr;
+        try { localStorage.setItem(cacheKey, JSON.stringify(tr)); } catch(e) {}
+      } catch(e) {
+        if (e.message !== 'NO_KEY') showToast('Translation error: ' + e.message);
+        qLang = 'en'; qLangSel.value = 'en'; applyQuizUiI18n('en');
+        _origRenderQuestion();
+        return;
       }
-      if (!tr) {
-        try {
-          const arr = await freeTranslateBatch([q.prompt, ...q.options], qLang);
-          tr = { prompt: arr[0], options: arr.slice(1) };
-        } catch(e) {
-          showToast('Translation error: ' + e.message);
-          qLang = 'en'; qLangSel.value = 'en';
-          _origRenderQuestion();
-          return;
-        }
-      }
-      trMemCache[cacheKey] = tr;
-      try { localStorage.setItem(cacheKey, JSON.stringify(tr)); } catch(e) {}
     }
     if (!state.queue[state.currentIdx] || state.queue[state.currentIdx].id !== q.id) return;
-    if (tr && tr.prompt) $('qPrompt').textContent = tr.prompt;
+    trMemCache[cacheKey] = tr;
+    renderPromptWithHighlights(q);
     if (tr && Array.isArray(tr.options)) {
       const spans = document.querySelectorAll('#qOptions .opt-text');
       spans.forEach((sp, idx) => { if (tr.options[idx]) sp.textContent = tr.options[idx]; });
@@ -2394,28 +2477,19 @@ const MATOME_CLIPS = new Proxy({}, {
         explanation: q.explanation || '',
         optionWhy: (q.optionDetails || []).map(d => d.why || '')
       };
-      const key = getGeminiKey();
-      if (key) {
-        try {
-          tr = await callGeminiJson(
-            `You are a board-certified medical educator in Infectious Diseases. Translate the following clinical explanation accurately into ${getLangName(expLang)}. Preserve exact Latin organism names, drug names, lab values, and clinical precision. Return ONLY valid raw JSON with keys "coreTakeaway" (string), "explanation" (string), and "optionWhy" (array of strings matching length):\n` +
-            JSON.stringify(payload)
-          );
-        } catch(e) { console.warn('Gemini exp translate failed, falling back to free GTX:', e); }
+      try {
+        tr = await callGeminiJson(
+          `You are a board-certified medical educator in Infectious Diseases. Translate the following clinical explanation accurately into ${getLangName(expLang)}. Preserve exact Latin organism names, drug names, lab values, and clinical precision. Return ONLY valid raw JSON with keys "coreTakeaway" (string), "explanation" (string), and "optionWhy" (array of strings matching length):\n` +
+          JSON.stringify(payload)
+        );
+        trMemCache[cacheKey] = tr;
+        try { localStorage.setItem(cacheKey, JSON.stringify(tr)); } catch(e) {}
+      } catch(e) {
+        if (e.message !== 'NO_KEY') showToast('Explanation translation error: ' + e.message);
+        expLang = 'en'; expLangSel.value = 'en';
+        _origRenderQuestion();
+        return;
       }
-      if (!tr) {
-        try {
-          const arr = await freeTranslateBatch([payload.coreTakeaway, payload.explanation, ...payload.optionWhy], expLang);
-          tr = { coreTakeaway: arr[0], explanation: arr[1], optionWhy: arr.slice(2) };
-        } catch(e) {
-          showToast('Explanation translation error: ' + e.message);
-          expLang = 'en'; expLangSel.value = 'en';
-          _origRenderQuestion();
-          return;
-        }
-      }
-      trMemCache[cacheKey] = tr;
-      try { localStorage.setItem(cacheKey, JSON.stringify(tr)); } catch(e) {}
     }
     if (!state.queue[state.currentIdx] || state.queue[state.currentIdx].id !== q.id) return;
     if (tr.coreTakeaway && $('qCoreTakeaway')) $('qCoreTakeaway').textContent = tr.coreTakeaway;
@@ -2430,6 +2504,7 @@ const MATOME_CLIPS = new Proxy({}, {
   qLangSel.addEventListener('change', () => {
     qLang = qLangSel.value;
     try { localStorage.setItem(Q_LANG_STORAGE, qLang); } catch(e) {}
+    applyQuizUiI18n(qLang);
     applyQuestionTranslation();
   });
   expLangSel.addEventListener('change', () => {
@@ -2514,7 +2589,7 @@ const MATOME_CLIPS = new Proxy({}, {
       });
       chatHistory.push({ role: 'user', parts: [{ text: txt }] });
       chatHistory.push({ role: 'model', parts: [{ text: r.text }] });
-      bDiv.textContent = r.text;
+      bDiv.innerHTML = renderChatMarkdown(r.text);
     } catch(e) {
       bDiv.textContent = 'Error: ' + e.message + ' — click "API Key" above to test or update your Gemini key.';
     }

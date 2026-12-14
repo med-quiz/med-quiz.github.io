@@ -399,37 +399,9 @@ const LANGUAGES = [
   { code: 'en', label: 'English (Original)' },
   { code: 'vi', label: 'Tiếng Việt' },
   { code: 'ja', label: '日本語' },
-  { code: 'zh-CN', label: '中文 (简体)' },
-  { code: 'zh-TW', label: '中文 (繁體)' },
   { code: 'ko', label: '한국어' },
-  { code: 'lo', label: 'ພາສາລາວ (Lao)' },
-  { code: 'km', label: 'ភាសាខ្មែរ (Khmer)' },
-  { code: 'mn', label: 'Монгол (Mongolian)' },
-  { code: 'dz', label: 'རྫོང་ཁ (Bhutanese)' },
-  { code: 'th', label: 'ไทย (Thai)' },
-  { code: 'my', label: 'မြန်မာ (Burmese)' },
-  { code: 'id', label: 'Bahasa Indonesia' },
-  { code: 'ms', label: 'Bahasa Melayu' },
-  { code: 'tl', label: 'Filipino / Tagalog' },
-  { code: 'hi', label: 'हिन्दी (Hindi)' },
-  { code: 'bn', label: 'বাংলা (Bengali)' },
-  { code: 'ne', label: 'नेपाली (Nepali)' },
-  { code: 'si', label: 'සිංහල (Sinhala)' },
-  { code: 'ur', label: 'اردو (Urdu)' },
-  { code: 'fr', label: 'Français' },
-  { code: 'de', label: 'Deutsch' },
-  { code: 'es', label: 'Español' },
-  { code: 'pt', label: 'Português' },
-  { code: 'it', label: 'Italiano' },
-  { code: 'ru', label: 'Русский' },
-  { code: 'ar', label: 'العربية (Arabic)' },
-  { code: 'tr', label: 'Türkçe' },
-  { code: 'uk', label: 'Українська' },
-  { code: 'pl', label: 'Polski' },
-  { code: 'nl', label: 'Nederlands' },
-  { code: 'sv', label: 'Svenska' },
-  { code: 'fa', label: 'فارسی (Persian)' },
-  { code: 'sw', label: 'Kiswahili' }
+  { code: 'zh-CN', label: '中文 (简体)' },
+  { code: 'lo', label: 'ພາສາລາວ (Lao)' }
 ];
 
 const UI_I18N = {
@@ -543,15 +515,6 @@ const QUIZZES = [
     throw new Error(lastErr);
   }
 
-  async function freeTranslateText(text, targetLang) {
-    if (!text) return '';
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('Free Translate HTTP ' + res.status);
-    const data = await res.json();
-    return (data[0] || []).map(seg => seg[0] || '').join('');
-  }
-
   const aiModal = document.getElementById('aiModal');
   const testMsg = document.getElementById('aiKeyTestMsg');
   document.getElementById('aiKeyBtn').addEventListener('click', () => {
@@ -588,7 +551,7 @@ const QUIZZES = [
     if (currentLang && !UI_I18N[currentLang]) translateHubWithGemini(currentLang);
   });
 
-  // Language Switcher
+  // Native 6-language i18n (en, vi, ja, ko, zh-CN, lo) — instant, zero external translation calls!
   const LANG_STORAGE = 'iuhw_hub_lang';
   const langSel = document.getElementById('hubLangSelect');
   langSel.innerHTML = LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
@@ -598,50 +561,11 @@ const QUIZZES = [
   langSel.value = currentLang;
 
   let activeT = UI_I18N.en;
-  async function translateHubWithGemini(code) {
-    const cacheKey = 'iuhw_hub_i18n_v3_' + code;
-    try { const cached = localStorage.getItem(cacheKey); if (cached) { activeT = JSON.parse(cached); render(); return; } } catch(e) {}
-    const key = getApiKey();
-    if (key) {
-      const langObj = LANGUAGES.find(l => l.code === code);
-      try {
-        const r = await callGeminiRobust(key, {
-          contents: [{ parts: [{ text: `Translate the JSON string values below accurately into ${langObj ? langObj.label : code} for a medical school quiz website. Keep exact JSON keys and return ONLY raw JSON (no markdown):\n${JSON.stringify(UI_I18N.en)}` }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-        });
-        const cleaned = r.text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-        activeT = { ...UI_I18N.en, ...JSON.parse(cleaned) };
-        try { localStorage.setItem(cacheKey, JSON.stringify(activeT)); } catch(e) {}
-        render();
-        return;
-      } catch(e) { console.warn('Gemini hub translate fallback to free GTX:', e); }
-    }
-    // Zero-API-key free Google Translate GTX fallback!
-    try {
-      const flat = [UI_I18N.en.sub, UI_I18N.en.heroTitle, UI_I18N.en.heroDesc, UI_I18N.en.quizzes, UI_I18N.en.totalMcqs, UI_I18N.en.allYears, UI_I18N.en.searchPh, UI_I18N.en.startQuiz, UI_I18N.en.empty, UI_I18N.en.idTitle, UI_I18N.en.idDesc, ...UI_I18N.en.years];
-      const joined = await freeTranslateText(flat.join('\n||||\n'), code);
-      const parts = joined.split(/\s*\|\|\|\|\s*/);
-      if (parts.length >= 11) {
-        activeT = {
-          sub: parts[0], heroTitle: parts[1], heroDesc: parts[2], quizzes: parts[3],
-          totalMcqs: parts[4], allYears: parts[5], searchPh: parts[6], startQuiz: parts[7],
-          empty: parts[8], idTitle: parts[9], idDesc: parts[10],
-          years: parts.slice(11, 17).length === 6 ? parts.slice(11, 17) : UI_I18N.en.years
-        };
-        try { localStorage.setItem(cacheKey, JSON.stringify(activeT)); } catch(e) {}
-        render();
-        return;
-      }
-    } catch(e) { console.error(e); }
-    activeT = UI_I18N.en;
-    render();
-  }
-
   function applyHubLang(code) {
-    currentLang = code;
-    try { localStorage.setItem(LANG_STORAGE, code); } catch(e) {}
-    if (UI_I18N[code]) { activeT = UI_I18N[code]; render(); }
-    else translateHubWithGemini(code);
+    currentLang = UI_I18N[code] ? code : 'en';
+    try { localStorage.setItem(LANG_STORAGE, currentLang); } catch(e) {}
+    activeT = UI_I18N[currentLang];
+    render();
   }
   langSel.addEventListener('change', () => applyHubLang(langSel.value));
 
