@@ -167,6 +167,33 @@
   .opt-btn:hover:not(:disabled) { border-color: var(--primary); box-shadow: 0 3px 12px -4px color-mix(in srgb, var(--primary) 30%, transparent); }
   .preset-btn { transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease; }
   .preset-btn:hover { transform: translateY(-1px); }
+  .lang-pill-select {
+    font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--content); color: var(--foreground);
+    max-width: 145px; cursor: pointer; outline: none;
+  }
+  .lang-pill-select:focus { border-color: var(--primary); }
+  #aiChatDrawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(94vw, 410px); z-index: 60;
+    background: var(--card); border-left: 1px solid var(--border);
+    box-shadow: -8px 0 32px rgba(0,0,0,0.28);
+    display: flex; flex-direction: column;
+    transform: translateX(100%); transition: transform 200ms ease;
+  }
+  #aiChatDrawer.open { transform: translateX(0); }
+  .ai-msg-user {
+    align-self: flex-end; max-width: 86%; padding: 8px 11px; border-radius: 12px 12px 3px 12px;
+    background: var(--primary); color: var(--primary-foreground); font-size: 12px; line-height: 1.45; white-space: pre-wrap;
+  }
+  .ai-msg-bot {
+    align-self: flex-start; max-width: 92%; padding: 9px 12px; border-radius: 12px 12px 12px 3px;
+    background: var(--content); border: 1px solid var(--border); color: var(--foreground); font-size: 12px; line-height: 1.5; white-space: pre-wrap;
+  }
+  .ai-chip {
+    font-size: 11px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--content); color: var(--foreground); font-weight: 600; white-space: nowrap;
+  }
+  .ai-chip:hover { border-color: var(--primary); color: var(--primary); }
   /* Offline-safe mobile/standalone CSS fallbacks (works even if Tailwind CDN is blocked on phone) */
   .hidden { display: none !important; }
   .flex { display: flex; }
@@ -283,6 +310,9 @@
           <span title="Accuracy">Acc: <strong id="statAcc" class="text-[var(--success)]">—</strong></span>
           <span title="Flagged questions">⚑ <strong id="statFlag" class="text-[var(--warning)]">0</strong></span>
         </div>
+        <button id="aiTutorBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--content)] font-bold hover:opacity-90 flex items-center gap-1" title="Open AI Medical Tutor Chatbot (supports all Gemini languages)">
+          🤖 <span class="theme-lbl">AI Tutor</span>
+        </button>
         <button id="progressBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--content)] font-semibold hover:opacity-90 flex items-center gap-1.5" title="Save, export, or restore your quiz progress">
           <span id="saveStatusDot" class="w-2 h-2 rounded-full inline-block" style="background:var(--success)"></span>
           <span id="saveBtnLabel">💾 Save / Load</span>
@@ -414,6 +444,7 @@
               <span id="qTopicTag" class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
             </div>
             <div class="flex items-center flex-wrap gap-1.5">
+              <select id="qLangSelect" class="lang-pill-select" title="Question & Options Language (independent from Explanation)"></select>
               <button id="hlToggleBtn" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--warning)]" title="Toggle Highlighter: select text in the prompt to highlight key clues; click highlighted text to remove">
                 🖍 Highlight: OFF
               </button>
@@ -461,7 +492,10 @@
           <div id="qExplanation" class="hidden rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 sm:p-4 space-y-3 text-xs leading-relaxed">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
               <div id="qVerdict" class="font-bold text-sm"></div>
-              <span id="qStudyRefBadge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]"></span>
+              <div class="flex items-center flex-wrap gap-1.5">
+                <select id="expLangSelect" class="lang-pill-select" title="Explanation Language (independent from Question)"></select>
+                <span id="qStudyRefBadge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]"></span>
+              </div>
             </div>
             <div id="qCoreTakeawayBox" class="hidden rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-2">
               <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">💡 Core Concept &amp; Clinical Reasoning</div>
@@ -570,6 +604,54 @@
   </div>
 </div>
 
+<!-- AI MEDICAL TUTOR CHAT DRAWER -->
+<div id="aiChatBackdrop" class="hidden fixed inset-0 z-50 bg-black/45"></div>
+<aside id="aiChatDrawer" aria-label="AI Medical Tutor">
+  <div class="p-3 border-b border-[var(--border)] flex items-center justify-between gap-2 bg-[var(--card)]">
+    <div class="min-w-0">
+      <div class="text-xs font-extrabold flex items-center gap-1.5">🤖 AI Medical Tutor <span id="aiChatCtxBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--primary)]">Q</span></div>
+      <div class="text-[10.5px] text-[var(--muted-foreground)] truncate">Powered by Gemini · Ask in any language</div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="aiKeySettingsBtn" type="button" class="text-[11px] px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)]" title="Set Gemini API Key">🔑 Key</button>
+      <button id="aiChatClearBtn" type="button" class="text-[11px] px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--error)]" title="Clear conversation">🗑</button>
+      <button id="aiChatCloseBtn" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold">✕</button>
+    </div>
+  </div>
+  <div class="px-3 py-1.5 border-b border-[var(--border)] bg-[var(--content)] flex items-center justify-between gap-2 text-[11px]">
+    <span class="text-[var(--muted-foreground)] font-semibold">Reply Language:</span>
+    <select id="chatLangSelect" class="lang-pill-select" style="max-width:190px;"></select>
+  </div>
+  <div id="aiChatMessages" class="flex-1 overflow-y-auto pill-scroll p-3 flex flex-col gap-2.5 bg-[var(--card)]"></div>
+  <div class="px-3 py-1.5 border-t border-[var(--border)] bg-[var(--content)] flex items-center gap-1.5 overflow-x-auto pill-scroll">
+    <button type="button" class="ai-chip" data-ai-quick="Explain clearly why the correct answer is right and why the other options are wrong.">⚖️ Compare options</button>
+    <button type="button" class="ai-chip" data-ai-quick="Give me a concise, memorable medical mnemonic for this concept.">🧠 Mnemonic</button>
+    <button type="button" class="ai-chip" data-ai-quick="Summarize the #1 high-yield exam pearl for this question in 2-3 bullet points.">🎯 Exam pearl</button>
+  </div>
+  <form id="aiChatForm" class="p-2.5 border-t border-[var(--border)] bg-[var(--card)] flex items-end gap-2">
+    <textarea id="aiChatInput" rows="2" placeholder="Ask about this question in any language..." class="flex-1 p-2 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] resize-none"></textarea>
+    <button id="aiChatSendBtn" type="submit" class="px-3 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 shrink-0">Send</button>
+  </form>
+</aside>
+
+<!-- GEMINI API KEY MODAL -->
+<div id="aiKeyModal" class="hidden fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-3">
+  <div class="max-w-md w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3 shadow-2xl" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="text-sm font-bold">🔑 Gemini API Key (Translation &amp; AI Tutor)</h2>
+      <button id="closeAiKeyModal" type="button" class="px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold">✕</button>
+    </div>
+    <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+      Enter your free <strong>Google AI Studio Gemini API Key</strong> (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--primary); text-decoration:underline;">aistudio.google.com/apikey</a>). Stored <strong>only</strong> in your browser's localStorage — never uploaded anywhere.
+    </p>
+    <input id="quizAiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+    <div class="flex items-center justify-end gap-2">
+      <button id="clearQuizAiKeyBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold">Clear</button>
+      <button id="saveQuizAiKeyBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Save Key</button>
+    </div>
+  </div>
+</div>
+
 <!-- TOAST NOTIFICATION -->
 <div id="toastBox" class="hidden fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-semibold shadow-lg"></div>
 
@@ -596,6 +678,8 @@ const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = new Proxy({}, {
   get: function(_, k) { return (typeof k === 'string' && MATOME_CLIP_LABELS[k]) ? ('./clips/' + k + '.jpg') : undefined; }
 });
+
+
 
 // ==================== APPLICATION ENGINE ====================
 (function () {
@@ -653,7 +737,7 @@ const MATOME_CLIPS = new Proxy({}, {
       title: 'Prevention, Travel & Stewardship',
       icon: '🛡️',
       desc: 'Vaccines, travel medicine, healthcare-associated infections (HAIs) & antimicrobial resistance (AMR).',
-      blocks: ['L17', 'L18', 'L21', 'L27', 'L29', 'L32']
+      blocks: ['L18', 'L27', 'L29', 'L32']
     }
   ];
 
@@ -2101,11 +2185,317 @@ const MATOME_CLIPS = new Proxy({}, {
 
   window.addEventListener('hashchange', () => { applyHashRoute(); });
 
-  // Wrap renderQuestion to keep URL hash synced smoothly
+  // ==================== GEMINI MEDICAL TRANSLATOR & AI TUTOR CHATBOT ====================
+  const GEMINI_KEY_STORAGE = 'iuhw_gemini_api_key';
+  const Q_LANG_STORAGE = 'iuhw_quiz_q_lang';
+  const EXP_LANG_STORAGE = 'iuhw_quiz_exp_lang';
+  const CHAT_LANG_STORAGE = 'iuhw_quiz_chat_lang';
+  const GEMINI_LANGUAGES = [
+    { code: 'en', label: '🌐 EN (Original)' },
+    { code: 'vi', label: '🇻🇳 Tiếng Việt' },
+    { code: 'ja', label: '🇯🇵 日本語' },
+    { code: 'zh-CN', label: '🇨🇳 中文 (简体)' },
+    { code: 'zh-TW', label: '🇹🇼 中文 (繁體)' },
+    { code: 'ko', label: '🇰🇷 한국어' },
+    { code: 'lo', label: '🇱🇦 ພາສາລາວ (Lao)' },
+    { code: 'km', label: '🇰🇭 ភាសាខ្មែរ (Khmer)' },
+    { code: 'mn', label: '🇲🇳 Монгол (Mongolian)' },
+    { code: 'dz', label: '🇧🇹 རྫོང་ཁ (Bhutanese)' },
+    { code: 'th', label: '🇹🇭 ไทย (Thai)' },
+    { code: 'my', label: '🇲🇲 မြန်မာ (Burmese)' },
+    { code: 'id', label: '🇮🇩 Bahasa Indonesia' },
+    { code: 'ms', label: '🇲🇾 Bahasa Melayu' },
+    { code: 'tl', label: '🇵🇭 Filipino / Tagalog' },
+    { code: 'hi', label: '🇮🇳 हिन्दी (Hindi)' },
+    { code: 'bn', label: '🇧🇩 বাংলা (Bengali)' },
+    { code: 'ne', label: '🇳🇵 नेपाली (Nepali)' },
+    { code: 'si', label: '🇱🇰 සිංහල (Sinhala)' },
+    { code: 'ur', label: '🇵🇰 اردو (Urdu)' },
+    { code: 'fr', label: '🇫🇷 Français' },
+    { code: 'de', label: '🇩🇪 Deutsch' },
+    { code: 'es', label: '🇪🇸 Español' },
+    { code: 'pt', label: '🇧🇷 Português' },
+    { code: 'it', label: '🇮🇹 Italiano' },
+    { code: 'ru', label: '🇷🇺 Русский' },
+    { code: 'ar', label: '🇸🇦 العربية (Arabic)' },
+    { code: 'tr', label: '🇹🇷 Türkçe' },
+    { code: 'uk', label: '🇺🇦 Українська' },
+    { code: 'pl', label: '🇵🇱 Polski' },
+    { code: 'nl', label: '🇳🇱 Nederlands' },
+    { code: 'sv', label: '🇸🇪 Svenska' },
+    { code: 'fa', label: '🇮🇷 فارسی (Persian)' },
+    { code: 'sw', label: '🇰🇪 Kiswahili' }
+  ];
+
+  function getGeminiKey() { try { return localStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch(e) { return ''; } }
+  function openAiKeyModal() {
+    $('quizAiKeyInput').value = getGeminiKey();
+    $('aiKeyModal').classList.remove('hidden');
+  }
+  $('closeAiKeyModal').addEventListener('click', () => $('aiKeyModal').classList.add('hidden'));
+  $('aiKeyModal').addEventListener('click', () => $('aiKeyModal').classList.add('hidden'));
+  $('aiKeySettingsBtn').addEventListener('click', openAiKeyModal);
+  $('clearQuizAiKeyBtn').addEventListener('click', () => {
+    try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch(e) {}
+    $('quizAiKeyInput').value = '';
+    showToast('Cleared Gemini API key');
+  });
+  $('saveQuizAiKeyBtn').addEventListener('click', () => {
+    const k = $('quizAiKeyInput').value.trim();
+    try { if (k) localStorage.setItem(GEMINI_KEY_STORAGE, k); else localStorage.removeItem(GEMINI_KEY_STORAGE); } catch(e) {}
+    $('aiKeyModal').classList.add('hidden');
+    showToast(k ? '🔑 Gemini API key saved!' : 'Key removed');
+    if (k) { applyQuestionTranslation(); applyExplanationTranslation(); }
+  });
+
+  // Populate independent language dropdowns
+  const qLangSel = $('qLangSelect');
+  const expLangSel = $('expLangSelect');
+  const chatLangSel = $('chatLangSelect');
+  const langOptsHtml = GEMINI_LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
+  qLangSel.innerHTML = langOptsHtml.replace('🌐 EN (Original)', '🌐 Q: English');
+  expLangSel.innerHTML = langOptsHtml.replace('🌐 EN (Original)', '🌐 Exp: English');
+  chatLangSel.innerHTML = `<option value="auto">🌐 Auto (match my message)</option>` + langOptsHtml;
+
+  let qLang = 'en', expLang = 'en', chatLang = 'auto';
+  try {
+    qLang = localStorage.getItem(Q_LANG_STORAGE) || 'en';
+    expLang = localStorage.getItem(EXP_LANG_STORAGE) || 'en';
+    chatLang = localStorage.getItem(CHAT_LANG_STORAGE) || 'auto';
+  } catch(e) {}
+  qLangSel.value = GEMINI_LANGUAGES.some(l => l.code === qLang) ? qLang : 'en';
+  expLangSel.value = GEMINI_LANGUAGES.some(l => l.code === expLang) ? expLang : 'en';
+  chatLangSel.value = (chatLang === 'auto' || GEMINI_LANGUAGES.some(l => l.code === chatLang)) ? chatLang : 'auto';
+
+  const trMemCache = {};
+  async function callGeminiJson(promptText) {
+    const key = getGeminiKey();
+    if (!key) { openAiKeyModal(); throw new Error('NO_KEY'); }
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+      })
+    });
+    if (!res.ok) throw new Error('Gemini API HTTP ' + res.status);
+    const data = await res.json();
+    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    return JSON.parse(raw);
+  }
+
+  function getLangName(code) {
+    const f = GEMINI_LANGUAGES.find(l => l.code === code);
+    return f ? f.label.replace(/^[^\s]+\s+/, '') : code;
+  }
+
+  async function applyQuestionTranslation() {
+    const q = state.queue[state.currentIdx];
+    if (!q) return;
+    if (qLang === 'en') {
+      _origRenderQuestion();
+      return;
+    }
+    const cacheKey = `iuhw_tr_q_${q.id}_${qLang}`;
+    let tr = trMemCache[cacheKey];
+    if (!tr) {
+      try { const s = localStorage.getItem(cacheKey); if (s) tr = JSON.parse(s); } catch(e) {}
+    }
+    if (!tr) {
+      $('qPrompt').innerHTML = `<span class="text-[var(--muted-foreground)] italic">🌐 Translating question to ${escapeHtml(getLangName(qLang))}...</span>`;
+      try {
+        tr = await callGeminiJson(
+          `You are a board-certified medical translator specializing in Infectious Diseases & Microbiology. Translate the following exam question and its options accurately into ${getLangName(qLang)}. Preserve exact organism Latin binomials, drug names, lab values, units, and clinical meaning. Return ONLY valid JSON with keys "prompt" (string) and "options" (array of ${q.options.length} strings in exact same order):\n` +
+          JSON.stringify({ prompt: q.prompt, options: q.options })
+        );
+        trMemCache[cacheKey] = tr;
+        try { localStorage.setItem(cacheKey, JSON.stringify(tr)); } catch(e) {}
+      } catch(e) {
+        if (e.message !== 'NO_KEY') showToast('⚠️ Translation failed: ' + e.message);
+        qLang = 'en'; qLangSel.value = 'en';
+        _origRenderQuestion();
+        return;
+      }
+    }
+    // Verify user is still on the same question
+    if (!state.queue[state.currentIdx] || state.queue[state.currentIdx].id !== q.id) return;
+    if (tr && tr.prompt) $('qPrompt').textContent = tr.prompt;
+    if (tr && Array.isArray(tr.options)) {
+      const spans = document.querySelectorAll('#qOptions .opt-text');
+      spans.forEach((sp, idx) => { if (tr.options[idx]) sp.textContent = tr.options[idx]; });
+    }
+  }
+
+  async function applyExplanationTranslation() {
+    const q = state.queue[state.currentIdx];
+    if (!q || $('qExplanation').classList.contains('hidden')) return;
+    if (expLang === 'en') {
+      _origRenderQuestion();
+      if (qLang !== 'en') applyQuestionTranslation();
+      return;
+    }
+    const cacheKey = `iuhw_tr_e_${q.id}_${expLang}`;
+    let tr = trMemCache[cacheKey];
+    if (!tr) {
+      try { const s = localStorage.getItem(cacheKey); if (s) tr = JSON.parse(s); } catch(e) {}
+    }
+    if (!tr) {
+      $('qExpBody').textContent = `🌐 Translating explanation to ${getLangName(expLang)}...`;
+      try {
+        const payload = {
+          coreTakeaway: q.coreTakeaway || '',
+          explanation: q.explanation || '',
+          optionWhy: (q.optionDetails || []).map(d => d.why || '')
+        };
+        tr = await callGeminiJson(
+          `You are a board-certified medical educator in Infectious Diseases. Translate the following clinical explanation accurately into ${getLangName(expLang)}. Preserve exact Latin organism names, drug names, lab values, and medical accuracy. Return ONLY valid JSON with keys "coreTakeaway" (string), "explanation" (string), and "optionWhy" (array of strings matching length):\n` +
+          JSON.stringify(payload)
+        );
+        trMemCache[cacheKey] = tr;
+        try { localStorage.setItem(cacheKey, JSON.stringify(tr)); } catch(e) {}
+      } catch(e) {
+        if (e.message !== 'NO_KEY') showToast('⚠️ Explanation translation failed: ' + e.message);
+        expLang = 'en'; expLangSel.value = 'en';
+        _origRenderQuestion();
+        return;
+      }
+    }
+    if (!state.queue[state.currentIdx] || state.queue[state.currentIdx].id !== q.id) return;
+    if (tr.coreTakeaway && $('qCoreTakeaway')) $('qCoreTakeaway').textContent = tr.coreTakeaway;
+    if (tr.explanation) $('qExpBody').textContent = tr.explanation;
+    if (Array.isArray(tr.optionWhy)) {
+      const cards = document.querySelectorAll('#qOptionBreakdown > div');
+      cards.forEach((card, idx) => {
+        const whyDiv = card.querySelector('.text-xs.text-\\[var\\(--foreground\\)\\]');
+        if (whyDiv && tr.optionWhy[idx]) whyDiv.textContent = tr.optionWhy[idx];
+      });
+    }
+  }
+
+  qLangSel.addEventListener('change', () => {
+    qLang = qLangSel.value;
+    try { localStorage.setItem(Q_LANG_STORAGE, qLang); } catch(e) {}
+    applyQuestionTranslation();
+  });
+  expLangSel.addEventListener('change', () => {
+    expLang = expLangSel.value;
+    try { localStorage.setItem(EXP_LANG_STORAGE, expLang); } catch(e) {}
+    applyExplanationTranslation();
+  });
+  chatLangSel.addEventListener('change', () => {
+    chatLang = chatLangSel.value;
+    try { localStorage.setItem(CHAT_LANG_STORAGE, chatLang); } catch(e) {}
+  });
+
+  // AI Medical Tutor Chat Drawer
+  let chatHistory = [];
+  let chatQId = null;
+  function openAiChat() {
+    $('aiChatBackdrop').classList.remove('hidden');
+    $('aiChatDrawer').classList.add('open');
+    const q = state.queue[state.currentIdx];
+    if (q) {
+      $('aiChatCtxBadge').textContent = q.id;
+      if (chatQId !== q.id) {
+        chatQId = q.id;
+        chatHistory = [];
+        $('aiChatMessages').innerHTML = `<div class="ai-msg-bot">👋 Hi! I can see question <strong>${escapeHtml(q.id)}</strong> (${escapeHtml(q.topicTag || '')}). Ask me anything in <strong>any language</strong> — why an option is right/wrong, differential diagnosis, or a mnemonic!</div>`;
+      }
+    }
+  }
+  function closeAiChat() {
+    $('aiChatBackdrop').classList.add('hidden');
+    $('aiChatDrawer').classList.remove('open');
+  }
+  $('aiTutorBtn').addEventListener('click', openAiChat);
+  $('aiChatCloseBtn').addEventListener('click', closeAiChat);
+  $('aiChatBackdrop').addEventListener('click', closeAiChat);
+  $('aiChatClearBtn').addEventListener('click', () => {
+    chatHistory = [];
+    const q = state.queue[state.currentIdx];
+    $('aiChatMessages').innerHTML = `<div class="ai-msg-bot">Conversation cleared. Ask anything about <strong>${escapeHtml(q ? q.id : 'this question')}</strong>!</div>`;
+  });
+
+  async function sendAiChat(userText) {
+    const txt = (userText || '').trim();
+    if (!txt) return;
+    const key = getGeminiKey();
+    if (!key) { openAiKeyModal(); return; }
+    const q = state.queue[state.currentIdx];
+    const msgWrap = $('aiChatMessages');
+
+    const uDiv = document.createElement('div');
+    uDiv.className = 'ai-msg-user';
+    uDiv.textContent = txt;
+    msgWrap.appendChild(uDiv);
+
+    const bDiv = document.createElement('div');
+    bDiv.className = 'ai-msg-bot';
+    bDiv.textContent = '⏳ Thinking...';
+    msgWrap.appendChild(bDiv);
+    msgWrap.scrollTop = msgWrap.scrollHeight;
+
+    const rec = q ? state.answers[q.id] : null;
+    const letters = ['A','B','C','D','E','F'];
+    const ctxText = q ? (
+      `Current Medical Exam Question (${q.id} — ${q.topicTag || ''}):\n` +
+      `Stem: ${q.prompt}\n` +
+      `Options:\n${q.options.map((o,i) => `${letters[i]}. ${o}`).join('\n')}\n` +
+      `Correct Answer: ${q.answer.map(i => letters[i]).join(', ')}\n` +
+      `Student Selected: ${rec && rec.selected ? rec.selected.map(i => letters[i]).join(', ') : 'Not answered yet'}\n` +
+      `Core Takeaway: ${q.coreTakeaway || ''}\n` +
+      `Explanation: ${q.explanation || ''}`
+    ) : 'No question loaded.';
+
+    const langRule = chatLang === 'auto'
+      ? 'Reply in the EXACT same language the student wrote their message in.'
+      : `Reply strictly in ${getLangName(chatLang)} using accurate clinical/medical terminology.`;
+
+    chatHistory.push({ role: 'user', parts: [{ text: txt }] });
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: `You are an expert medical school tutor in Infectious Diseases & Microbiology helping an IUHW medical student. Be clear, concise, high-yield, and medically accurate. ${langRule}\n\n${ctxText}` }] },
+          contents: chatHistory.slice(-10)
+        })
+      });
+      if (!res.ok) throw new Error('Gemini API HTTP ' + res.status);
+      const data = await res.json();
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '(No response)';
+      chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+      bDiv.textContent = reply;
+    } catch(e) {
+      bDiv.textContent = '⚠️ Error: ' + e.message + ' (check your Gemini API key via 🔑 Key).';
+    }
+    msgWrap.scrollTop = msgWrap.scrollHeight;
+  }
+
+  $('aiChatForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = $('aiChatInput');
+    const v = inp.value;
+    inp.value = '';
+    sendAiChat(v);
+  });
+  $('aiChatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('aiChatForm').requestSubmit(); }
+  });
+  document.querySelectorAll('[data-ai-quick]').forEach(btn => {
+    btn.addEventListener('click', () => sendAiChat(btn.getAttribute('data-ai-quick')));
+  });
+
+  // Wrap renderQuestion to keep URL hash, AI context badge & active translations synced
   const _origRenderQuestion = renderQuestion;
   renderQuestion = function () {
     _origRenderQuestion();
     syncUrlHash(false);
+    const q = state.queue[state.currentIdx];
+    if (q && $('aiChatCtxBadge')) $('aiChatCtxBadge').textContent = q.id;
+    if (qLang !== 'en') applyQuestionTranslation();
+    if (expLang !== 'en' && !$('qExplanation').classList.contains('hidden')) applyExplanationTranslation();
   };
 
   // Initial fast boot: load ONLY active domain + clip labels (~50 KB gzipped!)

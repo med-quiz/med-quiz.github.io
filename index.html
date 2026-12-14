@@ -68,26 +68,21 @@
       radial-gradient(var(--grid-dot) 1px, transparent 1px);
     background-size: auto, auto, 24px 24px;
     color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Meiryo", "Noto Sans", sans-serif;
     line-height: 1.5;
     transition: background-color 180ms ease, color 180ms ease;
   }
 
-  .top-bar-accent {
-    height: 3.5px;
-    background: linear-gradient(90deg, #0d9488 0%, #0284c7 50%, #7c3aed 100%);
-  }
+  .top-bar-accent { height: 3.5px; background: linear-gradient(90deg, #0d9488 0%, #0284c7 50%, #7c3aed 100%); }
 
   header {
     position: sticky; top: 0; z-index: 20;
-    background: var(--card);
-    border-bottom: 1px solid var(--border);
+    background: var(--card); border-bottom: 1px solid var(--border);
     box-shadow: 0 2px 12px -4px rgba(0,0,0,0.08);
   }
   .header-inner {
-    max-width: 1120px; margin: 0 auto;
-    padding: 12px 18px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    max-width: 1120px; margin: 0 auto; padding: 12px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   }
   .brand { display: flex; align-items: center; gap: 11px; min-width: 0; cursor: pointer; }
   .crest {
@@ -98,6 +93,22 @@
   }
   .brand-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
   .brand-sub { font-size: 0.76rem; color: var(--muted); margin: 0; }
+
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .lang-select {
+    padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--fg); font-size: 0.76rem; font-weight: 600;
+    cursor: pointer; outline: none; max-width: 170px;
+  }
+  .lang-select:focus { border-color: var(--primary); }
+  .ai-key-btn {
+    padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--fg); font-size: 0.75rem; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .ai-key-btn:hover { border-color: var(--primary); }
+  .ai-dot { width: 7px; height: 7px; border-radius: 999px; background: #94a3b8; display: inline-block; }
+  .ai-dot.ready { background: #10b981; }
 
   .theme-seg {
     display: inline-flex; align-items: center; gap: 2px;
@@ -113,10 +124,7 @@
   .theme-btn:hover { color: var(--fg); }
   .theme-btn.active { background: var(--primary); color: var(--primary-fg); }
 
-  main {
-    max-width: 1120px; margin: 0 auto;
-    padding: 22px 18px calc(40px + env(safe-area-inset-bottom, 0px));
-  }
+  main { max-width: 1120px; margin: 0 auto; padding: 22px 18px calc(40px + env(safe-area-inset-bottom, 0px)); }
 
   .hero {
     background: var(--card); border: 1px solid var(--border); border-radius: 18px;
@@ -138,14 +146,8 @@
   .stat-num { font-size: 1.15rem; font-weight: 800; color: var(--primary-strong); line-height: 1.1; }
   .stat-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
 
-  /* Top Navigation Bar (Breadcrumb + Search) */
-  .toolbar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 10px; margin-bottom: 16px;
-  }
-  .breadcrumb {
-    display: flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 700;
-  }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 700; }
   .crumb-btn {
     border: 1px solid var(--border); background: var(--card); color: var(--fg);
     padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
@@ -153,77 +155,43 @@
   }
   .crumb-btn:hover { border-color: var(--primary); color: var(--primary-strong); }
   .crumb-sep { color: var(--muted); }
-  .crumb-current {
-    padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
-    background: var(--primary); color: var(--primary-fg);
-  }
+  .crumb-current { padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; background: var(--primary); color: var(--primary-fg); }
 
   .search-input {
-    min-width: 220px; flex: 1; max-width: 320px;
-    padding: 8px 14px; border-radius: 999px;
-    border: 1px solid var(--border); background: var(--card); color: var(--fg);
-    font-size: 0.84rem; outline: none;
+    min-width: 220px; flex: 1; max-width: 320px; padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 0.84rem; outline: none;
   }
   .search-input:focus { border-color: var(--primary); }
 
-  /* 6 Year Folders Grid */
-  .folder-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 12px;
-    margin-bottom: 22px;
-  }
+  .folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 22px; }
   .folder-card {
     background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
-    padding: 15px 14px; box-shadow: var(--shadow);
-    cursor: pointer; text-align: left; color: inherit;
+    padding: 15px 14px; box-shadow: var(--shadow); cursor: pointer; text-align: left; color: inherit;
     display: flex; flex-direction: column; gap: 6px;
     transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
   }
-  .folder-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--primary);
-  }
-  .folder-card.active {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 26%, transparent), var(--shadow);
-  }
+  .folder-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+  .folder-card.active { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 26%, transparent), var(--shadow); }
   .folder-top { display: flex; align-items: center; justify-content: space-between; }
   .folder-icon { font-size: 1.6rem; line-height: 1; }
   .folder-count {
     font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
     background: var(--surface); border: 1px solid var(--border); color: var(--muted);
   }
-  .folder-card.has-items .folder-count {
-    color: var(--primary-strong); border-color: var(--primary);
-  }
+  .folder-card.has-items .folder-count { color: var(--primary-strong); border-color: var(--primary); }
   .folder-name { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
   .folder-sub { font-size: 0.73rem; color: var(--muted); }
 
-  .section-heading {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin: 4px 0 12px 0; font-size: 0.92rem; font-weight: 800; color: var(--fg);
-  }
+  .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 12px 0; font-size: 0.92rem; font-weight: 800; color: var(--fg); }
   .section-sub { font-size: 0.76rem; font-weight: 600; color: var(--muted); }
 
-  /* Quiz Cards Grid */
-  .quiz-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-    gap: 16px;
-  }
+  .quiz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
   .quiz-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 18px; box-shadow: var(--shadow);
-    display: flex; flex-direction: column; gap: 10px;
-    text-decoration: none; color: inherit;
-    transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+    text-decoration: none; color: inherit; transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
-  .quiz-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--primary);
-    box-shadow: 0 12px 30px -10px rgba(13, 148, 136, 0.28);
-  }
+  .quiz-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 12px 30px -10px rgba(13, 148, 136, 0.28); }
   .quiz-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   .quiz-icon {
     width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
@@ -233,30 +201,28 @@
   .quiz-badges { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
   .badge {
     font-size: 0.69rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-    white-space: nowrap;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted); white-space: nowrap;
   }
   .badge-year { color: var(--primary-strong); border-color: var(--primary); }
   .quiz-title { margin: 0; font-size: 1.02rem; font-weight: 800; line-height: 1.3; }
   .quiz-desc { margin: 0; font-size: 0.82rem; color: var(--muted); flex: 1; }
-  .quiz-meta {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding-top: 10px; border-top: 1px solid var(--border);
-    font-size: 0.76rem; color: var(--muted);
-  }
+  .quiz-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.76rem; color: var(--muted); }
   .quiz-cta { font-weight: 800; color: var(--primary-strong); }
 
-  .empty {
-    grid-column: 1 / -1; text-align: center; padding: 36px 16px;
-    background: var(--card); border: 1px dashed var(--border); border-radius: 16px;
-    color: var(--muted); font-size: 0.86rem;
-  }
+  .empty { grid-column: 1 / -1; text-align: center; padding: 36px 16px; background: var(--card); border: 1px dashed var(--border); border-radius: 16px; color: var(--muted); font-size: 0.86rem; }
 
-  footer {
-    max-width: 1120px; margin: 24px auto 0; padding: 14px 18px 28px;
-    text-align: center; font-size: 0.75rem; color: var(--muted);
-    border-top: 1px solid var(--border);
-  }
+  footer { max-width: 1120px; margin: 24px auto 0; padding: 14px 18px 28px; text-align: center; font-size: 0.75rem; color: var(--muted); border-top: 1px solid var(--border); }
+
+  /* Modal */
+  .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.58); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 460px; width: 100%; padding: 18px 20px; box-shadow: var(--shadow); }
+  .modal-box h3 { margin: 0 0 6px 0; font-size: 1rem; }
+  .modal-box p { margin: 0 0 10px 0; font-size: 0.8rem; color: var(--muted); }
+  .modal-input { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-family: monospace; font-size: 0.82rem; margin-bottom: 10px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .btn-pri { background: var(--primary); color: var(--primary-fg); border: none; border-radius: 10px; padding: 7px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+  .btn-sec { background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 10px; padding: 7px 14px; font-weight: 600; font-size: 0.8rem; cursor: pointer; }
 
   @media (max-width: 600px) {
     .theme-lbl { display: none; }
@@ -281,14 +247,20 @@
       </div>
       <div>
         <div class="brand-title">IUHW Medical Quiz Hub</div>
-        <div class="brand-sub">Interactive Exam &amp; High-Yield Quizzes · 1年–6年</div>
+        <div id="brandSub" class="brand-sub">Interactive Exam &amp; High-Yield Quizzes · 1年–6年</div>
       </div>
     </div>
 
-    <div id="themeSwitcher" class="theme-seg" role="group" aria-label="Color theme">
-      <button type="button" class="theme-btn" data-theme-set="light" title="Light Mode">☀️<span class="theme-lbl"> Light</span></button>
-      <button type="button" class="theme-btn" data-theme-set="dark" title="Dark Mode">🌙<span class="theme-lbl"> Dark</span></button>
-      <button type="button" class="theme-btn" data-theme-set="system" title="Follow System">💻<span class="theme-lbl"> Auto</span></button>
+    <div class="header-actions">
+      <select id="hubLangSelect" class="lang-select" title="Home Page Language"></select>
+      <button id="aiKeyBtn" type="button" class="ai-key-btn" title="Configure Gemini API Key for AI Translation & Tutor Chatbot">
+        <span id="aiDot" class="ai-dot"></span><span>🔑 AI Key</span>
+      </button>
+      <div id="themeSwitcher" class="theme-seg" role="group" aria-label="Color theme">
+        <button type="button" class="theme-btn" data-theme-set="light" title="Light Mode">☀️<span class="theme-lbl"> Light</span></button>
+        <button type="button" class="theme-btn" data-theme-set="dark" title="Dark Mode">🌙<span class="theme-lbl"> Dark</span></button>
+        <button type="button" class="theme-btn" data-theme-set="system" title="Follow System">💻<span class="theme-lbl"> Auto</span></button>
+      </div>
     </div>
   </div>
 </header>
@@ -296,12 +268,12 @@
 <main>
   <section class="hero">
     <div>
-      <h1>IUHW Medical Quiz Hub</h1>
-      <p>Choose an academic year folder (<strong>1年–6年</strong>) to launch your interactive medical quizzes on desktop, iPad, or iPhone Safari.</p>
+      <h1 id="heroTitle">IUHW Medical Quiz Hub</h1>
+      <p id="heroDesc">Choose an academic year folder (<strong>1年–6年</strong>) to launch your interactive medical quizzes on desktop, iPad, or iPhone Safari.</p>
     </div>
     <div class="hero-stats">
-      <div class="stat-pill"><div id="statQuizzes" class="stat-num">0</div><div class="stat-lbl">Quizzes</div></div>
-      <div class="stat-pill"><div id="statQuestions" class="stat-num">0</div><div class="stat-lbl">Total MCQs</div></div>
+      <div class="stat-pill"><div id="statQuizzes" class="stat-num">0</div><div id="statQuizzesLbl" class="stat-lbl">Quizzes</div></div>
+      <div class="stat-pill"><div id="statQuestions" class="stat-num">0</div><div id="statQuestionsLbl" class="stat-lbl">Total MCQs</div></div>
     </div>
   </section>
 
@@ -310,10 +282,8 @@
     <input id="searchBox" class="search-input" type="search" placeholder="Search quiz by subject or topic..." />
   </div>
 
-  <!-- 6 YEAR FOLDERS (1年–6年) -->
   <section id="folderGrid" class="folder-grid" aria-label="Academic year folders"></section>
 
-  <!-- ACTIVE YEAR QUIZ LIST -->
   <div class="section-heading">
     <span id="sectionTitle">📁 1年 — Quizzes</span>
     <span id="sectionSub" class="section-sub"></span>
@@ -321,59 +291,91 @@
   <section id="quizGrid" class="quiz-grid"></section>
 </main>
 
-<footer>
+<footer id="footerText">
   IUHW Medical Quiz Hub · Hosted on GitHub Pages · Tip: On iPad/iPhone Safari, tap <strong>Share → Add to Home Screen</strong> to use like an app.
 </footer>
 
+<!-- GEMINI API KEY MODAL -->
+<div id="aiModal" class="modal-bg">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3>🔑 Gemini AI Settings (Translation &amp; Medical Tutor)</h3>
+    <p>Paste your free <strong>Google AI Studio Gemini API Key</strong> (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--primary-strong);">aistudio.google.com/apikey</a>). Saved <strong>only</strong> in your browser's localStorage and shared automatically with all quizzes on this site.</p>
+    <input id="aiKeyInput" class="modal-input" type="password" placeholder="AIzaSy..." autocomplete="off" />
+    <div class="modal-actions">
+      <button id="aiClearBtn" type="button" class="btn-sec">Clear</button>
+      <button id="aiCancelBtn" type="button" class="btn-sec">Close</button>
+      <button id="aiSaveBtn" type="button" class="btn-pri">Save Key</button>
+    </div>
+  </div>
+</div>
+
 <script>
-// =========================================================================
-// HOW TO ADD A NEW QUIZ TO ANY YEAR FOLDER (1年–6年):
-// 1. Upload your new quiz .html file to this GitHub repository (main branch).
-// 2. Add one object below to QUIZZES with year: 1, 2, 3, 4, 5, or 6!
-// =========================================================================
+const LANGUAGES = [
+  { code: 'en', label: '🌐 English (Original)' },
+  { code: 'vi', label: '🇻🇳 Tiếng Việt' },
+  { code: 'ja', label: '🇯🇵 日本語' },
+  { code: 'zh-CN', label: '🇨🇳 中文 (简体)' },
+  { code: 'zh-TW', label: '🇹🇼 中文 (繁體)' },
+  { code: 'ko', label: '🇰🇷 한국어' },
+  { code: 'lo', label: '🇱🇦 ພາສາລາວ (Lao)' },
+  { code: 'km', label: '🇰🇭 ភាសាខ្មែរ (Khmer)' },
+  { code: 'mn', label: '🇲🇳 Монгол (Mongolian)' },
+  { code: 'dz', label: '🇧🇹 རྫོང་ཁ (Bhutanese)' },
+  { code: 'th', label: '🇹🇭 ไทย (Thai)' },
+  { code: 'my', label: '🇲🇲 မြန်မာ (Burmese)' },
+  { code: 'id', label: '🇮🇩 Bahasa Indonesia' },
+  { code: 'ms', label: '🇲🇾 Bahasa Melayu' },
+  { code: 'tl', label: '🇵🇭 Filipino / Tagalog' },
+  { code: 'hi', label: '🇮🇳 हिन्दी (Hindi)' },
+  { code: 'bn', label: '🇧🇩 বাংলা (Bengali)' },
+  { code: 'ne', label: '🇳🇵 नेपाली (Nepali)' },
+  { code: 'si', label: '🇱🇰 සිංහල (Sinhala)' },
+  { code: 'ur', label: '🇵🇰 اردو (Urdu)' },
+  { code: 'fr', label: '🇫🇷 Français' },
+  { code: 'de', label: '🇩🇪 Deutsch' },
+  { code: 'es', label: '🇪🇸 Español' },
+  { code: 'pt', label: '🇧🇷 Português' },
+  { code: 'it', label: '🇮🇹 Italiano' },
+  { code: 'ru', label: '🇷🇺 Русский' },
+  { code: 'ar', label: '🇸🇦 العربية (Arabic)' },
+  { code: 'tr', label: '🇹🇷 Türkçe' },
+  { code: 'uk', label: '🇺🇦 Українська' },
+  { code: 'pl', label: '🇵🇱 Polski' },
+  { code: 'nl', label: '🇳🇱 Nederlands' },
+  { code: 'sv', label: '🇸🇪 Svenska' },
+  { code: 'fa', label: '🇮🇷 فارسی (Persian)' },
+  { code: 'sw', label: '🇰🇪 Kiswahili' }
+];
+
+const UI_I18N = {
+  en: { sub: 'Interactive Exam & High-Yield Quizzes · 1年–6年', heroDesc: 'Choose an academic year folder (1年–6年) to launch your interactive medical quizzes on desktop, iPad, or iPhone Safari.', quizzes: 'Quizzes', totalMcqs: 'Total MCQs', allYears: 'All Years', searchPh: 'Search quiz by subject or topic...', startQuiz: 'Start Quiz →', empty: 'No quizzes in this folder yet.', years: ['Year 1 · Preclinical','Year 2 · Organ Systems','Year 3 · Clinical Med','Year 4 · CBT / OSCE','Year 5 · Clerkship','Year 6 · National Exam'], idTitle: 'Infectious Diseases (感染症) — Interactive Quiz', idDesc: 'High-yield & past-exam interactive quiz with Choose-TWO & Choose-ALL questions, eliminate/highlight tools, Dark/Light mode, AI translator & tutor, and HD まとめ excerpts.' },
+  vi: { sub: 'Ngân hàng trắc nghiệm Y khoa tương tác · 1年–6年', heroDesc: 'Chọn thư mục năm học (1年–6年) để làm bài trắc nghiệm Y khoa trên máy tính, iPad hoặc iPhone Safari.', quizzes: 'Bộ Quiz', totalMcqs: 'Tổng câu hỏi', allYears: 'Tất cả năm', searchPh: 'Tìm quiz theo môn học hoặc chủ đề...', startQuiz: 'Làm bài ngay →', empty: 'Chưa có bài quiz nào trong thư mục này.', years: ['Năm 1 · Tiền lâm sàng','Năm 2 · Hệ cơ quan','Năm 3 · Y học lâm sàng','Năm 4 · CBT / OSCE','Năm 5 · Thực tập lâm sàng','Năm 6 · Thi Quốc gia'], idTitle: 'Bệnh Truyền Nhiễm (感染症) — Interactive Quiz', idDesc: '876 câu trắc nghiệm trọng tâm & đề thi các năm (1期–9期), hỗ trợ dịch đa ngôn ngữ chuẩn y khoa, chatbot AI giải thích, chế độ Sáng/Tối và ảnh trích đoạn まとめ HD.' },
+  ja: { sub: 'インタラクティブ医学クイズ集 · 1年–6年', heroDesc: '学年フォルダ（1年–6年）を選択して、PC・iPad・iPhoneのSafariで医学クイズを始めましょう。', quizzes: 'クイズ数', totalMcqs: '総問題数', allYears: '全学年', searchPh: '科目やトピックで検索...', startQuiz: 'クイズを開始 →', empty: 'このフォルダにはまだクイズがありません。', years: ['1年 · 基礎医学','2年 · 器官系統別','3年 · 臨床医学','4年 · CBT / OSCE','5年 · 臨床実習','6年 · 医師国家試験'], idTitle: '感染症学 (Infectious Diseases) — インタラクティブクイズ', idDesc: '過去問(1期–9期)＆高頻度出題876問。複数選択・消去法・ハイライト・多言語翻訳・AIチューター・HDまとめ抜粋画像付き。' },
+  'zh-CN': { sub: '交互式医学考试题库 · 1年–6年', heroDesc: '选择学年文件夹（1年–6年），在电脑、iPad或iPhone Safari上开始交互式医学测验。', quizzes: '测验数', totalMcqs: '总题数', allYears: '全部学年', searchPh: '按科目或主题搜索测验...', startQuiz: '开始测验 →', empty: '此文件夹暂无测验。', years: ['1年级 · 基础医学','2年级 · 器官系统','3年级 · 临床医学','4年级 · CBT / OSCE','5年级 · 临床实习','6年级 · 国家医师考试'], idTitle: '感染病学 (感染症) — 交互式题库', idDesc: '876道高频考点与历年真题，支持多选题、排除/高亮工具、明暗模式、AI医学翻译与助教及高清总结截图。' },
+  ko: { sub: '인터랙티브 의학 퀴즈 허브 · 1年–6年', heroDesc: '학년 폴더(1年–6年)를 선택하여 PC, iPad 또는 iPhone Safari에서 의학 퀴즈를 시작하세요.', quizzes: '퀴즈', totalMcqs: '총 문항수', allYears: '전체 학년', searchPh: '과목 또는 주제 검색...', startQuiz: '퀴즈 시작 →', empty: '이 폴더에는 아직 퀴즈가 없습니다.', years: ['1학년 · 기초의학','2학년 · 계통별 의학','3학년 · 임상의학','4학년 · CBT / OSCE','5학년 · 임상실습','6학년 · 의사국가고시'], idTitle: '감염내과학 (感染症) — 인터랙티브 퀴즈', idDesc: '876개 핵심 및 기출 문항, 다중선택·소거·하이라이트 도구, 다크/라이트 모드, AI 번역·튜터 및 고화질 요약 발췌 포함.' },
+  lo: { sub: 'ສູນແບບທົດສອບການແພດແບບໂຕ້ຕອບ · 1年–6年', heroDesc: 'ເລືອກໂຟນເດີປີຮຽນ (1年–6年) ເພື່ອເລີ່ມຕົ້ນແບບທົດສອບການແພດເທິງຄອມພິວເຕີ, iPad ຫຼື iPhone.', quizzes: 'ແບບທົດສອບ', totalMcqs: 'ຄຳຖາມທັງໝົດ', allYears: 'ທຸກປີ', searchPh: 'ຄົ້ນຫາວິຊາ ຫຼື ຫົວຂໍ້...', startQuiz: 'ເລີ່ມທົດສອບ →', empty: 'ຍັງບໍ່ມີແບບທົດສອບໃນໂຟນເດີນີ້.', years: ['ປີ 1 · ພື້ນຖານການແພດ','ປີ 2 · ລະບົບອະໄວຍະວະ','ປີ 3 · ການແພດຄລີນິກ','ປີ 4 · CBT / OSCE','ປີ 5 · ຝຶກງານຄລີນິກ','ປີ 6 · ສອບເສັງລະດັບຊາດ'], idTitle: 'ພະຍາດຕິດຕໍ່ (感染症) — ແບບທົດສອບໂຕ້ຕອບ', idDesc: '876 ຄຳຖາມສຳຄັນ ແລະ ຂໍ້ສອບເກົ່າ, ຮອງຮັບການແປພາສາການແພດ AI, ຄູສອນ AI ແລະ ຮູບພາບສະຫຼຸບ HD.' },
+  km: { sub: 'មជ្ឈមណ្ឌលកម្រងសំណួរវេជ្ជសាស្ត្រអន្តរកម្ម · 1年–6年', heroDesc: 'ជ្រើសរើសថតឆ្នាំសិក្សា (1年–6年) ដើម្បីចាប់ផ្ដើមកម្រងសំណួរវេជ្ជសាស្ត្រលើកុំព្យូទ័រ iPad ឬ iPhone។', quizzes: 'កម្រងសំណួរ', totalMcqs: 'សំណួរសរុប', allYears: 'គ្រប់ឆ្នាំ', searchPh: 'ស្វែងរកតាមមុខវិជ្ជា ឬប្រធានបទ...', startQuiz: 'ចាប់ផ្ដើម →', empty: 'មិនទាន់មានកម្រងសំណួរនៅក្នុងថតនេះទេ។', years: ['ឆ្នាំទី ១ · វេជ្ជសាស្ត្រមូលដ្ឋាន','ឆ្នាំទី ២ · ប្រព័ន្ធសរីរាង្គ','ឆ្នាំទី ៣ · វេជ្ជសាស្ត្រគ្លីនិក','ឆ្នាំទី ៤ · CBT / OSCE','ឆ្នាំទី ៥ · កម្មសិក្សាគ្លីនិក','ឆ្នាំទី ៦ · ប្រឡងជាតិ'], idTitle: 'ជំងឺឆ្លង (感染症) — កម្រងសំណួរអន្តរកម្ម', idDesc: '៨៧៦ សំណួរសំខាន់ៗ និងវិញ្ញាសាចាស់ មានឧបករណ៍បកប្រែវេជ្ជសាស្ត្រ AI និងគ្រូជំនួយ AI។' },
+  mn: { sub: 'Интерактив анагаахын тестийн төв · 1年–6年', heroDesc: 'Компьютер, iPad эсвэл iPhone Safari дээр анагаахын тестээ эхлүүлэхийн тулд курсийн хавтас (1年–6年) сонгоно уу.', quizzes: 'Тестүүд', totalMcqs: 'Нийт асуулт', allYears: 'Бүх курс', searchPh: 'Хичээл эсвэл сэдвээр хайх...', startQuiz: 'Эхлүүлэх →', empty: 'Энэ хавтсанд тест хараахан алга байна.', years: ['1-р курс · Суурь анагаах','2-р курс · Эрхтэн тогтолцоо','3-р курс · Клиник анагаах','4-р курс · CBT / OSCE','5-р курс · Клиник дадлага','6-р курс · Улсын шалгалт'], idTitle: 'Халдварт өвчин (感染症) — Интерактив тест', idDesc: '876 чухал ба өмнөх шалгалтын асуулт, AI анагаахын орчуулга, AI багш болон HD хураангуй зурагтай.' },
+  dz: { sub: 'གསོ་རིག་དྲི་བ་དྲིས་ལན་ལྟེ་གནས · 1年–6年', heroDesc: 'སློབ་ལོ་སྣོད་ཆས་ (1年–6年) གདམ་ཁ་རྐྱབ་སྟེ་ གསོ་རིག་དྲི་བ་དྲིས་ལན་འགོ་བཙུགས།', quizzes: 'དྲི་ཤོག', totalMcqs: 'དྲི་བ་བསྡོམས', allYears: 'ལོ་རིམ་ཆ་མཉམ', searchPh: 'སློབ་ཚན་འཚོལ་ཞིབ...', startQuiz: 'འགོ་བཙུགས →', empty: 'སྣོད་ཆས་འདི་ནང་དྲི་ཤོག་མེད།', years: ['ལོ་ ༡ · གཞི་རྟེན་གསོ་རིག','ལོ་ ༢ · དབང་པོ་རིམ་ལུགས','ལོ་ ༣ · སྨན་བཅོས་གསོ་རིག','ལོ་ ༤ · CBT / OSCE','ལོ་ ༥ · སྨན་ཁང་སྦྱོང་བརྡར','ལོ་ ༦ · རྒྱལ་ཡོངས་ཆོས་རྒྱུགས'], idTitle: 'འགོས་ནད་རིག་པ (感染症) — དྲི་བ་དྲིས་ལན', idDesc: 'གསོ་རིག་དྲི་བ་ 876 དང་ AI སྐད་སྒྱུར་ སློབ་དཔོན་དང་བཅས།' }
+};
+
 const YEARS = [
-  { id: 1, label: "1年", subtitle: "Year 1 · Preclinical" },
-  { id: 2, label: "2年", subtitle: "Year 2 · Organ Systems" },
-  { id: 3, label: "3年", subtitle: "Year 3 · Clinical Med" },
-  { id: 4, label: "4年", subtitle: "Year 4 · CBT / OSCE" },
-  { id: 5, label: "5年", subtitle: "Year 5 · Clerkship" },
-  { id: 6, label: "6年", subtitle: "Year 6 · National Exam" }
+  { id: 1, label: "1年" }, { id: 2, label: "2年" }, { id: 3, label: "3年" },
+  { id: 4, label: "4年" }, { id: 5, label: "5年" }, { id: 6, label: "6年" }
 ];
 
 const QUIZZES = [
   {
+    id: "infectious-diseases",
     year: 1,
     title: "Infectious Diseases (感染症) — Interactive Quiz",
     icon: "🦠",
     subject: "感染症 · L01–L44",
     questions: 876,
     meta: "876 MCQs · 7 Study Blocks · Past Exams 1期–9期",
-    desc: "Slide-focused high-yield & past-exam interactive quiz with Choose-TWO & Choose-ALL questions, eliminate/highlight tools, Dark/Light mode, auto-save, and visual まとめ excerpts.",
+    desc: "High-yield & past-exam interactive quiz with Choose-TWO & Choose-ALL questions, eliminate/highlight tools, Dark/Light mode, AI translator & tutor, and HD まとめ excerpts.",
     url: "./infectious-diseases-quiz.html"
   }
-
-  /* ---- TEMPLATE: Copy & uncomment below to add future quizzes ----
-  ,{
-    year: 1,
-    title: "Immunology (免疫学) — Interactive Quiz",
-    icon: "🛡️",
-    subject: "免疫学",
-    questions: 300,
-    meta: "300 MCQs · High-Yield",
-    desc: "Innate & adaptive immunity, cytokines, hypersensitivity, and immunodeficiency.",
-    url: "./immunology-quiz.html"
-  },
-  {
-    year: 2,
-    title: "Pharmacology (薬理学) — Interactive Quiz",
-    icon: "💊",
-    subject: "薬理学",
-    questions: 400,
-    meta: "400 MCQs · Organ Systems",
-    desc: "Autonomic, cardiovascular, antimicrobial, and CNS pharmacology.",
-    url: "./pharmacology-quiz.html"
-  }
-  */
 ];
 
 (function () {
@@ -394,143 +396,182 @@ const QUIZZES = [
     btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-set')));
   });
   if (mq) {
-    const onChange = () => {
-      if ((document.documentElement.getAttribute('data-theme-pref') || 'system') === 'system') applyTheme('system');
-    };
+    const onChange = () => { if ((document.documentElement.getAttribute('data-theme-pref') || 'system') === 'system') applyTheme('system'); };
     if (mq.addEventListener) mq.addEventListener('change', onChange);
     else if (mq.addListener) mq.addListener(onChange);
   }
   applyTheme(document.documentElement.getAttribute('data-theme-pref') || 'system');
 
-  // Global stats
-  document.getElementById('statQuizzes').textContent = QUIZZES.length;
-  const totalMcqs = QUIZZES.reduce((sum, q) => sum + (Number(q.questions) || 0), 0);
-  document.getElementById('statQuestions').textContent = totalMcqs.toLocaleString();
+  // Gemini API Key modal (shared with quizzes via 'iuhw_gemini_api_key')
+  const API_KEY_STORAGE = 'iuhw_gemini_api_key';
+  function getApiKey() { try { return localStorage.getItem(API_KEY_STORAGE) || ''; } catch(e) { return ''; } }
+  function updateAiDot() { document.getElementById('aiDot').classList.toggle('ready', !!getApiKey()); }
+  updateAiDot();
+  const aiModal = document.getElementById('aiModal');
+  document.getElementById('aiKeyBtn').addEventListener('click', () => {
+    document.getElementById('aiKeyInput').value = getApiKey();
+    aiModal.classList.add('open');
+  });
+  document.getElementById('aiCancelBtn').addEventListener('click', () => aiModal.classList.remove('open'));
+  aiModal.addEventListener('click', () => aiModal.classList.remove('open'));
+  document.getElementById('aiClearBtn').addEventListener('click', () => {
+    try { localStorage.removeItem(API_KEY_STORAGE); } catch(e) {}
+    document.getElementById('aiKeyInput').value = '';
+    updateAiDot();
+  });
+  document.getElementById('aiSaveBtn').addEventListener('click', () => {
+    const val = document.getElementById('aiKeyInput').value.trim();
+    try { if (val) localStorage.setItem(API_KEY_STORAGE, val); else localStorage.removeItem(API_KEY_STORAGE); } catch(e) {}
+    updateAiDot();
+    aiModal.classList.remove('open');
+    if (currentLang && !UI_I18N[currentLang]) translateHubWithGemini(currentLang);
+  });
 
-  // Default to Year 1 (1年) selected so Infectious Diseases is immediately one tap away
-  let activeYear = 1; // null = All Years, 1..6 = specific year folder
-  let query = '';
+  // Language Switcher (Home Page independent)
+  const LANG_STORAGE = 'iuhw_hub_lang';
+  const langSel = document.getElementById('hubLangSelect');
+  langSel.innerHTML = LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
+  let currentLang = 'en';
+  try { currentLang = localStorage.getItem(LANG_STORAGE) || 'en'; } catch(e) {}
+  if (!LANGUAGES.some(l => l.code === currentLang)) currentLang = 'en';
+  langSel.value = currentLang;
 
-  function escapeHtml(s) {
-    return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  let activeT = UI_I18N.en;
+  async function translateHubWithGemini(code) {
+    const cacheKey = 'iuhw_hub_i18n_' + code;
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) { activeT = JSON.parse(cached); render(); return; }
+    } catch(e) {}
+    const key = getApiKey();
+    if (!key) {
+      activeT = UI_I18N.en;
+      render();
+      aiModal.classList.add('open');
+      return;
+    }
+    const langObj = LANGUAGES.find(l => l.code === code);
+    const langName = langObj ? langObj.label : code;
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `Translate the following medical quiz hub UI JSON values accurately into ${langName} (medical-school terminology). Keep JSON keys identical and return ONLY valid JSON:\n${JSON.stringify(UI_I18N.en)}` }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = JSON.parse(txt);
+      activeT = { ...UI_I18N.en, ...parsed };
+      try { localStorage.setItem(cacheKey, JSON.stringify(activeT)); } catch(e) {}
+      render();
+    } catch(e) {
+      console.error(e);
+      activeT = UI_I18N.en;
+      render();
+    }
   }
 
-  function renderFolders() {
+  function applyHubLang(code) {
+    currentLang = code;
+    try { localStorage.setItem(LANG_STORAGE, code); } catch(e) {}
+    if (UI_I18N[code]) {
+      activeT = UI_I18N[code];
+      render();
+    } else {
+      translateHubWithGemini(code);
+    }
+  }
+  langSel.addEventListener('change', () => applyHubLang(langSel.value));
+
+  document.getElementById('statQuizzes').textContent = QUIZZES.length;
+  document.getElementById('statQuestions').textContent = QUIZZES.reduce((s, q) => s + (Number(q.questions) || 0), 0).toLocaleString();
+
+  let activeYear = 1;
+  let query = '';
+  function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+  function render() {
+    document.getElementById('brandSub').textContent = activeT.sub;
+    document.getElementById('heroDesc').textContent = activeT.heroDesc;
+    document.getElementById('statQuizzesLbl').textContent = activeT.quizzes;
+    document.getElementById('statQuestionsLbl').textContent = activeT.totalMcqs;
+    document.getElementById('searchBox').placeholder = activeT.searchPh;
+
     const fg = document.getElementById('folderGrid');
-    fg.innerHTML = YEARS.map(y => {
+    fg.innerHTML = YEARS.map((y, idx) => {
       const items = QUIZZES.filter(q => q.year === y.id);
       const isActive = activeYear === y.id;
-      const hasItems = items.length > 0;
-      const icon = isActive ? '📂' : '📁';
-      const countText = items.length === 1 ? '1 quiz' : (items.length + ' quizzes');
+      const ySub = (activeT.years && activeT.years[idx]) ? activeT.years[idx] : ('Year ' + y.id);
       return `
-        <button type="button" class="folder-card ${isActive ? 'active' : ''} ${hasItems ? 'has-items' : ''}" data-year="${y.id}">
+        <button type="button" class="folder-card ${isActive ? 'active' : ''} ${items.length ? 'has-items' : ''}" data-year="${y.id}">
           <div class="folder-top">
-            <span class="folder-icon">${icon}</span>
-            <span class="folder-count">${countText}</span>
+            <span class="folder-icon">${isActive ? '📂' : '📁'}</span>
+            <span class="folder-count">${items.length}</span>
           </div>
           <div class="folder-name">${escapeHtml(y.label)}</div>
-          <div class="folder-sub">${escapeHtml(y.subtitle)}</div>
+          <div class="folder-sub">${escapeHtml(ySub)}</div>
         </button>
       `;
     }).join('');
-
     fg.querySelectorAll('[data-year]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeYear = Number(btn.getAttribute('data-year'));
-        render();
-      });
+      btn.addEventListener('click', () => { activeYear = Number(btn.getAttribute('data-year')); render(); });
     });
-  }
 
-  function renderBreadcrumb() {
     const bc = document.getElementById('breadcrumb');
     if (activeYear === null) {
-      bc.innerHTML = '<span class="crumb-current">🏠 All Years (1年–6年)</span>';
+      bc.innerHTML = `<span class="crumb-current">🏠 ${escapeHtml(activeT.allYears)} (1年–6年)</span>`;
     } else {
-      const y = YEARS.find(x => x.id === activeYear);
-      bc.innerHTML = `
-        <button type="button" id="allYearsBtn" class="crumb-btn">🏠 All Years</button>
-        <span class="crumb-sep">/</span>
-        <span class="crumb-current">📂 ${escapeHtml(y ? y.label : (activeYear + '年'))}</span>
-      `;
-      document.getElementById('allYearsBtn').addEventListener('click', () => {
-        activeYear = null;
-        render();
-      });
+      bc.innerHTML = `<button type="button" id="allYearsBtn" class="crumb-btn">🏠 ${escapeHtml(activeT.allYears)}</button><span class="crumb-sep">/</span><span class="crumb-current">📂 ${activeYear}年</span>`;
+      document.getElementById('allYearsBtn').addEventListener('click', () => { activeYear = null; render(); });
     }
-  }
 
-  function renderQuizzes() {
     const qStr = query.trim().toLowerCase();
     const list = QUIZZES.filter(item => {
+      const tTitle = item.id === 'infectious-diseases' ? (activeT.idTitle || item.title) : item.title;
+      const tDesc = item.id === 'infectious-diseases' ? (activeT.idDesc || item.desc) : item.desc;
       if (!qStr && activeYear !== null && item.year !== activeYear) return false;
-      if (qStr && activeYear !== null && item.year !== activeYear) {
-        // When searching, search across ALL years so the user always finds their quiz
-        return (item.title + ' ' + item.subject + ' ' + item.desc + ' ' + item.year + '年').toLowerCase().includes(qStr);
-      }
       if (!qStr) return true;
-      return (item.title + ' ' + item.subject + ' ' + item.desc + ' ' + item.year + '年').toLowerCase().includes(qStr);
+      return (tTitle + ' ' + item.subject + ' ' + tDesc + ' ' + item.year + '年').toLowerCase().includes(qStr);
     });
 
-    const titleEl = document.getElementById('sectionTitle');
-    const subEl = document.getElementById('sectionSub');
-    if (qStr) {
-      titleEl.textContent = '🔍 Search Results';
-      subEl.textContent = list.length + ' found across 1年–6年';
-    } else if (activeYear === null) {
-      titleEl.textContent = '📚 All Quizzes (1年–6年)';
-      subEl.textContent = list.length + ' quiz' + (list.length === 1 ? '' : 'zes');
-    } else {
-      const y = YEARS.find(x => x.id === activeYear);
-      titleEl.textContent = '📂 ' + (y ? y.label : activeYear + '年') + ' — Quizzes';
-      subEl.textContent = list.length + ' quiz' + (list.length === 1 ? '' : 'zes');
-    }
+    document.getElementById('sectionTitle').textContent = qStr ? '🔍 Search' : (activeYear === null ? `📚 ${activeT.allYears} (1年–6年)` : `📂 ${activeYear}年 — ${activeT.quizzes}`);
+    document.getElementById('sectionSub').textContent = `${list.length}`;
 
     const grid = document.getElementById('quizGrid');
     if (!list.length) {
-      const yrLabel = activeYear ? (activeYear + '年') : 'this view';
-      grid.innerHTML = `<div class="empty">No quizzes in <strong>${escapeHtml(yrLabel)}</strong> yet.<br/>Upload a quiz HTML file to GitHub and add an entry with <code>year: ${activeYear || 1}</code> in <code>index.html</code>.</div>`;
+      grid.innerHTML = `<div class="empty">${escapeHtml(activeT.empty)}</div>`;
       return;
     }
-
-    grid.innerHTML = list.map(q => `
-      <a class="quiz-card" href="${escapeHtml(q.url)}">
-        <div class="quiz-top">
-          <div class="quiz-icon">${escapeHtml(q.icon || '🧠')}</div>
-          <div class="quiz-badges">
-            <span class="badge badge-year">📁 ${q.year}年</span>
-            <span class="badge">${escapeHtml(q.subject)}</span>
+    grid.innerHTML = list.map(q => {
+      const tTitle = q.id === 'infectious-diseases' ? (activeT.idTitle || q.title) : q.title;
+      const tDesc = q.id === 'infectious-diseases' ? (activeT.idDesc || q.desc) : q.desc;
+      return `
+        <a class="quiz-card" href="${escapeHtml(q.url)}">
+          <div class="quiz-top">
+            <div class="quiz-icon">${escapeHtml(q.icon || '🧠')}</div>
+            <div class="quiz-badges">
+              <span class="badge badge-year">📁 ${q.year}年</span>
+              <span class="badge">${escapeHtml(q.subject)}</span>
+            </div>
           </div>
-        </div>
-        <h2 class="quiz-title">${escapeHtml(q.title)}</h2>
-        <p class="quiz-desc">${escapeHtml(q.desc)}</p>
-        <div class="quiz-meta">
-          <span>${escapeHtml(q.meta)}</span>
-          <span class="quiz-cta">Start Quiz →</span>
-        </div>
-      </a>
-    `).join('');
+          <h2 class="quiz-title">${escapeHtml(tTitle)}</h2>
+          <p class="quiz-desc">${escapeHtml(tDesc)}</p>
+          <div class="quiz-meta">
+            <span>${escapeHtml(q.meta)}</span>
+            <span class="quiz-cta">${escapeHtml(activeT.startQuiz)}</span>
+          </div>
+        </a>
+      `;
+    }).join('');
   }
 
-  function render() {
-    renderFolders();
-    renderBreadcrumb();
-    renderQuizzes();
-  }
-
-  document.getElementById('brandHome').addEventListener('click', () => {
-    activeYear = null;
-    query = '';
-    document.getElementById('searchBox').value = '';
-    render();
-  });
-  document.getElementById('searchBox').addEventListener('input', e => {
-    query = e.target.value;
-    renderQuizzes();
-  });
-
-  render();
+  document.getElementById('brandHome').addEventListener('click', () => { activeYear = null; query = ''; document.getElementById('searchBox').value = ''; render(); });
+  document.getElementById('searchBox').addEventListener('input', e => { query = e.target.value; render(); });
+  applyHubLang(currentLang);
 })();
 </script>
 </body>
