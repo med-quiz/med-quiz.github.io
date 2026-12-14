@@ -636,6 +636,8 @@ const MATOME_CLIPS = new Proxy({}, {
 
 
 
+
+
 // ==================== APPLICATION ENGINE ====================
 (function () {
   const STORAGE_KEY = 'iuhw_id_quiz_progress_v3';
@@ -2165,27 +2167,116 @@ const MATOME_CLIPS = new Proxy({}, {
     { code: 'lo', label: 'ພາສາລາວ (Lao)' }
   ];
   const QUIZ_UI_I18N = {
-    en: { prev: '← Prev', next: 'Next →', check: 'Check Answer', retry: 'Retry Q', shuffle: 'Shuffle', flag: 'Flag', flagged: 'Flagged', hlOn: 'Highlight: ON', hlOff: 'Highlight: OFF', coreTitle: 'Core Concept & Clinical Reasoning', optTitle: 'Option-by-Option Breakdown & まとめ Excerpts', navTitle: 'Question Navigator', saveLoad: 'Save / Load', blueprint: 'Blueprint', reset: 'Reset', searchPh: 'Search study block or topic...' },
-    vi: { prev: '← Câu trước', next: 'Câu sau →', check: 'Kiểm tra đáp án', retry: 'Làm lại', shuffle: 'Trộn câu', flag: 'Đánh dấu', flagged: 'Đã đánh dấu', hlOn: 'Highlight: BẬT', hlOff: 'Highlight: TẮT', coreTitle: 'Kiến thức cốt lõi & Lập luận lâm sàng', optTitle: 'Giải thích từng đáp án & Trích đoạn まとめ', navTitle: 'Danh sách câu hỏi', saveLoad: 'Lưu / Tải', blueprint: 'Phân bổ đề', reset: 'Đặt lại', searchPh: 'Tìm block hoặc chủ đề...' },
-    ja: { prev: '← 前の問題', next: '次の問題 →', check: '解答を確認', retry: 'やり直す', shuffle: 'シャッフル', flag: 'フラグ', flagged: 'フラグ済', hlOn: 'マーカー: ON', hlOff: 'マーカー: OFF', coreTitle: '重要ポイント・臨床推論', optTitle: '選択肢ごとの解説・まとめ抜粋', navTitle: '問題ナビゲーター', saveLoad: '保存 / 読込', blueprint: '出題傾向', reset: 'リセット', searchPh: 'ブロックやトピックを検索...' },
-    ko: { prev: '← 이전', next: '다음 →', check: '정답 확인', retry: '다시 풀기', shuffle: '섞기', flag: '플래그', flagged: '플래그됨', hlOn: '형광펜: ON', hlOff: '형광펜: OFF', coreTitle: '핵심 개념 및 임상 추론', optTitle: '선택지별 해설 및 요약 발췌', navTitle: '문항 네비게이터', saveLoad: '저장 / 불러오기', blueprint: '출제 분석', reset: '초기화', searchPh: '블록 또는 주제 검색...' },
-    'zh-CN': { prev: '← 上一题', next: '下一题 →', check: '核对答案', retry: '重做此题', shuffle: '随机顺序', flag: '标记', flagged: '已标记', hlOn: '高亮: 开', hlOff: '高亮: 关', coreTitle: '核心概念与临床推理', optTitle: '逐项解析与总结截图', navTitle: '题目导航', saveLoad: '保存 / 读取', blueprint: '考情分析', reset: '重置', searchPh: '搜索模块或主题...' },
-    lo: { prev: '← ຂໍ້ກ່ອນ', next: 'ຂໍ້ຕໍ່ໄປ →', check: 'ກວດຄຳຕອບ', retry: 'ເຮັດໃໝ່', shuffle: 'ສຸ່ມຄຳຖາມ', flag: 'ໝາຍໄວ້', flagged: 'ໝາຍໄວ້ແລ້ວ', hlOn: 'ໄຮໄລ້: ເປີດ', hlOff: 'ໄຮໄລ້: ປິດ', coreTitle: 'ແນວຄວາມຄິດຫຼັກ ແລະ ການວິນິດໄສ', optTitle: 'ຄຳອະທິບາຍແຕ່ລະຕົວເລືອກ', navTitle: 'ລາຍການຄຳຖາມ', saveLoad: 'ບັນທຶກ / ໂຫຼດ', blueprint: 'ໂຄງສ້າງຂໍ້ສອບ', reset: 'ຣີເຊັດ', searchPh: 'ຄົ້ນຫາຫົວຂໍ້...' }
+    en: {
+      sub: 'Clinical Question Bank · High-Yield & Past Exams (1期–9期)',
+      prev: '← Prev', next: 'Next →', check: 'Check Answer', retry: 'Retry Q', shuffle: 'Shuffle',
+      modeStudy: 'Mode: Study', modeExam: 'Mode: Exam',
+      flag: 'Flag', flagged: 'Flagged', hlOn: 'Highlight: ON', hlOff: 'Highlight: OFF', clearHl: 'Clear HL', unstrike: 'Unstrike',
+      saveLoad: 'Save / Load', reset: 'Reset', searchPh: 'Search study block or topic...', navTitle: 'Question Navigator',
+      presets: { PRED_ALL: 'Predicted High-Yield', PAST_ALL: 'Past Exams (試験)', IMG_ALL: 'Image & Stain Qs', STAR_ALL: 'High-Yield Core', MOCK_50: '50Q Timed Mock', REVIEW_QUEUE: 'Wrong / Flagged' },
+      filters: { all: 'All', pred: 'Predicted', past: 'Past Exam (試験)', img: 'With Image', starred: 'High-Yield', unanswered: 'Unanswered', missed: 'Missed / Flagged' },
+      coreTitle: 'Core Concept & Clinical Reasoning', optTitle: 'Option-by-Option Breakdown & まとめ Excerpts',
+      viewExcerpt: 'View Excerpt', hideExcerpt: 'Hide Excerpt', clickZoom: 'Click excerpt to zoom', refLbl: 'Ref:'
+    },
+    vi: {
+      sub: 'Ngân hàng câu hỏi lâm sàng · Trọng tâm & Đề thi các năm (1期–9期)',
+      prev: '← Câu trước', next: 'Câu sau →', check: 'Kiểm tra đáp án', retry: 'Làm lại', shuffle: 'Trộn câu',
+      modeStudy: 'Chế độ: Ôn tập', modeExam: 'Chế độ: Thi thử',
+      flag: 'Đánh dấu', flagged: 'Đã đánh dấu', hlOn: 'Highlight: BẬT', hlOff: 'Highlight: TẮT', clearHl: 'Xóa HL', unstrike: 'Bỏ gạch',
+      saveLoad: 'Lưu / Tải', reset: 'Đặt lại', searchPh: 'Tìm block hoặc chủ đề...', navTitle: 'Danh sách câu hỏi',
+      presets: { PRED_ALL: 'Câu hỏi trọng tâm', PAST_ALL: 'Đề thi cũ (試験)', IMG_ALL: 'Câu có hình ảnh', STAR_ALL: 'Slide đánh dấu sao', MOCK_50: 'Thi thử 50 câu', REVIEW_QUEUE: 'Câu sai / Đánh dấu' },
+      filters: { all: 'Tất cả', pred: 'Trọng tâm', past: 'Đề thi cũ', img: 'Có ảnh', starred: 'Cốt lõi', unanswered: 'Chưa làm', missed: 'Sai / Đánh dấu' },
+      coreTitle: 'Kiến thức cốt lõi & Lập luận lâm sàng', optTitle: 'Giải thích từng đáp án & Trích đoạn まとめ',
+      viewExcerpt: 'Xem trích đoạn', hideExcerpt: 'Ẩn trích đoạn', clickZoom: 'Bấm để phóng to', refLbl: 'Nguồn:'
+    },
+    ja: {
+      sub: '臨床問題バンク · 重要ポイント＆過去問 (1期–9期)',
+      prev: '← 前の問題', next: '次の問題 →', check: '解答を確認', retry: 'やり直す', shuffle: 'シャッフル',
+      modeStudy: 'モード: 学習', modeExam: 'モード: 試験',
+      flag: 'フラグ', flagged: 'フラグ済', hlOn: 'マーカー: ON', hlOff: 'マーカー: OFF', clearHl: '消去', unstrike: '取消線解除',
+      saveLoad: '保存 / 読込', reset: 'リセット', searchPh: 'ブロックやトピックを検索...', navTitle: '問題ナビゲーター',
+      presets: { PRED_ALL: '予想・高頻度問題', PAST_ALL: '過去問 (試験)', IMG_ALL: '画像・染色問題', STAR_ALL: '重要コア問題', MOCK_50: '50問模擬試験', REVIEW_QUEUE: '誤答・フラグ' },
+      filters: { all: 'すべて', pred: '予想', past: '過去問', img: '画像あり', starred: '重要', unanswered: '未解答', missed: '誤答・フラグ' },
+      coreTitle: '重要ポイント・臨床推論', optTitle: '選択肢ごとの解説・まとめ抜粋',
+      viewExcerpt: '抜粋を表示', hideExcerpt: '抜粋を隠す', clickZoom: 'クリックで拡大', refLbl: '参照:'
+    },
+    ko: {
+      sub: '임상 문제은행 · 핵심 출제 및 기출문제 (1期–9期)',
+      prev: '← 이전', next: '다음 →', check: '정답 확인', retry: '다시 풀기', shuffle: '섞기',
+      modeStudy: '모드: 학습', modeExam: '모드: 시험',
+      flag: '플래그', flagged: '플래그됨', hlOn: '형광펜: ON', hlOff: '형광펜: OFF', clearHl: '지우기', unstrike: '취소선 해제',
+      saveLoad: '저장 / 불러오기', reset: '초기화', searchPh: '블록 또는 주제 검색...', navTitle: '문항 네비게이터',
+      presets: { PRED_ALL: '핵심 예상 문제', PAST_ALL: '기출문제 (試験)', IMG_ALL: '이미지·염색 문제', STAR_ALL: '고빈도 핵심', MOCK_50: '50문항 모의고사', REVIEW_QUEUE: '오답 / 플래그' },
+      filters: { all: '전체', pred: '예상', past: '기출', img: '이미지', starred: '핵심', unanswered: '미풀이', missed: '오답 / 플래그' },
+      coreTitle: '핵심 개념 및 임상 추론', optTitle: '선택지별 해설 및 요약 발췌',
+      viewExcerpt: '발췌 보기', hideExcerpt: '발췌 숨기기', clickZoom: '클릭하여 확대', refLbl: '참고:'
+    },
+    'zh-CN': {
+      sub: '临床医学题库 · 高频考点与历年真题 (1期–9期)',
+      prev: '← 上一题', next: '下一题 →', check: '核对答案', retry: '重做此题', shuffle: '随机顺序',
+      modeStudy: '模式: 学习', modeExam: '模式: 考试',
+      flag: '标记', flagged: '已标记', hlOn: '高亮: 开', hlOff: '高亮: 关', clearHl: '清除高亮', unstrike: '取消划线',
+      saveLoad: '保存 / 读取', reset: '重置', searchPh: '搜索模块或主题...', navTitle: '题目导航',
+      presets: { PRED_ALL: '高频预测题', PAST_ALL: '历年真题 (試験)', IMG_ALL: '图像与染色题', STAR_ALL: '核心重点', MOCK_50: '50题模拟考', REVIEW_QUEUE: '错题 / 标记' },
+      filters: { all: '全部', pred: '预测', past: '真题', img: '含图片', starred: '重点', unanswered: '未作答', missed: '错题 / 标记' },
+      coreTitle: '核心概念与临床推理', optTitle: '逐项解析与总结截图',
+      viewExcerpt: '查看截图', hideExcerpt: '隐藏截图', clickZoom: '点击放大', refLbl: '参考:'
+    },
+    lo: {
+      sub: 'ຄັງຄຳຖາມການແພດ · ຈຸດສຳຄັນ ແລະ ຂໍ້ສອບເກົ່າ (1期–9期)',
+      prev: '← ຂໍ້ກ່ອນ', next: 'ຂໍ້ຕໍ່ໄປ →', check: 'ກວດຄຳຕອບ', retry: 'ເຮັດໃໝ່', shuffle: 'ສຸ່ມຄຳຖາມ',
+      modeStudy: 'ໂໝດ: ຮຽນ', modeExam: 'ໂໝດ: ສອບເສັງ',
+      flag: 'ໝາຍໄວ້', flagged: 'ໝາຍໄວ້ແລ້ວ', hlOn: 'ໄຮໄລ້: ເປີດ', hlOff: 'ໄຮໄລ້: ປິດ', clearHl: 'ລຶບໄຮໄລ້', unstrike: 'ຍົກເລີກຂີດ',
+      saveLoad: 'ບັນທຶກ / ໂຫຼດ', reset: 'ຣີເຊັດ', searchPh: 'ຄົ້ນຫາຫົວຂໍ້...', navTitle: 'ລາຍການຄຳຖາມ',
+      presets: { PRED_ALL: 'ຄຳຖາມສຳຄັນ', PAST_ALL: 'ຂໍ້ສອບເກົ່າ (試験)', IMG_ALL: 'ຄຳຖາມມີຮູບ', STAR_ALL: 'ເນື້ອໃນຫຼັກ', MOCK_50: 'ສອບເສັງ 50 ຂໍ້', REVIEW_QUEUE: 'ຂໍ້ຜິດ / ໝາຍໄວ້' },
+      filters: { all: 'ທັງໝົດ', pred: 'ສຳຄັນ', past: 'ຂໍ້ສອບເກົ່າ', img: 'ມີຮູບ', starred: 'ຫຼັກ', unanswered: 'ຍັງບໍ່ເຮັດ', missed: 'ຜິດ / ໝາຍໄວ້' },
+      coreTitle: 'ແນວຄວາມຄິດຫຼັກ ແລະ ການວິນິດໄສ', optTitle: 'ຄຳອະທິບາຍແຕ່ລະຕົວເລືອກ',
+      viewExcerpt: 'ເບິ່ງຮູບສະຫຼຸບ', hideExcerpt: 'ເຊື່ອງຮູບ', clickZoom: 'ກົດເພື່ອຂະຫຍາຍ', refLbl: 'ອ້າງອີງ:'
+    }
   };
 
   function applyQuizUiI18n(code) {
     const t = QUIZ_UI_I18N[code] || QUIZ_UI_I18N.en;
+    const hdrSub = document.querySelector('header p');
+    if (hdrSub) hdrSub.textContent = t.sub;
     if ($('prevBtn')) $('prevBtn').textContent = t.prev;
     if ($('nextBtn')) $('nextBtn').textContent = t.next;
     if ($('clearAnsBtn')) $('clearAnsBtn').textContent = t.retry;
     if ($('shuffleBtn')) $('shuffleBtn').textContent = t.shuffle;
+    if ($('modeToggleBtn')) $('modeToggleBtn').textContent = state.quizMode === 'exam' ? t.modeExam : t.modeStudy;
+    if ($('hlToggleBtn')) $('hlToggleBtn').textContent = state.hlMode ? t.hlOn : t.hlOff;
+    if ($('hlClearBtn')) $('hlClearBtn').textContent = t.clearHl;
+    if ($('clearElimBtn')) $('clearElimBtn').textContent = t.unstrike;
     if ($('saveBtnLabel')) $('saveBtnLabel').textContent = t.saveLoad;
     if ($('resetBtn')) $('resetBtn').textContent = t.reset;
     if ($('blockSearch')) $('blockSearch').placeholder = t.searchPh;
+    const navLbl = $('qPalette') && $('qPalette').previousElementSibling ? $('qPalette').previousElementSibling.querySelector('span') : null;
+    if (navLbl) navLbl.textContent = t.navTitle;
+    document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
+      const k = btn.dataset.preset;
+      if (t.presets && t.presets[k]) btn.textContent = t.presets[k];
+    });
+    document.querySelectorAll('.filter-chip[data-filter]').forEach(btn => {
+      const k = btn.dataset.filter;
+      if (t.filters && t.filters[k]) btn.textContent = t.filters[k];
+    });
+    const q = state.queue[state.currentIdx];
+    if (q && $('flagBtn')) $('flagBtn').textContent = state.flags[q.id] ? t.flagged : t.flag;
+  }
+
+  function applyExpUiI18n(code) {
+    const t = QUIZ_UI_I18N[code] || QUIZ_UI_I18N.en;
     const coreH = $('qCoreTakeawayBox') ? $('qCoreTakeawayBox').querySelector('.uppercase') : null;
     if (coreH) coreH.textContent = t.coreTitle;
     const optH = $('qOptionBreakdownWrap') ? $('qOptionBreakdownWrap').querySelector('.uppercase') : null;
     if (optH) optH.textContent = t.optTitle;
+    const zoomSpan = $('qMainClipWrap') ? $('qMainClipWrap').querySelector('.shrink-0') : null;
+    if (zoomSpan) zoomSpan.textContent = t.clickZoom;
+    document.querySelectorAll('#qOptionBreakdown .opt-clip-toggle').forEach(btn => {
+      const box = btn.closest('.rounded-lg') ? btn.closest('.rounded-lg').querySelector('.opt-clip-box') : null;
+      const isOpen = box && !box.classList.contains('hidden');
+      btn.textContent = isOpen ? t.hideExcerpt : t.viewExcerpt;
+    });
   }
 
   // All 34+ Gemini languages remain available for the AI Medical Tutor Chatbot!
@@ -2284,6 +2375,7 @@ const MATOME_CLIPS = new Proxy({}, {
   if (expLangSel.value !== expLang) expLang = 'en';
   chatLangSel.value = (chatLang === 'auto' || GEMINI_LANGUAGES.some(l => l.code === chatLang)) ? chatLang : 'auto';
   applyQuizUiI18n(qLang);
+  applyExpUiI18n(expLang);
 
   const trMemCache = {};
 
@@ -2424,7 +2516,10 @@ const MATOME_CLIPS = new Proxy({}, {
     const q = state.queue[state.currentIdx];
     if (!q) return;
     if (qLang === 'en') {
-      _origRenderQuestion();
+      renderPromptWithHighlights(q);
+      const spans = document.querySelectorAll('#qOptions .opt-text');
+      spans.forEach((sp, idx) => { if (q.options[idx] !== undefined) sp.textContent = q.options[idx]; });
+      applyQuizUiI18n('en');
       return;
     }
     const cacheKey = `iuhw_tr_q_v2_${q.id}_${qLang}`;
@@ -2459,10 +2554,16 @@ const MATOME_CLIPS = new Proxy({}, {
 
   async function applyExplanationTranslation() {
     const q = state.queue[state.currentIdx];
+    applyExpUiI18n(expLang);
     if (!q || $('qExplanation').classList.contains('hidden')) return;
     if (expLang === 'en') {
-      _origRenderQuestion();
-      if (qLang !== 'en') applyQuestionTranslation();
+      if ($('qCoreTakeaway')) $('qCoreTakeaway').textContent = q.coreTakeaway || '';
+      if ($('qExpBody')) $('qExpBody').textContent = q.explanation || '';
+      if (Array.isArray(q.optionDetails)) {
+        document.querySelectorAll('#qOptionBreakdown .opt-why-text').forEach((whyDiv, idx) => {
+          if (q.optionDetails[idx]) whyDiv.textContent = q.optionDetails[idx].why || '';
+        });
+      }
       return;
     }
     const cacheKey = `iuhw_tr_e_v2_${q.id}_${expLang}`;
@@ -2505,6 +2606,7 @@ const MATOME_CLIPS = new Proxy({}, {
     qLang = qLangSel.value;
     try { localStorage.setItem(Q_LANG_STORAGE, qLang); } catch(e) {}
     applyQuizUiI18n(qLang);
+  applyExpUiI18n(expLang);
     applyQuestionTranslation();
   });
   expLangSel.addEventListener('change', () => {
@@ -2610,11 +2712,13 @@ const MATOME_CLIPS = new Proxy({}, {
     btn.addEventListener('click', () => sendAiChat(btn.getAttribute('data-ai-quick')));
   });
 
-  // Wrap renderQuestion to keep URL hash, AI context badge & active translations synced
+  // Wrap renderQuestion to keep URL hash, AI context badge, i18n chrome & active translations synced independently
   const _origRenderQuestion = renderQuestion;
   renderQuestion = function () {
     _origRenderQuestion();
     syncUrlHash(false);
+    applyQuizUiI18n(qLang);
+    applyExpUiI18n(expLang);
     const q = state.queue[state.currentIdx];
     if (q && $('aiChatCtxBadge')) $('aiChatCtxBadge').textContent = q.id;
     if (qLang !== 'en') applyQuestionTranslation();
