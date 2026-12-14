@@ -610,15 +610,15 @@
     <div class="space-y-2">
       <div>
         <label class="block text-[11px] font-semibold text-[var(--muted-foreground)] mb-1">Personal Gemini API Key (optional if Proxy is active)</label>
-        <input id="quizAiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+        <input id="quizAiKeyInput" type="password" name="gemini_key_nofill" placeholder="AIzaSy..." autocomplete="new-password" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
       </div>
       <div>
         <label class="block text-[11px] font-semibold text-[var(--muted-foreground)] mb-1">Cloudflare Free Proxy URL (optional)</label>
-        <input id="quizAiProxyInput" type="url" placeholder="https://med-quiz-ai-proxy.xxx.workers.dev" autocomplete="off" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+        <input id="quizAiProxyInput" type="text" name="proxy_url_nofill" placeholder="https://med-quiz-ai-proxy.xxx.workers.dev" autocomplete="off" spellcheck="false" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
       </div>
       <div>
         <label class="block text-[11px] font-semibold text-[var(--muted-foreground)] mb-1">Owner Passcode (Unlimited — Server Owner Only)</label>
-        <input id="quizOwnerTokenInput" type="password" placeholder="Leave blank for normal 500/day user access" autocomplete="off" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+        <input id="quizOwnerTokenInput" type="password" name="owner_pass_nofill" placeholder="Leave blank for normal user access" autocomplete="new-password" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
       </div>
     </div>
     <div id="quizAiKeyTestMsg" class="text-[11px] min-h-[16px] text-[var(--muted-foreground)]"></div>
@@ -655,6 +655,7 @@ const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = new Proxy({}, {
   get: function(_, k) { return (typeof k === 'string' && MATOME_CLIP_LABELS[k]) ? ('./clips/' + k + '.jpg') : undefined; }
 });
+
 
 
 
@@ -2474,7 +2475,7 @@ const MATOME_CLIPS = new Proxy({}, {
       msgEl.style.color = 'var(--muted-foreground)'; msgEl.textContent = 'Testing connection...';
       try {
         const r = await callGeminiRobust(k, { contents: [{ parts: [{ text: 'Reply with OK' }] }] }, false, { proxyUrl: pUrl, ownerToken: oTok, mode: 'tutor' });
-        const via = r.viaProxy ? (r.rateRemaining === 'unlimited' ? 'Proxy · Owner Unlimited' : `Free Proxy (${r.rateRemaining || '500'}/500 left today)`) : 'Personal Key';
+        const via = r.viaProxy ? (r.rateRemaining === 'unlimited' ? 'Proxy · Owner Unlimited' : `Free Proxy (${r.rateRemaining || '?'}/${r.rateLimit || 500} left today)`) : 'Personal Key';
         msgEl.style.color = 'var(--success)'; msgEl.textContent = `Connected (${r.model} · ${via}).`;
       } catch(e) {
         msgEl.style.color = 'var(--error)'; msgEl.textContent = e.message;
@@ -2573,6 +2574,7 @@ const MATOME_CLIPS = new Proxy({}, {
             usedWebRag: !!pData.usedWebRag,
             viaProxy: true,
             cacheStatus: pRes.headers.get('X-Cache-Status') || '',
+            rateLimit: pRes.headers.get('X-RateLimit-Limit') || '',
             rateRemaining: pRes.headers.get('X-RateLimit-Remaining') || ''
           };
         }
@@ -3151,7 +3153,8 @@ const MATOME_CLIPS = new Proxy({}, {
         });
       }
       if (r.viaProxy && r.rateRemaining) {
-        const quotaTxt = r.rateRemaining === 'unlimited' ? 'Owner · Unlimited' : (r.rateRemaining === 'cached' ? 'Shared Cache · 0 API' : `${r.rateRemaining}/500 left`);
+        const lim = r.rateLimit || '500';
+        const quotaTxt = r.rateRemaining === 'unlimited' ? 'Owner · Unlimited' : (r.rateRemaining === 'cached' ? 'Shared Cache · 0 API' : `${r.rateRemaining}/${lim} left`);
         chips.push(`<span class="rag-src-chip" style="opacity:0.75">${escapeHtml(quotaTxt)}</span>`);
       }
       if (chips.length) {

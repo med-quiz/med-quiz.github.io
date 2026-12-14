@@ -361,7 +361,7 @@
     <div id="breadcrumb" class="breadcrumb"></div>
     <div class="search-wrap">
       <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="searchBox" class="search-input" type="search" placeholder="Search subject or topic..." />
+      <input id="searchBox" class="search-input" type="search" name="hub_search_nofill" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search subject or topic..." />
     </div>
   </div>
 
@@ -430,7 +430,7 @@ const QUIZZES = [
     questions: 876,
     meta: "876 Qs · 7 Blocks · Past Exams 1期–9期",
     desc: "876 high-yield & past-exam questions across 7 clinical blocks with multi-select items, strikeout/highlight tools, AI medical translation & tutor, and HD まとめ references.",
-    url: "./infectious-diseases-quiz.html?v=7"
+    url: "./infectious-diseases-quiz.html?v=8"
   }
 ];
 
@@ -655,8 +655,21 @@ const QUIZZES = [
     }).join('');
   }
 
-  document.getElementById('brandHome').addEventListener('click', () => { activeYear = null; query = ''; document.getElementById('searchBox').value = ''; render(); });
-  document.getElementById('searchBox').addEventListener('input', e => { query = e.target.value; render(); });
+  const searchBoxEl = document.getElementById('searchBox');
+  function clearAutofilledUrl() {
+    if (searchBoxEl && /^https?:\/\//i.test(searchBoxEl.value.trim())) {
+      searchBoxEl.value = '';
+      query = '';
+      render();
+    }
+  }
+  document.getElementById('brandHome').addEventListener('click', () => { activeYear = null; query = ''; searchBoxEl.value = ''; render(); });
+  searchBoxEl.addEventListener('input', e => {
+    if (/^https?:\/\//i.test(e.target.value.trim())) { e.target.value = ''; query = ''; render(); return; }
+    query = e.target.value; render();
+  });
+  window.addEventListener('pageshow', clearAutofilledUrl);
+  setTimeout(clearAutofilledUrl, 150);
   applyHubLang(currentLang);
 })();
 </script>
