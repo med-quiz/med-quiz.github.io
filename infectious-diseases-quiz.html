@@ -620,6 +620,7 @@
 <script>
 const QUIZ_BANKS = [];
 
+<script>
 const QUIZ_IMAGES = {"gram_saureus":"./qimgs/gram_saureus.jpg","cat_coag_saureus":"./qimgs/cat_coag_saureus.jpg","gram_spneu":"./qimgs/gram_spneu.jpg","optochin_spneu":"./qimgs/optochin_spneu.jpg","gram_hinf":"./qimgs/gram_hinf.jpg","xv_hinf":"./qimgs/xv_hinf.jpg","gram_mcat":"./qimgs/gram_mcat.jpg","gram_paerug":"./qimgs/gram_paerug.jpg","green_paerug":"./qimgs/green_paerug.jpg","oxidase_paerug":"./qimgs/oxidase_paerug.jpg","dfu_green_pus":"./qimgs/dfu_green_pus.jpg","gram_cdiff":"./qimgs/gram_cdiff.jpg","colon_cdiff":"./qimgs/colon_cdiff.jpg","gram_ecoli_urine":"./qimgs/gram_ecoli_urine.jpg","mac_ecoli_pink":"./qimgs/mac_ecoli_pink.jpg","tsi_sim_ecoli":"./qimgs/tsi_sim_ecoli.jpg","gram_sepiderm":"./qimgs/gram_sepiderm.jpg","gram_spyogenes":"./qimgs/gram_spyogenes.jpg","baci_spyogenes":"./qimgs/baci_spyogenes.jpg","tcbs_vcholerae":"./qimgs/tcbs_vcholerae.jpg","gram_nmening_csf":"./qimgs/gram_nmening_csf.jpg","spores_ctetani":"./qimgs/spores_ctetani.jpg","zn_stain_tb":"./qimgs/zn_stain_tb.jpg","zn_case_tb":"./qimgs/zn_case_tb.jpg","gram_listeria_csf":"./qimgs/gram_listeria_csf.jpg","india_ink_crypto":"./qimgs/india_ink_crypto.jpg","kleb_capsule":"./qimgs/kleb_capsule.jpg","gram_enteroc":"./qimgs/gram_enteroc.jpg","chlam_inclusions":"./qimgs/chlam_inclusions.jpg","pf_vs_pv_film":"./qimgs/pf_vs_pv_film.jpg","giardia_micro":"./qimgs/giardia_micro.jpg","ascaris_eggs":"./qimgs/ascaris_eggs.jpg","paragonimus_egg":"./qimgs/paragonimus_egg.jpg","smansoni_egg":"./qimgs/smansoni_egg.jpg","shaem_egg":"./qimgs/shaem_egg.jpg","anisakis_endo":"./qimgs/anisakis_endo.jpg","wbancrofti_film":"./qimgs/wbancrofti_film.jpg","esbl_caz_cva":"./qimgs/esbl_caz_cva.jpg","disk_diffusion":"./qimgs/disk_diffusion.jpg","mic_mbc_plate":"./qimgs/mic_mbc_plate.jpg","conj_plasmid":"./qimgs/conj_plasmid.jpg","clabsi_4routes":"./qimgs/clabsi_4routes.jpg","pek_vs_space":"./qimgs/pek_vs_space.jpg","asp_micro":"./qimgs/asp_micro.jpg","candida_micro":"./qimgs/candida_micro.jpg","pcp_gms":"./qimgs/pcp_gms.jpg","fungal_wall":"./qimgs/fungal_wall.jpg","c38_polymicrobial":"./qimgs/c38_polymicrobial.jpg","c38_campy":"./qimgs/c38_campy.jpg","c38_enteroc":"./qimgs/c38_enteroc.jpg","c39_asperg_hyphae":"./qimgs/c39_asperg_hyphae.jpg","c39_rhizopus_tissue":"./qimgs/c39_rhizopus_tissue.jpg","c39_crypto_ink":"./qimgs/c39_crypto_ink.jpg","c39_candida_esoph":"./qimgs/c39_candida_esoph.jpg","c40_impetigo":"./qimgs/c40_impetigo.jpg","c40_erysipelas":"./qimgs/c40_erysipelas.jpg","c40_necfasc":"./qimgs/c40_necfasc.jpg","c40_pasteurella":"./qimgs/c40_pasteurella.jpg"};
 window.__DATA_MODE = 'split';
 window.DOMAIN_META = {"domains":{"fungal":44,"overview":55,"bacterial":211,"stewardship":128,"viral":154,"syndrome":204,"parasitic":80},"totalQuestions":876};
@@ -627,6 +628,7 @@ const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = new Proxy({}, {
   get: function(_, k) { return (typeof k === 'string' && MATOME_CLIP_LABELS[k]) ? ('./clips/' + k + '.jpg') : undefined; }
 });
+
 
 
 
@@ -1554,7 +1556,7 @@ const MATOME_CLIPS = new Proxy({}, {
               <div class="flex flex-wrap items-center justify-between gap-1.5">
                 <div class="flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
                   <span class="w-5 h-5 rounded font-mono text-[11px] font-bold flex items-center justify-center border border-[var(--border)] bg-[var(--content)] shrink-0">${letters[idx] || (idx + 1)}</span>
-                  <span>${escapeHtml(optText)}</span>
+                  <span class="opt-break-title">${escapeHtml(optText)}</span>
                 </div>
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:${tagBg}; color:${tagCol};">${tagText}</span>
               </div>
@@ -2435,7 +2437,7 @@ const MATOME_CLIPS = new Proxy({}, {
   // Expose active translated prompt so renderPromptWithHighlights NEVER resets back to English!
   window.__getActiveTranslatedPrompt = function (qId) {
     if (qLang === 'en') return null;
-    const cacheKey = `iuhw_tr_q_v2_${qId}_${qLang}`;
+    const cacheKey = `iuhw_tr_full_v3_${qId}_${qLang}`;
     let tr = trMemCache[cacheKey];
     if (!tr) {
       try { const s = localStorage.getItem(cacheKey); if (s) { tr = JSON.parse(s); trMemCache[cacheKey] = tr; } } catch(e) {}
@@ -2512,43 +2514,72 @@ const MATOME_CLIPS = new Proxy({}, {
     return f ? f.label : code;
   }
 
+  const inflightTr = {};
+  async function getUnifiedTranslation(q, langCode) {
+    const cacheKey = `iuhw_tr_full_v3_${q.id}_${langCode}`;
+    let tr = trMemCache[cacheKey];
+    if (tr) return tr;
+    try { const s = localStorage.getItem(cacheKey); if (s) { tr = JSON.parse(s); trMemCache[cacheKey] = tr; return tr; } } catch(e) {}
+    if (inflightTr[cacheKey]) return inflightTr[cacheKey];
+
+    const payload = {
+      prompt: q.prompt || '',
+      options: q.options || [],
+      coreTakeaway: q.coreTakeaway || '',
+      explanation: q.explanation || '',
+      optionWhy: (q.optionDetails || []).map(d => d.why || '')
+    };
+    inflightTr[cacheKey] = callGeminiJson(
+      `You are a board-certified medical translator & educator in Infectious Diseases and Microbiology. Translate the ENTIRE exam question, options, and explanation together into ${getLangName(langCode)}.\n` +
+      `CRITICAL CONSISTENCY RULES:\n` +
+      `1. Use 100% IDENTICAL, consistent standard medical terminology across prompt, options, coreTakeaway, explanation, and optionWhy (never translate the same English term with two different synonyms between the question and explanation).\n` +
+      `2. Preserve exact Latin organism binomials, drug names, lab values, units, and clinical accuracy.\n` +
+      `3. Return ONLY valid raw JSON with exact keys: "prompt" (string), "options" (array of ${payload.options.length} strings), "coreTakeaway" (string), "explanation" (string), "optionWhy" (array of ${payload.optionWhy.length} strings).\n` +
+      JSON.stringify(payload)
+    ).then(res => {
+      trMemCache[cacheKey] = res;
+      try { localStorage.setItem(cacheKey, JSON.stringify(res)); } catch(e) {}
+      delete inflightTr[cacheKey];
+      return res;
+    }).catch(err => {
+      delete inflightTr[cacheKey];
+      throw err;
+    });
+    return inflightTr[cacheKey];
+  }
+
   async function applyQuestionTranslation() {
     const q = state.queue[state.currentIdx];
+    applyQuizUiI18n(qLang);
     if (!q) return;
     if (qLang === 'en') {
       renderPromptWithHighlights(q);
-      const spans = document.querySelectorAll('#qOptions .opt-text');
-      spans.forEach((sp, idx) => { if (q.options[idx] !== undefined) sp.textContent = q.options[idx]; });
-      applyQuizUiI18n('en');
+      document.querySelectorAll('#qOptions .opt-text').forEach((sp, idx) => {
+        if (q.options[idx] !== undefined) sp.textContent = q.options[idx];
+      });
       return;
     }
-    const cacheKey = `iuhw_tr_q_v2_${q.id}_${qLang}`;
-    let tr = trMemCache[cacheKey];
-    if (!tr) {
-      try { const s = localStorage.getItem(cacheKey); if (s) tr = JSON.parse(s); } catch(e) {}
+    const targetLang = qLang;
+    const cacheKey = `iuhw_tr_full_v3_${q.id}_${targetLang}`;
+    if (!trMemCache[cacheKey]) {
+      $('qPrompt').innerHTML = `<span class="text-[var(--muted-foreground)] italic">Translating question to ${escapeHtml(getLangName(targetLang))}...</span>`;
     }
-    if (!tr) {
-      $('qPrompt').innerHTML = `<span class="text-[var(--muted-foreground)] italic">Translating question to ${escapeHtml(getLangName(qLang))}...</span>`;
-      try {
-        tr = await callGeminiJson(
-          `You are a board-certified medical translator specializing in Infectious Diseases & Microbiology. Translate the following exam question and its options accurately into ${getLangName(qLang)}. Preserve exact Latin organism binomials, drug names, lab values, units, and clinical nuance. Return ONLY valid raw JSON with keys "prompt" (string) and "options" (array of ${q.options.length} strings in exact same order):\n` +
-          JSON.stringify({ prompt: q.prompt, options: q.options })
-        );
-        trMemCache[cacheKey] = tr;
-        try { localStorage.setItem(cacheKey, JSON.stringify(tr)); } catch(e) {}
-      } catch(e) {
-        if (e.message !== 'NO_KEY') showToast('Translation error: ' + e.message);
-        qLang = 'en'; qLangSel.value = 'en'; applyQuizUiI18n('en');
-        _origRenderQuestion();
-        return;
+    try {
+      const tr = await getUnifiedTranslation(q, targetLang);
+      if (qLang !== targetLang || !state.queue[state.currentIdx] || state.queue[state.currentIdx].id !== q.id) return;
+      renderPromptWithHighlights(q);
+      if (tr && Array.isArray(tr.options)) {
+        document.querySelectorAll('#qOptions .opt-text').forEach((sp, idx) => {
+          if (tr.options[idx]) sp.textContent = tr.options[idx];
+        });
       }
-    }
-    if (!state.queue[state.currentIdx] || state.queue[state.currentIdx].id !== q.id) return;
-    trMemCache[cacheKey] = tr;
-    renderPromptWithHighlights(q);
-    if (tr && Array.isArray(tr.options)) {
-      const spans = document.querySelectorAll('#qOptions .opt-text');
-      spans.forEach((sp, idx) => { if (tr.options[idx]) sp.textContent = tr.options[idx]; });
+    } catch(e) {
+      if (e.message !== 'NO_KEY') showToast('Translation error: ' + e.message);
+      qLang = 'en'; qLangSel.value = 'en'; applyQuizUiI18n('en');
+      renderPromptWithHighlights(q);
+      document.querySelectorAll('#qOptions .opt-text').forEach((sp, idx) => {
+        if (q.options[idx] !== undefined) sp.textContent = q.options[idx];
+      });
     }
   }
 
@@ -2559,6 +2590,9 @@ const MATOME_CLIPS = new Proxy({}, {
     if (expLang === 'en') {
       if ($('qCoreTakeaway')) $('qCoreTakeaway').textContent = q.coreTakeaway || '';
       if ($('qExpBody')) $('qExpBody').textContent = q.explanation || '';
+      document.querySelectorAll('#qOptionBreakdown .opt-break-title').forEach((el, idx) => {
+        if (q.options[idx] !== undefined) el.textContent = q.options[idx];
+      });
       if (Array.isArray(q.optionDetails)) {
         document.querySelectorAll('#qOptionBreakdown .opt-why-text').forEach((whyDiv, idx) => {
           if (q.optionDetails[idx]) whyDiv.textContent = q.optionDetails[idx].why || '';
@@ -2566,47 +2600,44 @@ const MATOME_CLIPS = new Proxy({}, {
       }
       return;
     }
-    const cacheKey = `iuhw_tr_e_v2_${q.id}_${expLang}`;
-    let tr = trMemCache[cacheKey];
-    if (!tr) {
-      try { const s = localStorage.getItem(cacheKey); if (s) tr = JSON.parse(s); } catch(e) {}
-    }
-    if (!tr) {
-      $('qExpBody').textContent = `Translating explanation to ${getLangName(expLang)}...`;
-      const payload = {
-        coreTakeaway: q.coreTakeaway || '',
-        explanation: q.explanation || '',
-        optionWhy: (q.optionDetails || []).map(d => d.why || '')
-      };
-      try {
-        tr = await callGeminiJson(
-          `You are a board-certified medical educator in Infectious Diseases. Translate the following clinical explanation accurately into ${getLangName(expLang)}. Preserve exact Latin organism names, drug names, lab values, and clinical precision. Return ONLY valid raw JSON with keys "coreTakeaway" (string), "explanation" (string), and "optionWhy" (array of strings matching length):\n` +
-          JSON.stringify(payload)
-        );
-        trMemCache[cacheKey] = tr;
-        try { localStorage.setItem(cacheKey, JSON.stringify(tr)); } catch(e) {}
-      } catch(e) {
-        if (e.message !== 'NO_KEY') showToast('Explanation translation error: ' + e.message);
-        expLang = 'en'; expLangSel.value = 'en';
-        _origRenderQuestion();
-        return;
+    const targetLang = expLang;
+    const cacheKey = `iuhw_tr_full_v3_${q.id}_${targetLang}`;
+    let hasCached = !!trMemCache[cacheKey];
+    if (!hasCached) { try { hasCached = !!localStorage.getItem(cacheKey); } catch(e) {} }
+    if (!hasCached) {
+      const waitMsg = `Translating explanation to ${getLangName(targetLang)}...`;
+      if ($('qCoreTakeaway') && $('qCoreTakeawayBox') && !$('qCoreTakeawayBox').classList.contains('hidden')) {
+        $('qCoreTakeaway').textContent = waitMsg;
+      } else if ($('qExpBody')) {
+        $('qExpBody').textContent = waitMsg;
       }
     }
-    if (!state.queue[state.currentIdx] || state.queue[state.currentIdx].id !== q.id) return;
-    if (tr.coreTakeaway && $('qCoreTakeaway')) $('qCoreTakeaway').textContent = tr.coreTakeaway;
-    if (tr.explanation) $('qExpBody').textContent = tr.explanation;
-    if (Array.isArray(tr.optionWhy)) {
-      document.querySelectorAll('#qOptionBreakdown .opt-why-text').forEach((whyDiv, idx) => {
-        if (tr.optionWhy[idx]) whyDiv.textContent = tr.optionWhy[idx];
-      });
+    try {
+      const tr = await getUnifiedTranslation(q, targetLang);
+      if (expLang !== targetLang || !state.queue[state.currentIdx] || state.queue[state.currentIdx].id !== q.id) return;
+      if (tr.coreTakeaway && $('qCoreTakeaway')) $('qCoreTakeaway').textContent = tr.coreTakeaway;
+      if (tr.explanation) $('qExpBody').textContent = tr.explanation;
+      if (Array.isArray(tr.options)) {
+        document.querySelectorAll('#qOptionBreakdown .opt-break-title').forEach((el, idx) => {
+          if (tr.options[idx]) el.textContent = tr.options[idx];
+        });
+      }
+      if (Array.isArray(tr.optionWhy)) {
+        document.querySelectorAll('#qOptionBreakdown .opt-why-text').forEach((whyDiv, idx) => {
+          if (tr.optionWhy[idx]) whyDiv.textContent = tr.optionWhy[idx];
+        });
+      }
+    } catch(e) {
+      if (e.message !== 'NO_KEY') showToast('Explanation translation error: ' + e.message);
+      expLang = 'en'; expLangSel.value = 'en'; applyExpUiI18n('en');
+      if ($('qCoreTakeaway')) $('qCoreTakeaway').textContent = q.coreTakeaway || '';
+      if ($('qExpBody')) $('qExpBody').textContent = q.explanation || '';
     }
   }
 
   qLangSel.addEventListener('change', () => {
     qLang = qLangSel.value;
     try { localStorage.setItem(Q_LANG_STORAGE, qLang); } catch(e) {}
-    applyQuizUiI18n(qLang);
-  applyExpUiI18n(expLang);
     applyQuestionTranslation();
   });
   expLangSel.addEventListener('change', () => {
