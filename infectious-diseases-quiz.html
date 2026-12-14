@@ -237,6 +237,14 @@
   .rag-src-chip.bank { border-color: color-mix(in srgb, var(--warning) 45%, var(--border)); color: var(--warning); }
   .rag-src-chip.web { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); color: var(--primary); }
   .rag-src-chip.web:hover { background: color-mix(in srgb, var(--primary) 12%, var(--card)); text-decoration: underline; }
+  .ai-mic-btn { padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--content); color: var(--foreground); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 140ms ease; }
+  .ai-mic-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .ai-mic-btn.recording { border-color: var(--error); background: color-mix(in srgb, var(--error) 16%, var(--content)); color: var(--error); animation: micPulse 1.1s infinite; }
+  @keyframes micPulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--error) 45%, transparent); } 50% { box-shadow: 0 0 0 5px transparent; } }
+  .ai-stop-btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--error); background: color-mix(in srgb, var(--error) 14%, var(--card)); color: var(--error); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .ai-stop-btn:hover { background: var(--error); color: #fff; }
+  .ai-tts-btn { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--muted-foreground); cursor: pointer; }
+  .ai-tts-btn:hover, .ai-tts-btn.speaking { border-color: var(--primary); color: var(--primary); }
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -585,14 +593,29 @@
       <button id="ragWebToggle" type="button" class="rag-pill on" title="Live Web RAG (AMBOSS, NCBI/StatPearls/PubMed, Bootcamp, Sketchy)">Web: ON</button>
     </div>
   </div>
+  <div class="px-3.5 py-1.5 border-b border-[var(--border)] bg-[var(--content)] flex items-center justify-between gap-2 text-[10.5px]">
+    <div class="flex items-center gap-1.5">
+      <span id="aiEffortLbl" class="text-[var(--muted-foreground)] font-semibold">Thinking</span>
+      <select id="aiEffortSelect" class="lang-pill-select" style="max-width:128px; padding:2px 6px; font-size:10.5px;">
+        <option value="low">Fast (1–2s)</option>
+        <option value="med">Balanced</option>
+        <option value="high">Deep</option>
+      </select>
+    </div>
+    <button id="aiVoiceOutToggle" type="button" class="rag-pill" title="Auto-read AI Tutor replies aloud">Voice: OFF</button>
+  </div>
   <div id="aiChatMessages" class="flex-1 overflow-y-auto pill-scroll p-3.5 flex flex-col gap-2.5 bg-[var(--card)]"></div>
   <div class="px-3 py-2 border-t border-[var(--border)] bg-[var(--content)] flex items-center gap-1.5 overflow-x-auto pill-scroll">
     <button id="aiChipCompare" type="button" class="ai-chip" data-ai-quick-key="compare">Compare options</button>
     <button id="aiChipMnemonic" type="button" class="ai-chip" data-ai-quick-key="mnemonic">Mnemonic</button>
     <button id="aiChipPearl" type="button" class="ai-chip" data-ai-quick-key="pearl">Exam pearl</button>
   </div>
-  <form id="aiChatForm" class="p-2.5 border-t border-[var(--border)] bg-[var(--card)] flex items-end gap-2">
-    <textarea id="aiChatInput" rows="2" placeholder="Ask about this question (EN, VI, JA, KO, 中文, ລາວ)..." class="flex-1 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] resize-none"></textarea>
+  <form id="aiChatForm" class="p-2.5 border-t border-[var(--border)] bg-[var(--card)] flex items-end gap-1.5">
+    <button id="aiMicBtn" type="button" class="ai-mic-btn shrink-0" title="Voice input (speak in EN, VI, JA, KO, 中文, ລາວ)">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+    </button>
+    <textarea id="aiChatInput" rows="2" placeholder="Ask or tap mic (EN, VI, JA, KO, 中文, ລາວ)..." class="flex-1 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] resize-none"></textarea>
+    <button id="aiStopBtn" type="button" class="ai-stop-btn hidden shrink-0" title="Pause / stop AI thinking">Stop</button>
     <button id="aiChatSendBtn" type="submit" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 shrink-0">Send</button>
   </form>
 </aside>
@@ -655,6 +678,7 @@ const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = new Proxy({}, {
   get: function(_, k) { return (typeof k === 'string' && MATOME_CLIP_LABELS[k]) ? ('./clips/' + k + '.jpg') : undefined; }
 });
+
 
 
 
@@ -2559,8 +2583,10 @@ const MATOME_CLIPS = new Proxy({}, {
         const pRes = await fetch(proxyUrl, {
           method: 'POST',
           headers,
+          signal: o.signal,
           body: JSON.stringify({
             mode: o.mode || (preferReasoning ? 'tutor' : 'translate'),
+            effort: o.effort || 'low',
             cacheKey: o.cacheKey || '',
             body: bodyObj
           })
@@ -2581,6 +2607,7 @@ const MATOME_CLIPS = new Proxy({}, {
         // If user has no personal key fallback, throw proxy error directly (e.g. 429 daily limit)
         if (!apiKey) throw new Error((pData && pData.error) ? pData.error : `Proxy HTTP ${pRes.status}`);
       } catch (proxyErr) {
+        if (proxyErr && proxyErr.name === 'AbortError') throw proxyErr;
         if (!apiKey) throw proxyErr;
       }
     }
@@ -3022,11 +3049,160 @@ const MATOME_CLIPS = new Proxy({}, {
       });
     }
 
+    // ---- THINKING EFFORT + PAUSE/STOP THINKING + VOICE CHAT (STT & TTS, 100% Free Browser API) ----
+    const AI_EFFORT_KEY = 'iuhw_ai_effort';
+    const AI_VOICE_OUT_KEY = 'iuhw_ai_voice_out';
+    const SPEECH_LOCALE = { en: 'en-US', vi: 'vi-VN', ja: 'ja-JP', ko: 'ko-KR', 'zh-CN': 'zh-CN', lo: 'lo-LA' };
+
+    let aiEffort = 'low';
+    let aiVoiceOut = false;
+    try {
+      const ef = localStorage.getItem(AI_EFFORT_KEY); if (ef === 'low' || ef === 'med' || ef === 'high') aiEffort = ef;
+      aiVoiceOut = localStorage.getItem(AI_VOICE_OUT_KEY) === '1';
+    } catch(e) {}
+
+    if ($('aiEffortSelect')) {
+      $('aiEffortSelect').value = aiEffort;
+      $('aiEffortSelect').addEventListener('change', () => {
+        aiEffort = $('aiEffortSelect').value;
+        try { localStorage.setItem(AI_EFFORT_KEY, aiEffort); } catch(e) {}
+      });
+    }
+    function syncVoiceOutUi() {
+      const b = $('aiVoiceOutToggle');
+      if (!b) return;
+      b.classList.toggle('on', aiVoiceOut);
+      b.textContent = aiVoiceOut ? 'Voice: ON' : 'Voice: OFF';
+    }
+    syncVoiceOutUi();
+    if ($('aiVoiceOutToggle')) {
+      $('aiVoiceOutToggle').addEventListener('click', () => {
+        aiVoiceOut = !aiVoiceOut;
+        try { localStorage.setItem(AI_VOICE_OUT_KEY, aiVoiceOut ? '1' : '0'); } catch(e) {}
+        if (!aiVoiceOut && window.speechSynthesis) window.speechSynthesis.cancel();
+        syncVoiceOutUi();
+      });
+    }
+
+    let activeSpeakingBtn = null;
+    function stopSpeaking() {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      if (activeSpeakingBtn) {
+        activeSpeakingBtn.classList.remove('speaking');
+        activeSpeakingBtn.textContent = 'Listen';
+        activeSpeakingBtn = null;
+      }
+    }
+    function cleanSpeechText(md) {
+      return String(md || '')
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/[`*_#>~]/g, '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/\s+/g, ' ').trim();
+    }
+    function speakAiText(rawMd, btnEl, langCode) {
+      if (!window.speechSynthesis) { showToast('Text-to-Speech not supported in this browser'); return; }
+      if (btnEl && activeSpeakingBtn === btnEl) { stopSpeaking(); return; }
+      stopSpeaking();
+      const plain = cleanSpeechText(rawMd);
+      if (!plain) return;
+      const utt = new SpeechSynthesisUtterance(plain);
+      const locale = SPEECH_LOCALE[langCode] || SPEECH_LOCALE[getActiveChatUiLang()] || 'en-US';
+      utt.lang = locale;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const exact = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(locale.slice(0, 2).toLowerCase()));
+      if (exact) utt.voice = exact;
+      utt.rate = 1.03;
+      if (btnEl) {
+        activeSpeakingBtn = btnEl;
+        btnEl.classList.add('speaking');
+        btnEl.textContent = 'Stop Voice';
+      }
+      utt.onend = utt.onerror = () => {
+        if (btnEl && activeSpeakingBtn === btnEl) {
+          btnEl.classList.remove('speaking');
+          btnEl.textContent = 'Listen';
+          activeSpeakingBtn = null;
+        }
+      };
+      window.speechSynthesis.speak(utt);
+    }
+
+    // Voice Input (Microphone STT)
+    let activeRecog = null;
+    const SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if ($('aiMicBtn')) {
+      $('aiMicBtn').addEventListener('click', () => {
+        if (!SpeechRecCtor) {
+          showToast('Voice input requires Chrome, Edge, or Safari');
+          return;
+        }
+        if (activeRecog) {
+          try { activeRecog.stop(); } catch(e) {}
+          return;
+        }
+        stopSpeaking();
+        const rec = new SpeechRecCtor();
+        activeRecog = rec;
+        const lc = getActiveChatUiLang();
+        rec.lang = SPEECH_LOCALE[lc] || 'en-US';
+        rec.interimResults = true;
+        rec.continuous = false;
+        $('aiMicBtn').classList.add('recording');
+        let finalTranscript = '';
+        rec.onresult = ev => {
+          let interim = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const tr = ev.results[i][0].transcript;
+            if (ev.results[i].isFinal) finalTranscript += tr;
+            else interim += tr;
+          }
+          $('aiChatInput').value = (finalTranscript || interim).trim();
+        };
+        rec.onerror = ev => {
+          if (ev.error !== 'aborted' && ev.error !== 'no-speech') showToast('Mic error: ' + ev.error);
+        };
+        rec.onend = () => {
+          $('aiMicBtn').classList.remove('recording');
+          activeRecog = null;
+          const spoken = ($('aiChatInput').value || '').trim();
+          if (spoken) {
+            $('aiChatInput').value = '';
+            sendAiChat(spoken);
+          }
+        };
+        try { rec.start(); } catch(e) {
+          $('aiMicBtn').classList.remove('recording');
+          activeRecog = null;
+        }
+      });
+    }
+
+    // Pause / Stop Thinking (AbortController)
+    let activeChatAbortCtrl = null;
+    function setChatBusy(isBusy) {
+      if ($('aiStopBtn')) $('aiStopBtn').classList.toggle('hidden', !isBusy);
+      if ($('aiChatSendBtn')) $('aiChatSendBtn').classList.toggle('hidden', isBusy);
+    }
+    if ($('aiStopBtn')) {
+      $('aiStopBtn').addEventListener('click', () => {
+        if (activeChatAbortCtrl) {
+          activeChatAbortCtrl.abort();
+          activeChatAbortCtrl = null;
+        }
+        stopSpeaking();
+        setChatBusy(false);
+      });
+    }
+
     async function sendAiChat(userText, quickKey) {
     const txt = (userText || '').trim();
     if (!txt) return;
     const key = getGeminiKey();
     if (!hasAiAccess()) { openAiKeyModal(); return; }
+    if (activeChatAbortCtrl) { activeChatAbortCtrl.abort(); activeChatAbortCtrl = null; }
+    stopSpeaking();
+
     const q = state.queue[state.currentIdx];
     const msgWrap = $('aiChatMessages');
     const uiLang = getActiveChatUiLang();
@@ -3037,22 +3213,32 @@ const MATOME_CLIPS = new Proxy({}, {
     uDiv.textContent = txt;
     msgWrap.appendChild(uDiv);
 
+    const tStart = performance.now();
     const bDiv = document.createElement('div');
     bDiv.className = 'ai-msg-bot';
-    bDiv.textContent = (ragSlideOn || ragWebOn) ? `${uiT.thinking} (RAG)` : uiT.thinking;
+    const effTag = aiEffort === 'high' ? 'Deep' : (aiEffort === 'med' ? 'Balanced' : 'Fast');
+    bDiv.textContent = `${uiT.thinking} (${effTag}${ragSlideOn || ragWebOn ? ' · RAG' : ''})`;
     msgWrap.appendChild(bDiv);
     msgWrap.scrollTop = msgWrap.scrollHeight;
+
+    activeChatAbortCtrl = new AbortController();
+    const myCtrl = activeChatAbortCtrl;
+    setChatBusy(true);
 
     // 1. Retrieve verbatim IUHW lecture slide / まとめ / Lippincott / Bootcamp chunks + related med-quiz.github.io bank pearls
     let slideHits = [];
     let bankHits = [];
+    const topSlideK = aiEffort === 'high' ? 5 : (aiEffort === 'med' ? 4 : 3);
+    const maxChunkLen = aiEffort === 'high' ? 820 : (aiEffort === 'med' ? 620 : 460);
     if (ragSlideOn && q) {
-      slideHits = await retrieveSlideRag(q, txt, 5);
+      slideHits = await retrieveSlideRag(q, txt, topSlideK);
       bankHits = retrieveBankRag(q, txt, 2);
     }
+    if (myCtrl.signal.aborted) { bDiv.textContent = 'Stopped.'; setChatBusy(false); return; }
+
     const slideRagBlock = slideHits.length
       ? `\n\nRETRIEVED IUHW LECTURE SLIDE & まとめ / LIPPINCOTT / BOOTCAMP EXCERPTS (PRIMARY EXAM SOURCE OF TRUTH):\n` +
-        slideHits.map((c, i) => `[S${i + 1}: ${c.l}]\n${c.t.slice(0, 820)}`).join('\n---\n')
+        slideHits.map((c, i) => `[S${i + 1}: ${c.l}]\n${c.t.slice(0, maxChunkLen)}`).join('\n---\n')
       : '';
     const bankRagBlock = bankHits.length
       ? `\n\nRELATED VERIFIED QUESTIONS FROM MED-QUIZ.GITHUB.IO BANK:\n` +
@@ -3114,24 +3300,31 @@ const MATOME_CLIPS = new Proxy({}, {
       `5. LANGUAGE RULE: ${langRule}\n\n${ctxText}`;
 
     const nextContents = chatHistory.concat([{ role: 'user', parts: [{ text: txt }] }]).slice(-10);
+    const thinkingBudget = aiEffort === 'high' ? 4096 : (aiEffort === 'med' ? 1024 : 0);
     const reqBody = {
       systemInstruction: { parts: [{ text: sysPrompt }] },
       contents: nextContents,
-      generationConfig: { temperature: 0.2 }
+      generationConfig: { temperature: 0.2, thinkingConfig: { thinkingBudget } }
     };
     if (ragWebOn) reqBody.tools = [{ google_search: {} }];
 
     const sharedTutorCacheKey = (quickKey && q && chatHistory.length === 0)
-      ? `tutor_v1_${q.id}_${quickKey}_${chatLang === 'auto' ? uiLang : chatLang}_${ragWebOn ? 'w1' : 'w0'}`
+      ? `tutor_v2_${q.id}_${quickKey}_${aiEffort}_${chatLang === 'auto' ? uiLang : chatLang}_${ragWebOn ? 'w1' : 'w0'}`
       : '';
 
     try {
-      const r = await callGeminiRobust(key, reqBody, true, { mode: 'tutor', cacheKey: sharedTutorCacheKey });
+      const r = await callGeminiRobust(key, reqBody, true, {
+        mode: 'tutor',
+        effort: aiEffort,
+        cacheKey: sharedTutorCacheKey,
+        signal: myCtrl.signal
+      });
+      const elapsedSec = ((performance.now() - tStart) / 1000).toFixed(1);
       chatHistory.push({ role: 'user', parts: [{ text: txt }] });
       chatHistory.push({ role: 'model', parts: [{ text: r.text }] });
       let html = renderChatMarkdown(r.text);
 
-      // Render Hybrid RAG Citation Pills (Slide Excerpts + med-quiz Bank Pearls + Live Web Links)
+      // Render Hybrid RAG Citation Pills + Listen button + Latency
       const chips = [];
       if (slideHits.length) {
         slideHits.slice(0, 3).forEach(c => {
@@ -3157,12 +3350,26 @@ const MATOME_CLIPS = new Proxy({}, {
         const quotaTxt = r.rateRemaining === 'unlimited' ? 'Owner · Unlimited' : (r.rateRemaining === 'cached' ? 'Shared Cache · 0 API' : `${r.rateRemaining}/${lim} left`);
         chips.push(`<span class="rag-src-chip" style="opacity:0.75">${escapeHtml(quotaTxt)}</span>`);
       }
-      if (chips.length) {
-        html += `<div class="rag-sources"><span class="rag-src-lbl">RAG Sources</span>${chips.join('')}</div>`;
-      }
+      chips.push(`<span class="rag-src-chip" style="opacity:0.65">${elapsedSec}s</span>`);
+      chips.push(`<button type="button" class="ai-tts-btn" title="Read aloud">Listen</button>`);
+      html += `<div class="rag-sources"><span class="rag-src-lbl">Sources</span>${chips.join('')}</div>`;
       bDiv.innerHTML = html;
+
+      const ttsBtn = bDiv.querySelector('.ai-tts-btn');
+      const speakLang = chatLang !== 'auto' ? chatLang : uiLang;
+      if (ttsBtn) ttsBtn.addEventListener('click', () => speakAiText(r.text, ttsBtn, speakLang));
+      if (aiVoiceOut && ttsBtn) speakAiText(r.text, ttsBtn, speakLang);
     } catch(e) {
-      bDiv.textContent = 'Error: ' + e.message + ' — click "API Key" above to test or update your settings.';
+      if (e && e.name === 'AbortError') {
+        bDiv.innerHTML = `<span class="text-[var(--muted-foreground)] italic">Thinking paused / stopped.</span>`;
+      } else {
+        bDiv.textContent = 'Error: ' + e.message + ' — click "API Key" above to test or update your settings.';
+      }
+    } finally {
+      if (activeChatAbortCtrl === myCtrl) {
+        activeChatAbortCtrl = null;
+        setChatBusy(false);
+      }
     }
     msgWrap.scrollTop = msgWrap.scrollHeight;
   }
