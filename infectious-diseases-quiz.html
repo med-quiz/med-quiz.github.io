@@ -1024,13 +1024,66 @@ const MATOME_CLIPS = {};
     if (dot) dot.style.background = cnt > 0 ? 'var(--success)' : 'var(--muted-foreground)';
     if (lbl) lbl.textContent = cnt > 0 ? `Local まとめ (${cnt})` : 'Local まとめ';
   }
+  function openLocalPdfIdb() {
+    return new Promise(res => {
+      try {
+        const req = indexedDB.open('med_quiz_local_pdfs_db', 2);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('dirs')) db.createObjectStore('dirs');
+          if (!db.objectStoreNames.contains('pdfs')) db.createObjectStore('pdfs');
+        };
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => res(null);
+      } catch (_) { res(null); }
+    });
+  }
+  async function saveLocalPdfBlobIdb(lid, name, blob) {
+    const db = await openLocalPdfIdb();
+    if (!db) return;
+    return new Promise(res => {
+      try {
+        const tx = db.transaction('pdfs', 'readwrite');
+        tx.objectStore('pdfs').put({ name, blob }, lid);
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => res(false);
+      } catch (_) { res(false); }
+    });
+  }
+  async function loadLocalPdfBlobIdb(lid) {
+    const db = await openLocalPdfIdb();
+    if (!db) return null;
+    return new Promise(res => {
+      try {
+        const tx = db.transaction('pdfs', 'readonly');
+        const r = tx.objectStore('pdfs').get(lid);
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => res(null);
+      } catch (_) { res(null); }
+    });
+  }
+  async function listSavedLocalPdfKeysIdb() {
+    const db = await openLocalPdfIdb();
+    if (!db) return [];
+    return new Promise(res => {
+      try {
+        const tx = db.transaction('pdfs', 'readonly');
+        const r = tx.objectStore('pdfs').getAllKeys();
+        r.onsuccess = () => res(Array.isArray(r.result) ? r.result : []);
+        r.onerror = () => res([]);
+      } catch (_) { res([]); }
+    });
+  }
   async function scanLocalDirHandle(dirHandle) {
     let added = 0;
+    showToast('Saving local まとめ.pdf files to browser cache (1-time setup)...');
     for await (const entry of dirHandle.values()) {
       if (entry.kind === 'file' && /\.pdf$/i.test(entry.name) && /まとめ/i.test(entry.name)) {
         const lid = parseLecIdFromFilename(entry.name);
         if (lid) {
-          localPdfFileMap[lid] = { kind: 'handle', handle: entry, name: entry.name };
+          const fObj = await entry.getFile();
+          await saveLocalPdfBlobIdb(lid, entry.name, fObj);
+          localPdfFileMap[lid] = { kind: 'idb', name: entry.name };
           delete pdfDocCache[lid];
           added++;
         }
@@ -1039,36 +1092,23 @@ const MATOME_CLIPS = {};
     updateLocalMatomeBtnUi();
     return added;
   }
-  function openLocalPdfIdb() {
-    return new Promise(res => {
-      try {
-        const req = indexedDB.open('med_quiz_local_pdfs_db', 1);
-        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('dirs')) req.result.createObjectStore('dirs'); };
-        req.onsuccess = () => res(req.result);
-        req.onerror = () => res(null);
-      } catch (_) { res(null); }
-    });
-  }
   async function saveLocalDirHandleIdb(h) {
     const db = await openLocalPdfIdb();
     if (!db) return;
     try { db.transaction('dirs', 'readwrite').objectStore('dirs').put(h, 'matome_dir'); } catch (_) {}
   }
   async function tryRestoreLocalDirHandle() {
-    const db = await openLocalPdfIdb();
-    if (!db) return;
-    try {
-      const h = await new Promise(res => {
-        const r = db.transaction('dirs', 'readonly').objectStore('dirs').get('matome_dir');
-        r.onsuccess = () => res(r.result || null);
-        r.onerror = () => res(null);
-      });
-      if (!h) return;
-      localDirHandle = h;
-      if (h.queryPermission && (await h.queryPermission({ mode: 'read' })) === 'granted') {
-        await scanLocalDirHandle(h);
-      }
-    } catch (_) {}
+    // 1. Instantly restore permanently cached PDF keys from local IndexedDB (0 permission prompts ever!)
+    const keys = await listSavedLocalPdfKeysIdb();
+    keys.forEach(lid => {
+      if (!localPdfFileMap[lid]) localPdfFileMap[lid] = { kind: 'idb', name: lid + '.pdf' };
+    });
+    if (keys.length > 0) {
+      updateLocalMatomeBtnUi();
+      const curQ = state && state.queue ? state.queue[state.currentIdx] : null;
+      const expEl = document.getElementById('qExplanation');
+      if (curQ && expEl && !expEl.classList.contains('hidden')) renderMainPdfReaders(curQ);
+    }
   }
   tryRestoreLocalDirHandle();
 
@@ -1078,20 +1118,11 @@ const MATOME_CLIPS = {};
     _lmBtn.addEventListener('click', async () => {
       if (typeof window.showDirectoryPicker === 'function') {
         try {
-          let h = localDirHandle;
-          if (h && h.requestPermission) {
-            const perm = await h.requestPermission({ mode: 'read' });
-            if (perm !== 'granted') h = null;
-          } else {
-            h = null;
-          }
-          if (!h) {
-            h = await window.showDirectoryPicker({ mode: 'read' });
-            localDirHandle = h;
-            await saveLocalDirHandleIdb(h);
-          }
+          const h = await window.showDirectoryPicker({ mode: 'read' });
+          localDirHandle = h;
+          await saveLocalDirHandleIdb(h);
           const n = await scanLocalDirHandle(h);
-          showToast(n > 0 ? `Linked ${n} local まとめ.pdf files (private, on your PC only).` : 'No まとめ.pdf files found in selected folder.');
+          showToast(n > 0 ? `Saved ${n} local まとめ.pdf files permanently on this PC (no re-sync needed!).` : 'No まとめ.pdf files found in selected folder.');
           const curQ = state.queue[state.currentIdx];
           if (curQ && !document.getElementById('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
         } catch (err) {
@@ -1103,17 +1134,23 @@ const MATOME_CLIPS = {};
     });
   }
   if (_lmFallback) {
-    _lmFallback.addEventListener('change', (e) => {
+    _lmFallback.addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
       let n = 0;
-      files.forEach(f => {
+      showToast('Saving local まとめ.pdf files to browser cache (1-time setup)...');
+      for (const f of files) {
         if (/\.pdf$/i.test(f.name) && /まとめ/i.test(f.name)) {
           const lid = parseLecIdFromFilename(f.name);
-          if (lid) { localPdfFileMap[lid] = { kind: 'file', file: f, name: f.name }; delete pdfDocCache[lid]; n++; }
+          if (lid) {
+            await saveLocalPdfBlobIdb(lid, f.name, f);
+            localPdfFileMap[lid] = { kind: 'idb', name: f.name };
+            delete pdfDocCache[lid];
+            n++;
+          }
         }
-      });
+      }
       updateLocalMatomeBtnUi();
-      showToast(n > 0 ? `Linked ${n} local まとめ.pdf files (private, on your PC only).` : 'No まとめ.pdf files found in selected folder.');
+      showToast(n > 0 ? `Saved ${n} local まとめ.pdf files permanently on this PC (no re-sync needed!).` : 'No まとめ.pdf files found in selected folder.');
       const curQ = state.queue[state.currentIdx];
       if (curQ && !document.getElementById('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
     });
@@ -1904,7 +1941,16 @@ const MATOME_CLIPS = {};
     }
     const localEntry = localPdfFileMap[lecId];
     if (!localEntry) throw new Error('LOCAL_PDF_NOT_LINKED');
-    const fObj = localEntry.kind === 'handle' ? await localEntry.handle.getFile() : localEntry.file;
+    let fObj = null;
+    if (localEntry.kind === 'idb') {
+      const rec = await loadLocalPdfBlobIdb(lecId);
+      fObj = rec && rec.blob ? rec.blob : null;
+    } else if (localEntry.kind === 'handle') {
+      fObj = await localEntry.handle.getFile();
+    } else {
+      fObj = localEntry.file;
+    }
+    if (!fObj) throw new Error('LOCAL_PDF_NOT_FOUND');
     const buf = await fObj.arrayBuffer();
     const doc = await pdfjsLib.getDocument({ data: buf }).promise;
     pdfDocCache[lecId] = doc;
