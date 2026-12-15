@@ -1019,8 +1019,8 @@ const MATOME_CLIPS = {};
   }
   function updateLocalMatomeBtnUi() {
     const cnt = Object.keys(localPdfFileMap).length;
-    const dot = $('localMatomeDot');
-    const lbl = $('localMatomeLbl');
+    const dot = document.getElementById('localMatomeDot');
+    const lbl = document.getElementById('localMatomeLbl');
     if (dot) dot.style.background = cnt > 0 ? 'var(--success)' : 'var(--muted-foreground)';
     if (lbl) lbl.textContent = cnt > 0 ? `Local まとめ (${cnt})` : 'Local まとめ';
   }
@@ -1072,8 +1072,10 @@ const MATOME_CLIPS = {};
   }
   tryRestoreLocalDirHandle();
 
-  if ($('localMatomeBtn')) {
-    $('localMatomeBtn').addEventListener('click', async () => {
+  const _lmBtn = document.getElementById('localMatomeBtn');
+  const _lmFallback = document.getElementById('localMatomeFallbackInput');
+  if (_lmBtn) {
+    _lmBtn.addEventListener('click', async () => {
       if (typeof window.showDirectoryPicker === 'function') {
         try {
           let h = localDirHandle;
@@ -1091,17 +1093,17 @@ const MATOME_CLIPS = {};
           const n = await scanLocalDirHandle(h);
           showToast(n > 0 ? `Linked ${n} local まとめ.pdf files (private, on your PC only).` : 'No まとめ.pdf files found in selected folder.');
           const curQ = state.queue[state.currentIdx];
-          if (curQ && !$('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
+          if (curQ && !document.getElementById('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
         } catch (err) {
           if (err && err.name !== 'AbortError') showToast('Could not open local folder: ' + (err.message || err));
         }
-      } else if ($('localMatomeFallbackInput')) {
-        $('localMatomeFallbackInput').click();
+      } else if (_lmFallback) {
+        _lmFallback.click();
       }
     });
   }
-  if ($('localMatomeFallbackInput')) {
-    $('localMatomeFallbackInput').addEventListener('change', (e) => {
+  if (_lmFallback) {
+    _lmFallback.addEventListener('change', (e) => {
       const files = Array.from(e.target.files || []);
       let n = 0;
       files.forEach(f => {
@@ -1113,7 +1115,7 @@ const MATOME_CLIPS = {};
       updateLocalMatomeBtnUi();
       showToast(n > 0 ? `Linked ${n} local まとめ.pdf files (private, on your PC only).` : 'No まとめ.pdf files found in selected folder.');
       const curQ = state.queue[state.currentIdx];
-      if (curQ && !$('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
+      if (curQ && !document.getElementById('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
     });
   }
   async function ensurePdfManifest() {
