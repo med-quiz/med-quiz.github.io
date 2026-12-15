@@ -4541,6 +4541,7 @@ STRICT RULES:
     lo: { title: 'ອອກຈາກຊຸດຝຶກຫັດນີ້ບໍ?', msg: 'ທ່ານແນ່ໃຈບໍວ່າຕ້ອງການອອກຈາກຊຸດຝຶກຫັດນີ້? ຄວາມຄືບໜ້າຂອງທ່ານຖືກບັນທຶກໄວ້ອັດຕະໂນມັດແລ້ວ.', stay: 'ຢູ່ຕໍ່', exit: 'ອອກ' }
   };
   const exitLinkEl = $('exitSessionLink');
+  const homeHubLinkEl = $('homeHubLink');
   const exitModalEl = $('exitSessionModal');
   const exitCancelBtn = $('exitSessionCancelBtn');
   const exitConfirmBtn = $('exitSessionConfirmBtn');
@@ -4548,16 +4549,22 @@ STRICT RULES:
   function closeExitSessionModal() {
     if (exitModalEl) exitModalEl.classList.add('hidden');
   }
-  if (exitLinkEl && exitModalEl) {
-    exitLinkEl.addEventListener('click', (e) => {
-      e.preventDefault();
-      pendingExitHref = exitLinkEl.getAttribute('href') || '/';
-      const t = EXIT_MODAL_I18N[siteUiLang] || EXIT_MODAL_I18N.en;
-      if ($('exitSessionModalTitle')) $('exitSessionModalTitle').textContent = t.title;
-      if ($('exitSessionModalMsg')) $('exitSessionModalMsg').textContent = t.msg;
-      if (exitCancelBtn) exitCancelBtn.textContent = t.stay;
-      if (exitConfirmBtn) exitConfirmBtn.textContent = t.exit;
-      exitModalEl.classList.remove('hidden');
+  function openExitSessionModal(href) {
+    pendingExitHref = href || '/';
+    const t = EXIT_MODAL_I18N[siteUiLang] || EXIT_MODAL_I18N.en;
+    if ($('exitSessionModalTitle')) $('exitSessionModalTitle').textContent = t.title;
+    if ($('exitSessionModalMsg')) $('exitSessionModalMsg').textContent = t.msg;
+    if (exitCancelBtn) exitCancelBtn.textContent = t.stay;
+    if (exitConfirmBtn) exitConfirmBtn.textContent = t.exit;
+    if (exitModalEl) exitModalEl.classList.remove('hidden');
+  }
+  if (exitModalEl) {
+    [exitLinkEl, homeHubLinkEl].forEach(el => {
+      if (!el) return;
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        openExitSessionModal(el.getAttribute('href') || '/');
+      });
     });
     exitModalEl.addEventListener('click', closeExitSessionModal);
     if (exitCancelBtn) exitCancelBtn.addEventListener('click', closeExitSessionModal);
