@@ -2682,7 +2682,7 @@ const MATOME_CLIPS = {};
 
   // ==================== URL HASH ROUTING (#domain/index & #session/<id>) ====================
   function persistActiveSessionIdx() {
-    if (state.activeMode !== 'SAVED_SESSION' || !state.activeSessionId) return;
+    if (!state.activeSessionId) return;
     try {
       const list = JSON.parse(localStorage.getItem('iuhw_sessions_v1') || '[]');
       const idx = list.findIndex(s => s && s.id === state.activeSessionId);
@@ -2690,18 +2690,21 @@ const MATOME_CLIPS = {};
         const curQ = state.queue[state.currentIdx];
         list[idx].currentIdx = state.currentIdx || 0;
         if (curQ && curQ.id) list[idx].lastQId = curQ.id;
+        list[idx].lastMode = state.activeMode || 'SAVED_SESSION';
+        list[idx].lastDomainId = state.activeDomainId || '';
         list[idx].updatedAt = Date.now();
         localStorage.setItem('iuhw_sessions_v1', JSON.stringify(list));
       }
     } catch (_) {}
   }
   window.addEventListener('pagehide', persistActiveSessionIdx);
+  window.addEventListener('beforeunload', persistActiveSessionIdx);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persistActiveSessionIdx(); });
 
   function syncUrlHash(push = false) {
     try {
       const num = (state.currentIdx || 0) + 1;
-      const targetHash = (state.activeMode === 'SAVED_SESSION' && state.activeSessionId)
+      const targetHash = state.activeSessionId
         ? `#session/${state.activeSessionId}/${num}`
         : `#${state.activeMode === 'domain' ? state.activeDomainId : state.activeMode}/${num}`;
       if (window.location.hash !== targetHash) {
@@ -2718,7 +2721,7 @@ const MATOME_CLIPS = {};
     const key = parts[0];
     const num = parts[1] ? parseInt(parts[1], 10) : 1;
 
-    // Resume a persistent Question Session — load ONLY the domains needed & open the latest recently opened question!
+    // Resume a persistent Question Session — ALWAYS opens the latest recently opened question (even if user switched Blocks or used Browser Back!)
     if (key === 'session' && parts[1]) {
       const sid = decodeURIComponent(parts[1]);
       const qNum = parts[2] ? parseInt(parts[2], 10) : NaN;
@@ -2726,23 +2729,44 @@ const MATOME_CLIPS = {};
       try { list = JSON.parse(localStorage.getItem('iuhw_sessions_v1') || '[]'); } catch (_) {}
       const sess = list.find(s => s && s.id === sid);
       if (!sess || !Array.isArray(sess.qIds) || !sess.qIds.length) return false;
+      state.activeSessionId = sid;
+      state.quizMode = sess.quizMode === 'exam' ? 'exam' : 'study';
+
+      // If user last switched to a specific domain block inside this session, restore that exact domain & question!
+      if (sess.lastMode === 'domain' && sess.lastDomainId && DOMAINS.some(d => d.id === sess.lastDomainId)) {
+        await loadDomain(sess.lastDomainId);
+        state.activeMode = 'domain';
+        state.activeDomainId = sess.lastDomainId;
+        rebuildQueue(false);
+        let rIdx = 0;
+        if (sess.lastQId) {
+          const byId = state.queue.findIndex(q => q.id === sess.lastQId);
+          rIdx = byId >= 0 ? byId : (typeof sess.currentIdx === 'number' ? sess.currentIdx : 0);
+        } else if (typeof sess.currentIdx === 'number') {
+          rIdx = sess.currentIdx;
+        }
+        state.currentIdx = Math.min(Math.max(0, rIdx), Math.max(0, state.queue.length - 1));
+        renderAll();
+        return true;
+      }
+
       await loadDomainsForQIds(sess.qIds);
       const qMap = new Map(ALL_QUESTIONS.map(q => [q.id, q]));
       const pool = sess.qIds.map(id => qMap.get(id)).filter(Boolean);
       if (!pool.length) return false;
       state.activeMode = 'SAVED_SESSION';
-      state.activeSessionId = sid;
-      state.quizMode = sess.quizMode === 'exam' ? 'exam' : 'study';
       state.queue = pool;
-      // Resolve latest recently opened question: explicit URL qNum > saved lastQId > saved currentIdx > 0
+      // Always prefer saved latest opened question (lastQId / currentIdx) when resuming via #session/<sid>
       let resolvedIdx = 0;
-      if (!isNaN(qNum) && qNum >= 1 && qNum <= pool.length) {
+      if (isNaN(qNum)) {
+        if (sess.lastQId) {
+          const byId = pool.findIndex(q => q.id === sess.lastQId);
+          resolvedIdx = byId >= 0 ? byId : (typeof sess.currentIdx === 'number' ? sess.currentIdx : 0);
+        } else if (typeof sess.currentIdx === 'number') {
+          resolvedIdx = sess.currentIdx;
+        }
+      } else if (qNum >= 1 && qNum <= pool.length) {
         resolvedIdx = qNum - 1;
-      } else if (sess.lastQId) {
-        const byId = pool.findIndex(q => q.id === sess.lastQId);
-        resolvedIdx = byId >= 0 ? byId : (typeof sess.currentIdx === 'number' ? sess.currentIdx : 0);
-      } else if (typeof sess.currentIdx === 'number') {
-        resolvedIdx = sess.currentIdx;
       }
       state.currentIdx = Math.min(Math.max(0, resolvedIdx), pool.length - 1);
       if ($('activeTitle')) $('activeTitle').textContent = sess.title || `Custom Session (${pool.length} Qs)`;

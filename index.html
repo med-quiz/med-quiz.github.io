@@ -999,7 +999,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v28';
+const QUIZ_VER = 'v29';
 
 const HUB_I18N = {
   en: {
@@ -1849,7 +1849,7 @@ const SB_BLOCKS = [
               <div style="width:${pWrong}%; background:var(--error);"></div>
             </div>
             <span class="sess-cnt">${done}/${tot}</span>
-            <a class="sess-resume" href="./infectious-diseases-quiz.html?v=${QUIZ_VER}#session/${encodeURIComponent(s.id)}/${(s.currentIdx || 0) + 1}">${esc(t.resume)}</a>
+            <a class="sess-resume" href="./infectious-diseases-quiz.html?v=${QUIZ_VER}#session/${encodeURIComponent(s.id)}">${esc(t.resume)}</a>
           </div>
         </div>`;
     }).join('') + `</div>`;
@@ -2022,7 +2022,7 @@ const SB_BLOCKS = [
                 <div style="width:${pWrong}%; background:var(--error);"></div>
               </div>
               <span class="sess-cnt">${done}/${tot}</span>
-              <a class="sess-resume" href="./infectious-diseases-quiz.html?v=${QUIZ_VER}#session/${encodeURIComponent(s.id)}/${(s.currentIdx || 0) + 1}">${esc(t.resume)}</a>
+              <a class="sess-resume" href="./infectious-diseases-quiz.html?v=${QUIZ_VER}#session/${encodeURIComponent(s.id)}">${esc(t.resume)}</a>
             </div>
           </div>`;
       });
