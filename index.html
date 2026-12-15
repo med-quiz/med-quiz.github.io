@@ -545,12 +545,12 @@
   .btn-pri { background: var(--primary); color: var(--primary-fg); border: none; border-radius: 8px; padding: 7px 14px; font-family: inherit; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
   .btn-sec { background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-family: inherit; font-weight: 600; font-size: 0.78rem; cursor: pointer; }
 
-  .sb-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 840px; width: 100%; max-height: 88vh; display: flex; flex-direction: column; box-shadow: var(--shadow-md); overflow: hidden; }
-  .sb-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .sb-head h3 { margin: 0; font-size: 1.02rem; font-weight: 800; letter-spacing: -0.02em; }
-  .sb-body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); overflow-y: auto; flex: 1; }
-  .sb-left { padding: 16px 20px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
-  .sb-right { padding: 16px 20px; background: var(--surface); display: flex; flex-direction: column; gap: 13px; }
+  .sb-page-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-sm); overflow: hidden; }
+  .sb-head { padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .sb-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+  .sb-body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
+  .sb-left { padding: 18px 22px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+  .sb-right { padding: 18px 22px; background: var(--surface); display: flex; flex-direction: column; gap: 14px; position: sticky; top: 76px; }
   .sb-acc { border: 1px solid var(--border); border-radius: 10px; background: var(--card); overflow: hidden; }
   .sb-acc-btn { width: 100%; border: none; background: transparent; color: var(--fg); padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-align: left; }
   .sb-acc-btn:hover { background: var(--surface); }
@@ -843,147 +843,145 @@
       <div class="panel-body" id="anDomMount"></div>
     </div>
   </section>
+
+  <!-- VIEW 6: CREATE A QUESTION BANK SESSION SUB-PAGE (Temporary page inside Question Bank tab, NOT a popup!) -->
+  <section id="viewCreateSession" class="view-section">
+    <button id="closeSessionBuilderBtn" type="button" class="sh-back">&lsaquo; Back to Question Bank</button>
+    <div class="sb-page-card">
+      <div class="sb-head">
+        <div>
+          <h2>Create a Question Bank Session</h2>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Filter by year/cohort, discipline, lecture, status, hammer difficulty, and custom question count</div>
+        </div>
+      </div>
+      <div class="sb-body">
+        <div class="sb-left">
+          <div class="sb-acc open" data-acc="exams">
+            <button type="button" class="sb-acc-btn">
+              <span>Years &amp; Cohorts <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(1年–6年 · 1年 / 10期)</span></span>
+              <span class="sb-plus">−</span>
+            </button>
+            <div class="sb-acc-body">
+              <div style="display:flex; flex-direction:column; gap:6px; font-size:0.76rem;">
+                <div style="padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface);">
+                  <div style="font-weight:800; color:var(--fg); margin-bottom:4px;">1年</div>
+                  <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 6px; border-radius:6px; background:var(--card); border:1px solid var(--border); cursor:pointer;">
+                    <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:var(--fg);">
+                      <input type="checkbox" checked disabled style="accent-color:var(--accent-teal);" />
+                      <span>10期 · Infectious Diseases (感染症 · L01–L44)</span>
+                    </span>
+                    <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700;">876 Qs</span>
+                  </label>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                  <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">2年 · Coming soon</span>
+                  <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">3年 · Coming soon</span>
+                  <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">4年 · Coming soon</span>
+                  <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">5年 · Coming soon</span>
+                  <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">6年 · Coming soon</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sb-acc" data-acc="systems">
+            <button type="button" class="sb-acc-btn"><span>Systems</span><span class="sb-plus">+</span></button>
+            <div class="sb-acc-body"><div style="font-size:0.75rem; color:var(--muted);">No additional organ-system banks added yet.</div></div>
+          </div>
+          <div class="sb-acc open" data-acc="disciplines">
+            <button type="button" class="sb-acc-btn">
+              <span>Disciplines <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(Microbiology · 876 Qs)</span></span>
+              <span class="sb-plus">−</span>
+            </button>
+            <div class="sb-acc-body">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:700; cursor:pointer;">
+                  <input id="sbMicroAll" type="checkbox" checked style="accent-color:var(--accent-teal);" />
+                  <span>Microbiology · Infectious Diseases (感染症)</span>
+                </label>
+                <button id="sbToggleAllBtn" type="button" class="link-btn" style="font-size:0.72rem;">Select / Clear All</button>
+              </div>
+              <div id="sbLectureList" class="sb-lec-list"></div>
+            </div>
+          </div>
+          <div class="sb-acc" data-acc="symptoms">
+            <button type="button" class="sb-acc-btn"><span>Symptoms</span><span class="sb-plus">+</span></button>
+            <div class="sb-acc-body"><div style="font-size:0.75rem; color:var(--muted);">No additional symptom banks added yet.</div></div>
+          </div>
+
+          <div class="sb-acc open" data-acc="status">
+            <button type="button" class="sb-acc-btn"><span>Question Status &amp; Source</span><span class="sb-plus">−</span></button>
+            <div class="sb-acc-body">
+              <div id="sbStatusRow" class="sb-chip-row">
+                <button type="button" class="sb-chip on" data-sb-status="all">All</button>
+                <button type="button" class="sb-chip" data-sb-status="unanswered">Unanswered</button>
+                <button type="button" class="sb-chip" data-sb-status="missed">Incorrect / Flagged</button>
+                <button type="button" class="sb-chip" data-sb-status="past">References</button>
+                <button type="button" class="sb-chip" data-sb-status="starred">Starred High-Yield</button>
+                <button type="button" class="sb-chip" data-sb-status="img">With Images</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sb-acc open" data-acc="hammers">
+            <button type="button" class="sb-acc-btn"><span>Difficulty (Hammers)</span><span class="sb-plus">−</span></button>
+            <div class="sb-acc-body">
+              <div id="sbHammerRow" class="sb-chip-row">
+                <button type="button" class="sb-chip on" data-sb-h="1">1 Hammer</button>
+                <button type="button" class="sb-chip on" data-sb-h="2">2 Hammers</button>
+                <button type="button" class="sb-chip on" data-sb-h="3">3 Hammers</button>
+                <button type="button" class="sb-chip on" data-sb-h="4">4 Hammers</button>
+                <button type="button" class="sb-chip on" data-sb-h="5">5 Hammers</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sb-right">
+          <div>
+            <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); margin-bottom:5px;">Session Title</div>
+            <input id="sbTitleInput" type="text" class="modal-input" style="font-family:inherit; margin-bottom:0;" placeholder="Custom session..." />
+          </div>
+
+          <div class="sb-count-card">
+            <div id="sbMatchCount" class="sb-count-num">876</div>
+            <div class="sb-count-lbl">Questions matching filters</div>
+          </div>
+
+          <div>
+            <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px;">Number of questions (preset or custom)</div>
+            <div id="sbLimitRow" class="sb-chip-row" style="align-items:center;">
+              <button type="button" class="sb-chip" data-sb-lim="10">10</button>
+              <button type="button" class="sb-chip" data-sb-lim="20">20</button>
+              <button type="button" class="sb-chip on" data-sb-lim="40">40</button>
+              <button type="button" class="sb-chip" data-sb-lim="50">50</button>
+              <button type="button" class="sb-chip" data-sb-lim="0">All</button>
+              <input id="sbCustomLimit" type="number" min="1" max="876" value="40" class="sb-num-input" title="Enter any custom question count" />
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px;">Session mode</div>
+            <div id="sbModeRow" class="sb-chip-row">
+              <button type="button" class="sb-chip on" data-sb-mode="study">Study mode</button>
+              <button type="button" class="sb-chip" data-sb-mode="exam">Exam mode</button>
+            </div>
+          </div>
+
+          <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.78rem; font-weight:600; cursor:pointer;">
+            <input id="sbShuffleChk" type="checkbox" checked style="accent-color:var(--accent-teal);" />
+            <span>Shuffle question order</span>
+          </label>
+
+          <button id="sbStartBtn" type="button" class="btn-primary-full" style="padding:12px 16px; font-size:0.86rem;">Start Session</button>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer id="footerText">
   MED-QUIZ · Medical Quiz Hub · 100% Free Hybrid RAG · Zinc Design System
 </footer>
-
-<!-- CREATE A QUESTION BANK SESSION MODAL -->
-<div id="sessionBuilderModal" class="modal-bg">
-  <div class="sb-box" onclick="event.stopPropagation()">
-    <div class="sb-head">
-      <div>
-        <h3>Create a Question Bank Session</h3>
-        <div style="font-size:0.74rem; color:var(--muted);">Filter by discipline, lecture, status, hammer difficulty, and custom question count</div>
-      </div>
-      <button id="closeSessionBuilderBtn" type="button" class="btn-sec">Close</button>
-    </div>
-    <div class="sb-body">
-      <div class="sb-left">
-        <div class="sb-acc open" data-acc="exams">
-          <button type="button" class="sb-acc-btn">
-            <span>Years &amp; Cohorts <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(1年–6年 · 1年 / 10期)</span></span>
-            <span class="sb-plus">−</span>
-          </button>
-          <div class="sb-acc-body">
-            <div style="display:flex; flex-direction:column; gap:6px; font-size:0.76rem;">
-              <div style="padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface);">
-                <div style="font-weight:800; color:var(--fg); margin-bottom:4px;">1年</div>
-                <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 6px; border-radius:6px; background:var(--card); border:1px solid var(--border); cursor:pointer;">
-                  <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:var(--fg);">
-                    <input type="checkbox" checked disabled style="accent-color:var(--accent-teal);" />
-                    <span>10期 · Infectious Diseases (感染症 · L01–L44)</span>
-                  </span>
-                  <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700;">876 Qs</span>
-                </label>
-              </div>
-              <div style="display:flex; flex-wrap:wrap; gap:5px;">
-                <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">2年 · Coming soon</span>
-                <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">3年 · Coming soon</span>
-                <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">4年 · Coming soon</span>
-                <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">5年 · Coming soon</span>
-                <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">6年 · Coming soon</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="sb-acc" data-acc="systems">
-          <button type="button" class="sb-acc-btn"><span>Systems</span><span class="sb-plus">+</span></button>
-          <div class="sb-acc-body"><div style="font-size:0.75rem; color:var(--muted);">No additional organ-system banks added yet.</div></div>
-        </div>
-        <div class="sb-acc open" data-acc="disciplines">
-          <button type="button" class="sb-acc-btn">
-            <span>Disciplines <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(Microbiology · 876 Qs)</span></span>
-            <span class="sb-plus">−</span>
-          </button>
-          <div class="sb-acc-body">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
-              <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:700; cursor:pointer;">
-                <input id="sbMicroAll" type="checkbox" checked style="accent-color:var(--accent-teal);" />
-                <span>Microbiology · Infectious Diseases (感染症)</span>
-              </label>
-              <button id="sbToggleAllBtn" type="button" class="link-btn" style="font-size:0.72rem;">Select / Clear All</button>
-            </div>
-            <div id="sbLectureList" class="sb-lec-list"></div>
-          </div>
-        </div>
-        <div class="sb-acc" data-acc="symptoms">
-          <button type="button" class="sb-acc-btn"><span>Symptoms</span><span class="sb-plus">+</span></button>
-          <div class="sb-acc-body"><div style="font-size:0.75rem; color:var(--muted);">No additional symptom banks added yet.</div></div>
-        </div>
-
-        <div class="sb-acc open" data-acc="status">
-          <button type="button" class="sb-acc-btn"><span>Question Status &amp; Source</span><span class="sb-plus">−</span></button>
-          <div class="sb-acc-body">
-            <div id="sbStatusRow" class="sb-chip-row">
-              <button type="button" class="sb-chip on" data-sb-status="all">All</button>
-              <button type="button" class="sb-chip" data-sb-status="unanswered">Unanswered</button>
-              <button type="button" class="sb-chip" data-sb-status="missed">Incorrect / Flagged</button>
-              <button type="button" class="sb-chip" data-sb-status="past">References</button>
-              <button type="button" class="sb-chip" data-sb-status="starred">Starred High-Yield</button>
-              <button type="button" class="sb-chip" data-sb-status="img">With Images</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="sb-acc open" data-acc="hammers">
-          <button type="button" class="sb-acc-btn"><span>Difficulty (Hammers)</span><span class="sb-plus">−</span></button>
-          <div class="sb-acc-body">
-            <div id="sbHammerRow" class="sb-chip-row">
-              <button type="button" class="sb-chip on" data-sb-h="1">1 Hammer</button>
-              <button type="button" class="sb-chip on" data-sb-h="2">2 Hammers</button>
-              <button type="button" class="sb-chip on" data-sb-h="3">3 Hammers</button>
-              <button type="button" class="sb-chip on" data-sb-h="4">4 Hammers</button>
-              <button type="button" class="sb-chip on" data-sb-h="5">5 Hammers</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="sb-right">
-        <div>
-          <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); margin-bottom:5px;">Session Title</div>
-          <input id="sbTitleInput" type="text" class="modal-input" style="font-family:inherit; margin-bottom:0;" placeholder="Custom session..." />
-        </div>
-
-        <div class="sb-count-card">
-          <div id="sbMatchCount" class="sb-count-num">876</div>
-          <div class="sb-count-lbl">Questions matching filters</div>
-        </div>
-
-        <div>
-          <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px;">Number of questions (preset or custom)</div>
-          <div id="sbLimitRow" class="sb-chip-row" style="align-items:center;">
-            <button type="button" class="sb-chip" data-sb-lim="10">10</button>
-            <button type="button" class="sb-chip" data-sb-lim="20">20</button>
-            <button type="button" class="sb-chip on" data-sb-lim="40">40</button>
-            <button type="button" class="sb-chip" data-sb-lim="50">50</button>
-            <button type="button" class="sb-chip" data-sb-lim="0">All</button>
-            <input id="sbCustomLimit" type="number" min="1" max="876" value="40" class="sb-num-input" title="Enter any custom question count" />
-          </div>
-        </div>
-
-        <div>
-          <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px;">Session mode</div>
-          <div id="sbModeRow" class="sb-chip-row">
-            <button type="button" class="sb-chip on" data-sb-mode="study">Study mode</button>
-            <button type="button" class="sb-chip" data-sb-mode="exam">Exam mode</button>
-          </div>
-        </div>
-
-        <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.78rem; font-weight:600; cursor:pointer;">
-          <input id="sbShuffleChk" type="checkbox" checked style="accent-color:var(--accent-teal);" />
-          <span>Shuffle question order</span>
-        </label>
-
-        <div style="margin-top:auto;">
-          <button id="sbStartBtn" type="button" class="btn-primary-full">Start Session</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
 <!-- AI ACCESS MODAL -->
 <div id="aiModal" class="modal-bg">
@@ -1270,8 +1268,9 @@ const SB_BLOCKS = [
     document.getElementById('viewQbank').classList.toggle('active', view === 'qbank');
     document.getElementById('viewSessionHistory').classList.toggle('active', view === 'session-history');
     document.getElementById('viewAnalysis').classList.toggle('active', view === 'analysis');
+    document.getElementById('viewCreateSession').classList.toggle('active', view === 'create-session');
 
-    const isQbTab = (view === 'qbank' || view === 'session-history');
+    const isQbTab = (view === 'qbank' || view === 'session-history' || view === 'create-session');
     document.querySelectorAll('[data-top-tab]').forEach(b => {
       b.classList.toggle('active', isQbTab ? b.dataset.topTab === 'qbank' : b.dataset.topTab === 'learning');
     });
@@ -2360,8 +2359,7 @@ const SB_BLOCKS = [
     }).join('');
   }
 
-  // 8. Question Bank Session Builder (Custom Count + Persistent History)
-  const sbModal = document.getElementById('sessionBuilderModal');
+  // 8. Question Bank Session Builder (Full Temporary Sub-Page inside Question Bank tab — NOT a popup!)
   const sbCustomLimit = document.getElementById('sbCustomLimit');
   let sbSelectedBlocks = new Set(SB_BLOCKS.map(b => b.id));
   let sbStatus = 'all';
@@ -2456,15 +2454,14 @@ const SB_BLOCKS = [
     const now = new Date();
     const defTitle = `Custom session · ${now.toLocaleDateString('en-US', { month:'short', day:'numeric' })}, ${now.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' })}`;
     document.getElementById('sbTitleInput').value = defTitle;
-    sbModal.classList.add('open');
+    switchView('create-session');
     renderSbLectures();
     await ensureSbBank();
     renderSbLectures();
     updateSbCount();
   }
 
-  document.getElementById('closeSessionBuilderBtn').addEventListener('click', () => sbModal.classList.remove('open'));
-  sbModal.addEventListener('click', () => sbModal.classList.remove('open'));
+  document.getElementById('closeSessionBuilderBtn').addEventListener('click', () => switchView('qbank'));
   document.querySelectorAll('.sb-acc-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const acc = btn.closest('.sb-acc');
@@ -2535,6 +2532,7 @@ const SB_BLOCKS = [
     const allSess = loadSessions();
     allSess.unshift(sessionObj);
     saveSessions(allSess);
+    switchView('qbank');
     window.location.href = `./infectious-diseases-quiz.html?v=${QUIZ_VER}#session/${encodeURIComponent(sid)}`;
   });
 
