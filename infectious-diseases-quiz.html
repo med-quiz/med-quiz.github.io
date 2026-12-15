@@ -995,7 +995,7 @@ const MATOME_CLIPS = {};
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v36');
+      const res = await fetch('./pdfs/manifest.json?v=v37');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1011,7 +1011,7 @@ const MATOME_CLIPS = {};
       LOADED_DOMAINS[domId] = true;
       return;
     }
-    const cacheKey = `med_quiz_dom_v36_${domId}`;
+    const cacheKey = `med_quiz_dom_v37_${domId}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -1021,7 +1021,7 @@ const MATOME_CLIPS = {};
       }
     } catch (_) {}
     try {
-      const res = await fetch(`./data/${domId}.json?v=v36`);
+      const res = await fetch(`./data/${domId}.json?v=v37`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const rawTxt = await res.text();
       const blocksArr = JSON.parse(rawTxt);
@@ -1883,7 +1883,7 @@ const MATOME_CLIPS = {};
         btn.addEventListener('click', () => drawPage(parseInt(btn.dataset.pg, 10)));
       });
 
-      loadPdfDocCached(r.lecId, r.info.file).then(doc => {
+      loadPdfDocCached(r.lecId, r.info.file + "?v=v37").then(doc => {
         if (seq !== pdfRenderSeq) return;
         docRef = doc;
         totalPages = doc.numPages;
@@ -3564,7 +3564,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v36`);
+        const res = await fetch(`./rag/${domId}.json?v=v37`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
