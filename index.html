@@ -733,7 +733,7 @@
         <div class="ai-page-head">
           <div>
             <div id="aiActiveChatTitle" style="font-weight:800; font-size:0.95rem;">MED-QUIZ AI Tutor</div>
-            <div style="font-size:0.72rem; color:var(--muted);">Hybrid RAG across 40 lectures, matome PDFs &amp; medical web references</div>
+            <div style="font-size:0.72rem; color:var(--muted);">Unified MED-QUIZ AI Brain (Server-Side D1 FTS5 RAG · shared with Question Bank AI Tutor)</div>
           </div>
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
             <select id="aiPageEffort" class="lang-select" style="background:var(--card); border:1px solid var(--border); border-radius:7px; padding:4px 8px; height:29px;">
@@ -1064,7 +1064,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v48';
+const QUIZ_VER = 'v49';
 
 const HUB_I18N = {
   en: {
@@ -1759,16 +1759,12 @@ const SB_BLOCKS = [
     const lc = aiPageLangSel.value;
     const lRule = lc === 'auto' ? 'Reply in the same language as the student message.' : `Reply strictly in ${HUB_I18N[lc]?.label || lc}.`;
     try {
-      await ensureHubRag();
-      const chunks = retrieveMatomeChunks(txt, 5);
-      const ragCtx = chunks.map(c => `[${c.l}]\n${String(c.t || '').slice(0, 1100)}`).join('\n\n');
-      const sourcesMeta = chunks.map(c => ({ b: c.b, p: c.p, l: c.l }));
       const next = aiPageHistory.map(m => ({ role: m.role, parts: m.parts })).concat([{ role: 'user', parts: [{ text: txt }] }]).slice(-10);
       const normQ = txt.toLowerCase().replace(/\s+/g, ' ').slice(0, 100);
-      const hubCacheKey = aiPageHistory.length === 0 ? `hub_q_v1_${lc}_${eff}_${normQ}` : '';
-      const reply = await callProxyAi(next, eff, lRule, aiPageAbort.signal, ragCtx, hubCacheKey);
-      aiPageHistory.push({ role: 'user', parts: [{ text: txt }] }, { role: 'model', parts: [{ text: reply }], sources: sourcesMeta });
-      bDiv.innerHTML = renderMd(reply) + renderRagSourcesHtml(sourcesMeta);
+      const hubCacheKey = aiPageHistory.length === 0 ? `hub_q_v2_${lc}_${eff}_${normQ}` : '';
+      const reply = await callProxyAi(next, eff, lRule, aiPageAbort.signal, '', hubCacheKey);
+      aiPageHistory.push({ role: 'user', parts: [{ text: txt }] }, { role: 'model', parts: [{ text: reply }] });
+      bDiv.innerHTML = renderMd(reply);
       saveCurrentAiChatToHistory();
       renderAiSidebar();
     } catch (e) {
