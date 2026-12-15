@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MED-QUIZ · Zero-Knowledge Account</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+<script>
+  (function () {
+    const t = localStorage.getItem('med_quiz_theme_v1') || localStorage.getItem('iuhw_quiz_hub_theme') || 'system';
+    const dark = t === 'dark' || (t === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-pref', t);
+  })();
+</script>
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #f4f4f5;
+    --surface-hover: #e4e4e7;
+    --card: #ffffff;
+    --fg: #18181b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --primary: #18181b;
+    --primary-fg: #ffffff;
+    --accent-teal: #0d9488;
+    --error: #dc2626;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #09090b;
+    --surface: #18181b;
+    --surface-hover: #27272a;
+    --card: #111113;
+    --fg: #fafafa;
+    --muted: #a1a1aa;
+    --border: #27272a;
+    --border-strong: #3f3f46;
+    --primary: #fafafa;
+    --primary-fg: #09090b;
+    --accent-teal: #2dd4bf;
+    --error: #f87171;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--fg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .top-bar {
+    position: sticky; top: 0; z-index: 30;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .top-inner {
+    max-width: 980px; margin: 0 auto; padding: 10px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand-row { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+    border-radius: 999px; border: 1px solid var(--border); background: var(--card);
+    color: var(--fg); font-size: 0.78rem; font-weight: 600; text-decoration: none;
+    transition: border-color 140ms ease;
+  }
+  .back-link:hover { border-color: var(--fg); }
+  .brand-name { font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; letter-spacing: -0.02em; }
+
+  .ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .lang-sel {
+    height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card); color: var(--fg); font-family: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+  }
+  .theme-seg {
+    display: inline-flex; padding: 2px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  }
+  .theme-seg button {
+    border: none; background: transparent; color: var(--muted); font-family: inherit;
+    font-size: 0.72rem; font-weight: 600; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+  }
+  .theme-seg button.on { background: var(--card); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  main {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 28px 16px 48px;
+  }
+  .acc-card {
+    width: 100%; max-width: 480px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 18px; padding: 26px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+  }
+  .acc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .acc-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+  .e2ee-pill {
+    font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    background: color-mix(in srgb, var(--accent-teal) 14%, transparent); color: var(--accent-teal); white-space: nowrap;
+  }
+  .acc-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
+
+  .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 11px; background: var(--surface); margin-bottom: 16px; }
+  .tab-btn {
+    flex: 1; padding: 8px 12px; border: none; border-radius: 8px; background: transparent;
+    color: var(--muted); font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.on { background: var(--card); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+  .guide-box {
+    font-size: 0.76rem; line-height: 1.55; padding: 11px 13px; border-radius: 11px;
+    background: color-mix(in srgb, var(--accent-teal) 9%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--accent-teal) 28%, var(--border));
+    color: var(--fg); margin-bottom: 16px;
+  }
+  .guide-box ul { margin: 5px 0 0 16px; }
+  .guide-box li { margin-bottom: 3px; }
+
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--fg); margin-bottom: 5px; }
+  .field .hint { font-size: 0.71rem; color: var(--muted); margin-top: 4px; }
+  .inp {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg);
+    font-family: inherit; font-size: 0.85rem; outline: none; transition: border-color 140ms ease;
+  }
+  .inp:focus { border-color: var(--accent-teal); }
+
+  .av-row { display: flex; align-items: center; gap: 14px; }
+  .zk-av-lg {
+    width: 64px; height: 64px; border-radius: 999px; overflow: hidden; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.35rem; font-weight: 800; color: #fff; background: var(--accent-teal);
+    border: 2px solid var(--border-strong);
+  }
+  .zk-av-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .swatches { display: flex; gap: 7px; flex-wrap: wrap; }
+  .swatch {
+    width: 24px; height: 24px; border-radius: 999px; border: 2px solid transparent; cursor: pointer;
+  }
+  .swatch.on { border-color: var(--fg); transform: scale(1.12); }
+
+  .btn-pri {
+    width: 100%; padding: 11px 16px; border-radius: 11px; border: none; cursor: pointer;
+    background: var(--primary); color: var(--primary-fg);
+    font-family: inherit; font-size: 0.86rem; font-weight: 700; transition: opacity 140ms ease;
+  }
+  .btn-pri:hover { opacity: 0.92; }
+  .btn-pri:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-sec {
+    padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--fg); font-family: inherit;
+    font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn-sec:hover { border-color: var(--fg); }
+
+  .msg-err { font-size: 0.78rem; color: var(--error); font-weight: 600; min-height: 20px; margin-bottom: 8px; }
+  .msg-ok { font-size: 0.78rem; color: var(--accent-teal); font-weight: 600; min-height: 20px; margin-bottom: 8px; }
+
+  footer {
+    text-align: center; padding: 14px; font-size: 0.72rem; color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="top-inner">
+    <div class="brand-row">
+      <a id="backHomeLink" href="./" class="back-link">← <span id="tBack">Back to MED-QUIZ</span></a>
+      <span class="brand-name">MED-QUIZ</span>
+    </div>
+    <div class="ctrl-row">
+      <select id="accLangSel" class="lang-sel" aria-label="Language">
+        <option value="en">English (Original)</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="zh-CN">中文 (简体)</option>
+        <option value="lo">ພາສາລາວ (Lao)</option>
+      </select>
+      <div class="theme-seg" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="light">Light</button>
+        <button type="button" data-theme-set="dark">Dark</button>
+        <button type="button" data-theme-set="system">Auto</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="acc-card">
+    <div class="acc-head">
+      <h1 id="tPageTitle" class="acc-title">Zero-Knowledge Account</h1>
+      <span class="e2ee-pill">AES-256 E2EE</span>
+    </div>
+    <p id="tPageSub" class="acc-sub">Sync your quiz progress, sessions, display name, avatar &amp; AI chats across all devices with complete anonymity.</p>
+
+    <!-- SIGNED OUT VIEW -->
+    <div id="signedOutView">
+      <div class="tabs">
+        <button id="tabLogin" type="button" class="tab-btn on">Sign In</button>
+        <button id="tabRegister" type="button" class="tab-btn">Create Account</button>
+      </div>
+
+      <div id="tPrivacyGuide" class="guide-box"></div>
+
+      <form id="authForm" autocomplete="off">
+        <div class="field">
+          <label id="tUidLbl" for="uidInput">User ID</label>
+          <input id="uidInput" class="inp" type="text" minlength="3" maxlength="48" required autocomplete="username" />
+          <div id="tUidHint" class="hint">Free choice (at least 3 characters). Hashed before leaving your browser.</div>
+        </div>
+
+        <div class="field">
+          <label id="tPwLbl" for="pwInput">Password</label>
+          <input id="pwInput" class="inp" type="password" minlength="8" maxlength="128" required autocomplete="current-password" />
+          <div id="tPwHint" class="hint">Minimum 8 characters. Used to encrypt your data locally.</div>
+        </div>
+
+        <div id="regExtraFields" style="display:none;">
+          <div class="field">
+            <label id="tNameLbl" for="nameInput">Display Name (optional)</label>
+            <input id="nameInput" class="inp" type="text" maxlength="32" />
+          </div>
+
+          <div class="field">
+            <label id="tAvLbl">Avatar (optional)</label>
+            <div class="av-row">
+              <div id="regAvPreview"></div>
+              <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+                <div id="regSwatches" class="swatches"></div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <label class="btn-sec" style="padding:5px 10px; font-size:0.74rem;">
+                    <span id="tUploadPhoto">Upload Photo</span>
+                    <input id="regAvFile" type="file" accept="image/*" style="display:none;" />
+                  </label>
+                  <button id="regAvClear" type="button" class="btn-sec" style="padding:5px 10px; font-size:0.74rem; display:none;">Remove</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="authErr" class="msg-err"></div>
+        <button id="authSubmitBtn" type="submit" class="btn-pri">Sign In &amp; Sync</button>
+      </form>
+    </div>
+
+    <!-- SIGNED IN PROFILE VIEW -->
+    <div id="signedInView" style="display:none;">
+      <div class="av-row" style="margin-bottom:16px;">
+        <div id="profAvPreview"></div>
+        <div style="flex:1; min-width:0;">
+          <div id="profNameTitle" style="font-size:1rem; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-top:3px;">
+            <span id="tSyncStatusLbl">Cloud Sync:</span> <strong id="profSyncVal" style="color:var(--accent-teal);">Synced</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="tProfNameLbl" for="profNameInput">Display Name (optional)</label>
+        <input id="profNameInput" class="inp" type="text" maxlength="32" />
+      </div>
+
+      <div class="field">
+        <label id="tProfAvLbl">Avatar Color or Photo</label>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div id="profSwatches" class="swatches"></div>
+          <div style="display:flex; gap:6px;">
+            <label class="btn-sec" style="padding:5px 10px; font-size:0.74rem;">
+              <span id="tChangePhoto">Change Photo</span>
+              <input id="profAvFile" type="file" accept="image/*" style="display:none;" />
+            </label>
+            <button id="profAvReset" type="button" class="btn-sec" style="padding:5px 10px; font-size:0.74rem;">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="profMsg" class="msg-ok"></div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:6px;">
+        <button id="profSaveBtn" type="button" class="btn-pri">Save &amp; Sync Now</button>
+        <div style="display:flex; gap:8px;">
+          <a id="profGoHomeBtn" href="./" class="btn-sec" style="flex:1;">Return to Homepage</a>
+          <button id="signOutBtn" type="button" class="btn-sec" style="color:var(--error);">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>MED-QUIZ · Zero-Knowledge End-to-End Encrypted Cloud Sync · 100% Free</footer>
+
+<script src="./zk-auth.js?v=v46"></script>
+<script>
+(function () {
+  const LANG_KEY = 'med_quiz_ui_lang_v1';
+  const THEME_KEY = 'med_quiz_theme_v1';
+
+  const I18N = {
+    en: {
+      back: 'Back to MED-QUIZ',
+      title: 'Zero-Knowledge Account',
+      sub: 'Sync your quiz progress, sessions, display name, avatar & AI chats across all devices with complete anonymity.',
+      tabLogin: 'Sign In',
+      tabReg: 'Create Account',
+      guide: `<strong>100% Anonymous &amp; End-to-End Encrypted:</strong><ul><li>No email or real name required. Your User ID is SHA-256 hashed on your device.</li><li>Your progress, display name &amp; avatar are AES-256 encrypted before syncing — <strong>even the site owner cannot see who you are or read your data</strong>.</li><li><strong>Save your password carefully:</strong> because nobody has your key, lost passwords cannot be recovered.</li><li>Limited to 1 account registration per device.</li></ul>`,
+      uidLbl: 'User ID', uidPh: 'e.g. medstudent_2026', uidHint: 'Free choice (minimum 3 characters).',
+      pwLbl: 'Password', pwPh: 'At least 8 characters', pwHint: 'Minimum 8 characters. Used to encrypt your vault locally.',
+      nameLbl: 'Display Name (optional · encrypted)', namePh: 'Optional nickname',
+      avLbl: 'Avatar (optional · encrypted)', uploadPhoto: 'Upload Photo', changePhoto: 'Change Photo', remove: 'Remove', reset: 'Reset',
+      btnLogin: 'Sign In & Sync', btnReg: 'Create Anonymous Account',
+      busyLogin: 'Unlocking Encrypted Vault...', busyReg: 'Encrypting & Creating Account...',
+      syncLbl: 'Cloud Sync:', synced: 'Synced', syncing: 'Encrypting & syncing...',
+      saveSync: 'Save & Sync Now', savedMsg: 'Profile & progress encrypted and synced!',
+      goHome: 'Return to Homepage', signOut: 'Sign Out',
+      errUid: 'User ID must be at least 3 characters.',
+      errPw: 'Password must be at least 8 characters.',
+      errDevReg: 'This device has already registered an account. Please switch to Sign In.'
+    },
+    vi: {
+      back: 'Quay lại MED-QUIZ',
+      title: 'Tài khoản Mật danh (Zero-Knowledge)',
+      sub: 'Đồng bộ tiến độ làm bài, sessions, tên hiển thị, avatar & lịch sử AI giữa mọi thiết bị với độ ẩn danh tuyệt đối.',
+      tabLogin: 'Đăng nhập',
+      tabReg: 'Tạo tài khoản',
+      guide: `<strong>Ẩn danh tuyệt đối &amp; Mã hóa đầu cuối (E2EE):</strong><ul><li>Không cần email hay tên thật. User ID được băm SHA-256 ngay trên máy bạn.</li><li>Toàn bộ tiến độ, tên hiển thị &amp; ảnh avatar được mã hóa AES-256 trước khi lưu — <strong>kể cả chủ web cũng không biết bạn là ai và không đọc được dữ liệu</strong>.</li><li><strong>Hãy ghi nhớ kỹ mật khẩu:</strong> vì không ai giữ khóa giải mã, nếu quên mật khẩu sẽ không thể khôi phục.</li><li>Mỗi thiết bị chỉ được đăng ký tối đa 1 tài khoản.</li></ul>`,
+      uidLbl: 'User ID (tự chọn)', uidPh: 'VD: med_2026', uidHint: 'Tự do đặt (tối thiểu 3 ký tự).',
+      pwLbl: 'Mật khẩu', pwPh: 'Tối thiểu 8 ký tự', pwHint: 'Tối thiểu 8 ký tự. Dùng để tạo khóa mã hóa ngay trên trình duyệt.',
+      nameLbl: 'Tên hiển thị (tùy chọn · được mã hóa)', namePh: 'Biệt danh tùy chọn',
+      avLbl: 'Ảnh đại diện / Avatar (tùy chọn · được mã hóa)', uploadPhoto: 'Tải ảnh lên', changePhoto: 'Đổi ảnh', remove: 'Gỡ ảnh', reset: 'Mặc định',
+      btnLogin: 'Đăng nhập & Đồng bộ', btnReg: 'Tạo tài khoản ẩn danh',
+      busyLogin: 'Đang giải mã & đồng bộ...', busyReg: 'Đang mã hóa & tạo tài khoản...',
+      syncLbl: 'Đồng bộ Cloud:', synced: 'Đã đồng bộ', syncing: 'Đang mã hóa & đồng bộ...',
+      saveSync: 'Lưu & Đồng bộ ngay', savedMsg: 'Đã mã hóa và đồng bộ hồ sơ & tiến độ!',
+      goHome: 'Về Trang chủ', signOut: 'Đăng xuất',
+      errUid: 'User ID phải có ít nhất 3 ký tự.',
+      errPw: 'Mật khẩu phải có ít nhất 8 ký tự.',
+      errDevReg: 'Thiết bị này đã đăng ký tài khoản rồi. Vui lòng chuyển sang tab Đăng nhập.'
+    },
+    ja: {
+      back: 'MED-QUIZ に戻る',
+      title: '匿名アカウント (Zero-Knowledge)',
+      sub: '学習進捗・セッション・表示名・アバター・AI履歴を複数端末で安全に同期します。',
+      tabLogin: 'ログイン',
+      tabReg: '新規登録',
+      guide: `<strong>完全匿名・エンドツーエンド暗号化 (E2EE):</strong><ul><li>メールアドレスや本名は不要です。User ID は端末内で SHA-256 ハッシュ化されます。</li><li>進捗・表示名・アバターはすべて端末上で AES-256 暗号化されるため、<strong>サイト管理者であっても内容や個人を特定できません</strong>。</li><li><strong>パスワードは必ず控えてください:</strong> 誰も復号鍵を持たないため、忘れると復元できません。</li><li>1端末につき1アカウントまで登録可能です。</li></ul>`,
+      uidLbl: 'ユーザーID (自由設定)', uidPh: '例: med_2026', uidHint: '3文字以上で自由に設定できます。',
+      pwLbl: 'パスワード', pwPh: '8文字以上', pwHint: '8文字以上。端末内での暗号化鍵の生成に使用されます。',
+      nameLbl: '表示名 (任意・暗号化保存)', namePh: '任意のニックネーム',
+      avLbl: 'アバター (任意・暗号化保存)', uploadPhoto: '画像をアップロード', changePhoto: '画像を変更', remove: '削除', reset: 'リセット',
+      btnLogin: 'ログインして同期', btnReg: '匿名アカウントを作成',
+      busyLogin: '復号・同期中...', busyReg: '暗号化して作成中...',
+      syncLbl: 'クラウド同期:', synced: '同期済み', syncing: '暗号化・同期中...',
+      saveSync: '保存して今すぐ同期', savedMsg: 'プロフィールと進捗を暗号化同期しました！',
+      goHome: 'ホームへ戻る', signOut: 'ログアウト',
+      errUid: 'ユーザーIDは3文字以上で入力してください。',
+      errPw: 'パスワードは8文字以上で入力してください。',
+      errDevReg: 'この端末では既にアカウント登録済みです。ログインをご利用ください。'
+    },
+    ko: {
+      back: 'MED-QUIZ로 돌아가기',
+      title: '익명 계정 (Zero-Knowledge)',
+      sub: '학습 진도, 세션, 표시 이름, 아바타, AI 대화 기록을 모든 기기에서 안전하게 동기화하세요.',
+      tabLogin: '로그인',
+      tabReg: '계정 만들기',
+      guide: `<strong>완전 익명 &amp; 종단간 암호화 (E2EE):</strong><ul><li>이메일이나 실명이 필요 없습니다. User ID는 기기에서 SHA-256 해시 처리됩니다.</li><li>모든 진도·이름·아바타는 AES-256으로 암호화되어 저장되므로 <strong>서버 관리자도 내용을 볼 수 없습니다</strong>.</li><li><strong>비밀번호를 꼭 보관하세요:</strong> 분실 시 복구할 수 없습니다.</li><li>기기당 1개의 계정만 등록할 수 있습니다.</li></ul>`,
+      uidLbl: '사용자 ID (자유 설정)', uidPh: '예: med_2026', uidHint: '3자 이상 자유롭게 입력하세요.',
+      pwLbl: '비밀번호', pwPh: '최소 8자 이상', pwHint: '최소 8자 이상. 기기 내 암호화 키 생성에 사용됩니다.',
+      nameLbl: '표시 이름 (선택 · 암호화)', namePh: '선택 닉네임',
+      avLbl: '아바타 (선택 · 암호화)', uploadPhoto: '사진 업로드', changePhoto: '사진 변경', remove: '제거', reset: '초기화',
+      btnLogin: '로그인 및 동기화', btnReg: '익명 계정 생성',
+      busyLogin: '암호화 보관함 여는 중...', busyReg: '암호화 및 계정 생성 중...',
+      syncLbl: '클라우드 동기화:', synced: '동기화됨', syncing: '암호화 및 동기화 중...',
+      saveSync: '저장 및 지금 동기화', savedMsg: '프로필과 진도가 암호화되어 동기화되었습니다!',
+      goHome: '홈으로 돌아가기', signOut: '로그아웃',
+      errUid: '사용자 ID는 3자 이상이어야 합니다.',
+      errPw: '비밀번호는 최소 8자 이상이어야 합니다.',
+      errDevReg: '이 기기에는 이미 계정이 등록되어 있습니다. 로그인해 주세요.'
+    },
+    'zh-CN': {
+      back: '返回 MED-QUIZ',
+      title: '零知识匿名账户 (Zero-Knowledge)',
+      sub: '在多台设备间安全同步你的刷题进度、练习会话、昵称、头像与 AI 聊天记录。',
+      tabLogin: '登录',
+      tabReg: '创建账户',
+      guide: `<strong>完全匿名 &amp; 端到端加密 (E2EE):</strong><ul><li>无需邮箱或真实姓名，User ID 在本地经 SHA-256 哈希后上传。</li><li>所有进度、昵称与头像均在本地使用 AES-256 加密，<strong>连网站管理员也无法识别身份或查看内容</strong>。</li><li><strong>请妥善保存密码:</strong> 因无人持有解密密钥，忘记密码将无法找回。</li><li>每台设备限注册 1 个账户。</li></ul>`,
+      uidLbl: '用户 ID (自由设置)', uidPh: '例如: med_2026', uidHint: '至少 3 个字符。',
+      pwLbl: '密码', pwPh: '至少 8 个字符', pwHint: '至少 8 个字符，用于在本地生成加密密钥。',
+      nameLbl: '显示名称 (可选 · 加密保存)', namePh: '可选昵称',
+      avLbl: '头像 (可选 · 加密保存)', uploadPhoto: '上传照片', changePhoto: '更换照片', remove: '移除', reset: '重置',
+      btnLogin: '登录并同步', btnReg: '创建匿名账户',
+      busyLogin: '正在解密并同步...', busyReg: '正在加密并创建账户...',
+      syncLbl: '云端同步:', synced: '已同步', syncing: '正在加密同步...',
+      saveSync: '保存并立即同步', savedMsg: '资料与进度已加密同步！',
+      goHome: '返回首页', signOut: '退出登录',
+      errUid: '用户 ID 至少需要 3 个字符。',
+      errPw: '密码至少需要 8 个字符。',
+      errDevReg: '此设备已注册过账户，请切换到登录。'
+    },
+    lo: {
+      back: 'ກັບຄືນ MED-QUIZ',
+      title: 'ບັນຊີນິລະນາມ (Zero-Knowledge)',
+      sub: 'ຊິງຄ໌ຄວາມຄືບໜ້າການຮຽນ, ຊື່ສະແດງ, ຮູບໂປຣໄຟລ໌ ແລະ ປະຫວັດ AI ຂ້າມອຸປະກອນຢ່າງປອດໄພ.',
+      tabLogin: 'ເຂົ້າສູ່ລະບົບ',
+      tabReg: 'ສ້າງບັນຊີໃໝ່',
+      guide: `<strong>ນິລະນາມ 100% &amp; ເຂົ້າລະຫັດ E2EE:</strong><ul><li>ບໍ່ຕ້ອງໃຊ້ອີເມວ ຫຼື ຊື່ແທ້. User ID ຖືກແຮຊ SHA-256 ໃນເຄື່ອງຂອງທ່ານ.</li><li>ຂໍ້ມູນທັງໝົດຖືກເຂົ້າລະຫັດ AES-256 ກ່ອນອັບໂຫຼດ — <strong>ແມ່ນແຕ່ເຈົ້າຂອງເວັບກໍອ່ານບໍ່ໄດ້</strong>.</li><li><strong>ກະລຸນາຈື່ລະຫັດຜ່ານໃຫ້ດີ:</strong> ຖ້າລືມຈະບໍ່ສາມາດກູ້ຄືນໄດ້.</li><li>ຈຳກັດ 1 ບັນຊີຕໍ່ 1 ອຸປະກອນ.</li></ul>`,
+      uidLbl: 'User ID (ຕັ້ງເອງໄດ້)', uidPh: 'ເຊັ່ນ: med_2026', uidHint: 'ຢ່າງໜ້ອຍ 3 ຕົວອັກສອນ.',
+      pwLbl: 'ລະຫັດຜ່ານ', pwPh: 'ຢ່າງໜ້ອຍ 8 ຕົວອັກສອນ', pwHint: 'ຢ່າງໜ້ອຍ 8 ຕົວອັກສອນ.',
+      nameLbl: 'ຊື່ສະແດງ (ທາງເລືອກ · ເຂົ້າລະຫັດ)', namePh: 'ຊື່ຫຼິ້ນ (ທາງເລືອກ)',
+      avLbl: 'ຮູບໂປຣໄຟລ໌ (ທາງເລືອກ · ເຂົ້າລະຫັດ)', uploadPhoto: 'ອັບໂຫຼດຮູບ', changePhoto: 'ປ່ຽນຮູບ', remove: 'ລຶບ', reset: 'ຄ່າເລີ່ມຕົ້ນ',
+      btnLogin: 'ເຂົ້າສູ່ລະບົບ & ຊິງຄ໌', btnReg: 'ສ້າງບັນຊີນິລະນາມ',
+      busyLogin: 'ກຳລັງຖອດລະຫັດ...', busyReg: 'ກຳລັງສ້າງບັນຊີ...',
+      syncLbl: 'ສະຖານະຊິງຄ໌:', synced: 'ຊິງຄ໌ແລ້ວ', syncing: 'ກຳລັງຊິງຄ໌...',
+      saveSync: 'ບັນທຶກ & ຊິງຄ໌ທັນທີ', savedMsg: 'ບັນທຶກ ແລະ ຊິງຄ໌ຂໍ້ມູນສຳເລັດແລ້ວ!',
+      goHome: 'ກັບໄປໜ້າຫຼັກ', signOut: 'ອອກຈາກລະບົບ',
+      errUid: 'User ID ຕ້ອງມີຢ່າງໜ້ອຍ 3 ຕົວອັກສອນ.',
+      errPw: 'ລະຫັດຜ່ານຕ້ອງມີຢ່າງໜ້ອຍ 8 ຕົວອັກສອນ.',
+      errDevReg: 'ອຸປະກອນນີ້ໄດ້ລົງທະບຽນບັນຊີແລ້ວ. ກະລຸນາເຂົ້າສູ່ລະບົບ.'
+    }
+  };
+
+  let curLang = localStorage.getItem(LANG_KEY) || 'en';
+  if (!I18N[curLang]) curLang = 'en';
+  let mode = 'login';
+
+  const ZK = window.MED_QUIZ_ZK;
+  let regColor = ZK.AVATAR_COLORS[1], regDataUrl = '';
+  let profColor = ZK.AVATAR_COLORS[1], profDataUrl = '';
+
+  function applyTheme(pref) {
+    if (pref !== 'light' && pref !== 'dark' && pref !== 'system') pref = 'system';
+    const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const isDark = pref === 'dark' || (pref === 'system' && mq && mq.matches);
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-pref', pref);
+    try {
+      localStorage.setItem(THEME_KEY, pref);
+      localStorage.setItem('iuhw_quiz_hub_theme', pref);
+      localStorage.setItem('iuhw_id_quiz_theme', pref);
+    } catch (_) {}
+    document.querySelectorAll('[data-theme-set]').forEach(b => b.classList.toggle('on', b.dataset.themeSet === pref));
+  }
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeSet)));
+  applyTheme(localStorage.getItem(THEME_KEY) || 'system');
+
+  function applyLang(lc) {
+    curLang = I18N[lc] ? lc : 'en';
+    try { localStorage.setItem(LANG_KEY, curLang); } catch (_) {}
+    const sel = document.getElementById('accLangSel');
+    if (sel) sel.value = curLang;
+    const t = I18N[curLang];
+    document.getElementById('tBack').textContent = t.back;
+    document.getElementById('tPageTitle').textContent = t.title;
+    document.getElementById('tPageSub').textContent = t.sub;
+    document.getElementById('tabLogin').textContent = t.tabLogin;
+    document.getElementById('tabRegister').textContent = t.tabReg;
+    document.getElementById('tPrivacyGuide').innerHTML = t.guide;
+    document.getElementById('tUidLbl').textContent = t.uidLbl;
+    document.getElementById('uidInput').placeholder = t.uidPh;
+    document.getElementById('tUidHint').textContent = t.uidHint;
+    document.getElementById('tPwLbl').textContent = t.pwLbl;
+    document.getElementById('pwInput').placeholder = t.pwPh;
+    document.getElementById('tPwHint').textContent = t.pwHint;
+    document.getElementById('tNameLbl').textContent = t.nameLbl;
+    document.getElementById('nameInput').placeholder = t.namePh;
+    document.getElementById('tAvLbl').textContent = t.avLbl;
+    document.getElementById('tUploadPhoto').textContent = t.uploadPhoto;
+    document.getElementById('regAvClear').textContent = t.remove;
+    document.getElementById('tProfNameLbl').textContent = t.nameLbl;
+    document.getElementById('profNameInput').placeholder = t.namePh;
+    document.getElementById('tProfAvLbl').textContent = t.avLbl;
+    document.getElementById('tChangePhoto').textContent = t.changePhoto;
+    document.getElementById('profAvReset').textContent = t.reset;
+    document.getElementById('tSyncStatusLbl').textContent = t.syncLbl;
+    document.getElementById('profSyncVal').textContent = t.synced;
+    document.getElementById('profSaveBtn').textContent = t.saveSync;
+    document.getElementById('profGoHomeBtn').textContent = t.goHome;
+    document.getElementById('signOutBtn').textContent = t.signOut;
+    document.getElementById('authSubmitBtn').textContent = mode === 'register' ? t.btnReg : t.btnLogin;
+  }
+
+  document.getElementById('accLangSel').addEventListener('change', e => applyLang(e.target.value));
+
+  function renderSwatches(id, active, onPick) {
+    const el = document.getElementById(id);
+    el.innerHTML = ZK.AVATAR_COLORS.map(c => `<button type="button" class="swatch ${c === active ? 'on' : ''}" data-c="${c}" style="background:${c};"></button>`).join('');
+    el.querySelectorAll('.swatch').forEach(b => b.addEventListener('click', () => onPick(b.dataset.c)));
+  }
+
+  function refreshRegAv() {
+    const p = { displayName: document.getElementById('nameInput').value, avatarColor: regColor, avatarDataUrl: regDataUrl };
+    document.getElementById('regAvPreview').innerHTML = ZK.renderAvatarHtml(p, 'zk-av-lg');
+    document.getElementById('regAvClear').style.display = regDataUrl ? 'inline-flex' : 'none';
+    renderSwatches('regSwatches', regColor, c => { regColor = c; regDataUrl = ''; refreshRegAv(); });
+  }
+
+  function refreshProfAv() {
+    const p = { displayName: document.getElementById('profNameInput').value, avatarColor: profColor, avatarDataUrl: profDataUrl };
+    document.getElementById('profAvPreview').innerHTML = ZK.renderAvatarHtml(p, 'zk-av-lg');
+    document.getElementById('profNameTitle').textContent = (p.displayName || '').trim() || 'Anonymous';
+    renderSwatches('profSwatches', profColor, c => { profColor = c; profDataUrl = ''; refreshProfAv(); });
+  }
+
+  function setMode(m) {
+    mode = m;
+    const t = I18N[curLang];
+    document.getElementById('tabLogin').classList.toggle('on', m === 'login');
+    document.getElementById('tabRegister').classList.toggle('on', m === 'register');
+    document.getElementById('regExtraFields').style.display = m === 'register' ? 'block' : 'none';
+    document.getElementById('pwInput').setAttribute('autocomplete', m === 'register' ? 'new-password' : 'current-password');
+    document.getElementById('authSubmitBtn').textContent = m === 'register' ? t.btnReg : t.btnLogin;
+    document.getElementById('authErr').textContent = '';
+    if (m === 'register') refreshRegAv();
+  }
+
+  document.getElementById('tabLogin').addEventListener('click', () => setMode('login'));
+  document.getElementById('tabRegister').addEventListener('click', async () => {
+    setMode('register');
+    if (await ZK.isDeviceRegisteredLocal()) {
+      document.getElementById('authErr').textContent = I18N[curLang].errDevReg;
+    }
+  });
+  document.getElementById('nameInput').addEventListener('input', refreshRegAv);
+  document.getElementById('profNameInput').addEventListener('input', refreshProfAv);
+
+  document.getElementById('regAvFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    try { regDataUrl = await ZK.compressAvatarFile(f); refreshRegAv(); } catch (err) { document.getElementById('authErr').textContent = err.message; }
+  });
+  document.getElementById('regAvClear').addEventListener('click', () => { regDataUrl = ''; refreshRegAv(); });
+
+  document.getElementById('profAvFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    try { profDataUrl = await ZK.compressAvatarFile(f); refreshProfAv(); } catch (err) { document.getElementById('profMsg').textContent = err.message; }
+  });
+  document.getElementById('profAvReset').addEventListener('click', () => { profDataUrl = ''; refreshProfAv(); });
+
+  document.getElementById('authForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const t = I18N[curLang];
+    const errEl = document.getElementById('authErr');
+    const btn = document.getElementById('authSubmitBtn');
+    errEl.textContent = '';
+
+    const uid = document.getElementById('uidInput').value.trim();
+    const pw = document.getElementById('pwInput').value;
+    if (uid.length < 3) { errEl.textContent = t.errUid; return; }
+    if (pw.length < 8) { errEl.textContent = t.errPw; return; }
+    if (mode === 'register' && (await ZK.isDeviceRegisteredLocal())) {
+      errEl.textContent = t.errDevReg;
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = mode === 'register' ? t.busyReg : t.busyLogin;
+    try {
+      const { uidHash, authKey, encKey, encJwk } = await ZK.deriveZkKeys(uid, pw);
+      if (mode === 'register') {
+        const deviceHash = await ZK.computeDeviceHash();
+        const profile = {
+          displayName: document.getElementById('nameInput').value.trim(),
+          avatarColor: regColor,
+          avatarDataUrl: regDataUrl
+        };
+        const vaultObj = ZK.collectLocalVaultPayload(profile);
+        const { vaultIv, vaultCt } = await ZK.encryptVault(vaultObj, encKey);
+        const res = await fetch(ZK.PROXY_BASE + '/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uidHash, authKey, deviceHash, vaultIv, vaultCt })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        await ZK.markDeviceRegisteredLocal();
+        ZK.saveZkSession({ token: data.token, encJwk, profile, lastSyncedAt: data.updatedAt || Date.now() });
+        window.location.href = './';
+      } else {
+        const res = await fetch(ZK.PROXY_BASE + '/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uidHash, authKey })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        let profile = { displayName: '', avatarColor: ZK.AVATAR_COLORS[1], avatarDataUrl: '' };
+        if (data.vaultIv && data.vaultCt) {
+          const vault = await ZK.decryptVault(data.vaultIv, data.vaultCt, encKey);
+          if (vault && vault.profile) profile = vault.profile;
+          ZK.applyVaultToLocal(vault);
+        }
+        ZK.saveZkSession({ token: data.token, encJwk, profile, lastSyncedAt: data.updatedAt || Date.now() });
+        window.location.href = './';
+      }
+    } catch (err) {
+      errEl.textContent = err.message || String(err);
+      btn.disabled = false;
+      btn.textContent = mode === 'register' ? t.btnReg : t.btnLogin;
+    }
+  });
+
+  document.getElementById('profSaveBtn').addEventListener('click', async () => {
+    const t = I18N[curLang];
+    const btn = document.getElementById('profSaveBtn');
+    const msg = document.getElementById('profMsg');
+    btn.disabled = true;
+    msg.textContent = t.syncing;
+    const profile = {
+      displayName: document.getElementById('profNameInput').value.trim(),
+      avatarColor: profColor,
+      avatarDataUrl: profDataUrl
+    };
+    const r = await ZK.pushEncryptedVaultNow(profile);
+    btn.disabled = false;
+    msg.textContent = r.ok ? t.savedMsg : ('Error: ' + (r.error || 'unknown'));
+  });
+
+  document.getElementById('signOutBtn').addEventListener('click', () => {
+    ZK.saveZkSession(null);
+    renderView();
+  });
+
+  function renderView() {
+    const sess = ZK.loadZkSession();
+    const outV = document.getElementById('signedOutView');
+    const inV = document.getElementById('signedInView');
+    if (sess && sess.token) {
+      outV.style.display = 'none';
+      inV.style.display = 'block';
+      const p = sess.profile || {};
+      document.getElementById('profNameInput').value = p.displayName || '';
+      profColor = p.avatarColor || ZK.AVATAR_COLORS[1];
+      profDataUrl = p.avatarDataUrl || '';
+      document.getElementById('profMsg').textContent = '';
+      refreshProfAv();
+    } else {
+      outV.style.display = 'block';
+      inV.style.display = 'none';
+      setMode('login');
+    }
+  }
+
+  applyLang(curLang);
+  renderView();
+})();
+</script>
+</body>
+</html>
