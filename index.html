@@ -557,7 +557,18 @@
   .sb-plus { width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.85rem; color: var(--fg); flex-shrink: 0; }
   .sb-acc-body { padding: 0 13px 12px; border-top: 1px solid var(--border); display: none; }
   .sb-acc.open .sb-acc-body { display: block; padding-top: 10px; }
-  .sb-lec-list { display: grid; grid-template-columns: 1fr; gap: 5px; max-height: 210px; overflow-y: auto; margin-top: 8px; padding-right: 4px; }
+  .sb-lec-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; margin-top: 8px; padding-right: 4px; }
+  .sb-tree-node { border: 1px solid var(--border); border-radius: 9px; background: var(--surface); overflow: hidden; }
+  .sb-tree-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; font-size: 0.78rem; font-weight: 700; color: var(--fg); }
+  .sb-tree-toggle { border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 0.76rem; padding: 2px 5px; border-radius: 5px; display: inline-flex; align-items: center; gap: 5px; font-family: inherit; font-weight: 700; }
+  .sb-tree-toggle:hover { background: var(--surface-hover); color: var(--fg); }
+  .sb-tree-body { padding: 6px 10px 9px 18px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+  .sb-tree-body.collapsed { display: none; }
+  .sb-dom-group { border: 1px solid var(--border); border-radius: 9px; background: var(--card); overflow: hidden; }
+  .sb-dom-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: var(--surface); cursor: pointer; user-select: none; }
+  .sb-dom-head:hover { background: var(--surface-hover); }
+  .sb-dom-body { padding: 6px 8px 8px 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+  .sb-dom-body.collapsed { display: none; }
   .sb-chk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.76rem; padding: 5px 8px; border-radius: 7px; cursor: pointer; background: var(--surface); border: 1px solid transparent; }
   .sb-chk-row:hover { border-color: var(--border-strong); }
   .sb-chk-row input { accent-color: var(--accent-teal); cursor: pointer; }
@@ -858,20 +869,42 @@
         <div class="sb-left">
           <div class="sb-acc open" data-acc="exams">
             <button type="button" class="sb-acc-btn">
-              <span>Years &amp; Cohorts <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(1年–6年 · 1年 / 10期)</span></span>
+              <span>Years &amp; Cohorts <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(1年–6年 · 1年 &rsaquo; 10期)</span></span>
               <span class="sb-plus">−</span>
             </button>
             <div class="sb-acc-body">
-              <div style="display:flex; flex-direction:column; gap:6px; font-size:0.76rem;">
-                <div style="padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface);">
-                  <div style="font-weight:800; color:var(--fg); margin-bottom:4px;">1年</div>
-                  <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 6px; border-radius:6px; background:var(--card); border:1px solid var(--border); cursor:pointer;">
-                    <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:var(--fg);">
-                      <input type="checkbox" checked disabled style="accent-color:var(--accent-teal);" />
-                      <span>10期 · Infectious Diseases (感染症 · L01–L44)</span>
+              <div style="display:flex; flex-direction:column; gap:8px; font-size:0.76rem;">
+                <!-- 1年 -->
+                <div class="sb-tree-node">
+                  <div class="sb-tree-head">
+                    <span style="display:inline-flex; align-items:center; gap:7px;">
+                      <input id="sbYear1Chk" type="checkbox" checked style="accent-color:var(--accent-teal); cursor:pointer;" />
+                      <button type="button" class="sb-tree-toggle" data-tree-toggle="sbYear1Body"><span>▾</span><span style="color:var(--fg);">1年</span></button>
                     </span>
-                    <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700;">876 Qs</span>
-                  </label>
+                    <span id="sbYear1Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">876 Qs</span>
+                  </div>
+                  <div id="sbYear1Body" class="sb-tree-body">
+                    <!-- 10期 inside 1年 -->
+                    <div class="sb-tree-node" style="background:var(--card);">
+                      <div class="sb-tree-head">
+                        <span style="display:inline-flex; align-items:center; gap:7px;">
+                          <input id="sbCohort10Chk" type="checkbox" checked style="accent-color:var(--accent-teal); cursor:pointer;" />
+                          <button type="button" class="sb-tree-toggle" data-tree-toggle="sbCohort10Body"><span>▾</span><span style="color:var(--fg);">10期</span></button>
+                        </span>
+                        <span id="sbCohort10Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">876 Qs</span>
+                      </div>
+                      <div id="sbCohort10Body" class="sb-tree-body" style="background:var(--surface);">
+                        <!-- Infectious Diseases inside 10期 -->
+                        <label class="sb-chk-row" style="background:var(--card); border-color:var(--border);">
+                          <span style="display:inline-flex; align-items:center; gap:7px; font-weight:700; color:var(--fg);">
+                            <input id="sbIdCourseChk" type="checkbox" checked style="accent-color:var(--accent-teal);" />
+                            <span>Infectious Diseases (感染症 · L01–L44)</span>
+                          </span>
+                          <span id="sbIdCourseCount" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700;">876 Qs</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:5px;">
                   <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">2年 · Coming soon</span>
@@ -2428,26 +2461,142 @@ const SB_BLOCKS = [
     startBtn.textContent = matched.length === 0 ? 'No matching questions' : `Start Session (${effN} Qs)`;
   }
 
+  const SB_DOMAIN_GROUPS = [
+    { id:'overview', title:'01 Overview of Infectious Diseases', blocks:['L01','L02','L03'] },
+    { id:'bacterial', title:'02 Bacterial Infections', blocks:['L04','L05','L06','L13','L15','L16','L36','L37'] },
+    { id:'parasitic', title:'03 Parasitic Infections', blocks:['L07','L08','L24'] },
+    { id:'viral', title:'04 Viral Infections', blocks:['L11','L14','L30','L31','L35','L44'] },
+    { id:'fungal', title:'05 Fungal Infections', blocks:['L34','L39'] },
+    { id:'syndrome', title:'06 Organ-System Clinical Syndromes', blocks:['L09','L12','L19','L20','L23','L28','L33','L38','L40'] },
+    { id:'stewardship', title:'07 Antimicrobials, Vaccines, Travel & HAI', blocks:['L17','L18','L27','L29','L32','L41'] }
+  ];
+  const sbCollapsedDomains = new Set(['bacterial','parasitic','viral','fungal','syndrome','stewardship']);
+
+  function syncHierarchyCheckboxes() {
+    const total = SB_BLOCKS.length;
+    const sel = sbSelectedBlocks.size;
+    const isAll = sel === total;
+    const isPart = sel > 0 && sel < total;
+    ['sbMicroAll', 'sbYear1Chk', 'sbCohort10Chk', 'sbIdCourseChk'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.checked = isAll;
+      el.indeterminate = isPart;
+    });
+    const matched = sbAllBankCache ? getMatchingPool().length : 876;
+    ['sbYear1Count', 'sbCohort10Count', 'sbIdCourseCount'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = `${matched} Qs`;
+    });
+  }
+
+  function toggleAllIdBlocks(checked) {
+    sbSelectedBlocks = checked ? new Set(SB_BLOCKS.map(b => b.id)) : new Set();
+    renderSbLectures();
+    updateSbCount();
+    syncHierarchyCheckboxes();
+  }
+
+  ['sbYear1Chk', 'sbCohort10Chk', 'sbIdCourseChk'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', () => toggleAllIdBlocks(el.checked));
+  });
+  document.querySelectorAll('[data-tree-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.treeToggle);
+      if (!target) return;
+      const collapsed = target.classList.toggle('collapsed');
+      const arrow = btn.querySelector('span');
+      if (arrow) arrow.textContent = collapsed ? '▸' : '▾';
+    });
+  });
+
   function renderSbLectures() {
     const list = document.getElementById('sbLectureList');
     const countsByBlk = {};
     if (sbAllBankCache) sbAllBankCache.forEach(q => { countsByBlk[q._blockId] = (countsByBlk[q._blockId] || 0) + 1; });
-    list.innerHTML = SB_BLOCKS.map(b => `
-      <label class="sb-chk-row">
-        <span style="display:inline-flex; align-items:center; gap:7px; min-width:0;">
-          <input type="checkbox" value="${b.id}" ${sbSelectedBlocks.has(b.id) ? 'checked' : ''} />
-          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(b.t)}</span>
-        </span>
-        <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted); flex-shrink:0;">${countsByBlk[b.id] || ''}</span>
-      </label>`).join('');
-    list.querySelectorAll('input[type="checkbox"]').forEach(chk => {
-      chk.addEventListener('change', () => {
-        if (chk.checked) sbSelectedBlocks.add(chk.value);
-        else sbSelectedBlocks.delete(chk.value);
-        document.getElementById('sbMicroAll').checked = sbSelectedBlocks.size === SB_BLOCKS.length;
-        updateSbCount();
+    const blkMetaMap = new Map(SB_BLOCKS.map(b => [b.id, b]));
+
+    list.innerHTML = SB_DOMAIN_GROUPS.map(dom => {
+      const domSelCnt = dom.blocks.filter(id => sbSelectedBlocks.has(id)).length;
+      const domAll = domSelCnt === dom.blocks.length;
+      const domTotalQs = dom.blocks.reduce((s, id) => s + (countsByBlk[id] || 0), 0);
+      const isCollapsed = sbCollapsedDomains.has(dom.id);
+      const lecRows = dom.blocks.map(bid => {
+        const b = blkMetaMap.get(bid);
+        if (!b) return '';
+        return `
+          <label class="sb-chk-row">
+            <span style="display:inline-flex; align-items:center; gap:7px; min-width:0;">
+              <input type="checkbox" data-sb-lec="${b.id}" ${sbSelectedBlocks.has(b.id) ? 'checked' : ''} />
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(b.t)}</span>
+            </span>
+            <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted); flex-shrink:0;">${countsByBlk[b.id] || ''}</span>
+          </label>`;
+      }).join('');
+
+      return `
+        <div class="sb-dom-group" data-sb-dom-wrap="${dom.id}">
+          <div class="sb-dom-head" data-sb-dom-toggle="${dom.id}">
+            <span style="display:inline-flex; align-items:center; gap:7px; min-width:0;">
+              <input type="checkbox" data-sb-dom-chk="${dom.id}" ${domAll ? 'checked' : ''} style="accent-color:var(--accent-teal); cursor:pointer;" />
+              <span class="sb-dom-arrow" style="color:var(--muted); font-size:0.72rem; width:10px;">${isCollapsed ? '▸' : '▾'}</span>
+              <span style="font-size:0.76rem; font-weight:700; color:var(--fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(dom.title)}</span>
+            </span>
+            <span style="font-family:var(--font-mono); font-size:0.68rem; color:var(--muted); flex-shrink:0;">${domSelCnt}/${dom.blocks.length}${domTotalQs ? ` · ${domTotalQs}Q` : ''}</span>
+          </div>
+          <div class="sb-dom-body ${isCollapsed ? 'collapsed' : ''}" data-sb-dom-body="${dom.id}">
+            ${lecRows}
+          </div>
+        </div>`;
+    }).join('');
+
+    // Set indeterminate state on partially selected domain checkboxes
+    SB_DOMAIN_GROUPS.forEach(dom => {
+      const chk = list.querySelector(`[data-sb-dom-chk="${dom.id}"]`);
+      if (!chk) return;
+      const cnt = dom.blocks.filter(id => sbSelectedBlocks.has(id)).length;
+      chk.indeterminate = cnt > 0 && cnt < dom.blocks.length;
+    });
+
+    // Domain collapse/expand click
+    list.querySelectorAll('[data-sb-dom-toggle]').forEach(head => {
+      head.addEventListener('click', e => {
+        if (e.target.tagName === 'INPUT') return;
+        const domId = head.dataset.sbDomToggle;
+        if (sbCollapsedDomains.has(domId)) sbCollapsedDomains.delete(domId);
+        else sbCollapsedDomains.add(domId);
+        const body = list.querySelector(`[data-sb-dom-body="${domId}"]`);
+        const arrow = head.querySelector('.sb-dom-arrow');
+        if (body) body.classList.toggle('collapsed', sbCollapsedDomains.has(domId));
+        if (arrow) arrow.textContent = sbCollapsedDomains.has(domId) ? '▸' : '▾';
       });
     });
+
+    // Domain-level checkbox
+    list.querySelectorAll('[data-sb-dom-chk]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const dom = SB_DOMAIN_GROUPS.find(d => d.id === chk.dataset.sbDomChk);
+        if (!dom) return;
+        dom.blocks.forEach(bid => { if (chk.checked) sbSelectedBlocks.add(bid); else sbSelectedBlocks.delete(bid); });
+        renderSbLectures();
+        updateSbCount();
+        syncHierarchyCheckboxes();
+      });
+    });
+
+    // Individual lecture checkbox
+    list.querySelectorAll('[data-sb-lec]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        if (chk.checked) sbSelectedBlocks.add(chk.dataset.sbLec);
+        else sbSelectedBlocks.delete(chk.dataset.sbLec);
+        renderSbLectures();
+        updateSbCount();
+        syncHierarchyCheckboxes();
+      });
+    });
+
+    syncHierarchyCheckboxes();
   }
 
   async function openSessionBuilder() {
@@ -2470,16 +2619,8 @@ const SB_BLOCKS = [
       if (p) p.textContent = acc.classList.contains('open') ? '−' : '+';
     });
   });
-  document.getElementById('sbMicroAll').addEventListener('change', e => {
-    sbSelectedBlocks = e.target.checked ? new Set(SB_BLOCKS.map(b => b.id)) : new Set();
-    renderSbLectures(); updateSbCount();
-  });
-  document.getElementById('sbToggleAllBtn').addEventListener('click', () => {
-    const allOn = sbSelectedBlocks.size === SB_BLOCKS.length;
-    sbSelectedBlocks = allOn ? new Set() : new Set(SB_BLOCKS.map(b => b.id));
-    document.getElementById('sbMicroAll').checked = !allOn;
-    renderSbLectures(); updateSbCount();
-  });
+  document.getElementById('sbMicroAll').addEventListener('change', e => toggleAllIdBlocks(e.target.checked));
+  document.getElementById('sbToggleAllBtn').addEventListener('click', () => toggleAllIdBlocks(sbSelectedBlocks.size !== SB_BLOCKS.length));
   document.querySelectorAll('[data-sb-status]').forEach(btn => btn.addEventListener('click', () => {
     sbStatus = btn.dataset.sbStatus;
     document.querySelectorAll('[data-sb-status]').forEach(b => b.classList.toggle('on', b === btn));
