@@ -230,6 +230,11 @@
 
         <div id="regExtraFields" style="display:none;">
           <div class="field">
+            <label id="tPwConfirmLbl" for="pwConfirmInput">Confirm Password</label>
+            <input id="pwConfirmInput" class="inp" type="password" minlength="8" maxlength="128" autocomplete="new-password" />
+          </div>
+
+          <div class="field">
             <label id="tNameLbl" for="nameInput">Display Name (optional)</label>
             <input id="nameInput" class="inp" type="text" maxlength="32" />
           </div>
@@ -318,6 +323,8 @@
       guide: `<strong>100% Anonymous &amp; End-to-End Encrypted:</strong><ul><li>No email or real name required. Your User ID is SHA-256 hashed on your device.</li><li>Your progress, display name &amp; avatar are AES-256 encrypted before syncing — <strong>even the site owner cannot see who you are or read your data</strong>.</li><li><strong>Save your password carefully:</strong> because nobody has your key, lost passwords cannot be recovered.</li><li>Limited to 1 account registration per device.</li></ul>`,
       uidLbl: 'User ID', uidPh: 'e.g. medstudent_2026', uidHint: 'Free choice (minimum 3 characters).',
       pwLbl: 'Password', pwPh: 'At least 8 characters', pwHint: 'Minimum 8 characters. Used to encrypt your vault locally.',
+      pwConfirmLbl: 'Confirm Password', pwConfirmPh: 'Re-enter your password',
+      errPwMismatch: 'Passwords do not match. Please re-enter carefully.',
       nameLbl: 'Display Name (optional · encrypted)', namePh: 'Optional nickname',
       avLbl: 'Avatar (optional · encrypted)', uploadPhoto: 'Upload Photo', changePhoto: 'Change Photo', remove: 'Remove', reset: 'Reset',
       btnLogin: 'Sign In & Sync', btnReg: 'Create Anonymous Account',
@@ -338,6 +345,8 @@
       guide: `<strong>Ẩn danh tuyệt đối &amp; Mã hóa đầu cuối (E2EE):</strong><ul><li>Không cần email hay tên thật. User ID được băm SHA-256 ngay trên máy bạn.</li><li>Toàn bộ tiến độ, tên hiển thị &amp; ảnh avatar được mã hóa AES-256 trước khi lưu — <strong>kể cả chủ web cũng không biết bạn là ai và không đọc được dữ liệu</strong>.</li><li><strong>Hãy ghi nhớ kỹ mật khẩu:</strong> vì không ai giữ khóa giải mã, nếu quên mật khẩu sẽ không thể khôi phục.</li><li>Mỗi thiết bị chỉ được đăng ký tối đa 1 tài khoản.</li></ul>`,
       uidLbl: 'User ID (tự chọn)', uidPh: 'VD: med_2026', uidHint: 'Tự do đặt (tối thiểu 3 ký tự).',
       pwLbl: 'Mật khẩu', pwPh: 'Tối thiểu 8 ký tự', pwHint: 'Tối thiểu 8 ký tự. Dùng để tạo khóa mã hóa ngay trên trình duyệt.',
+      pwConfirmLbl: 'Xác nhận mật khẩu', pwConfirmPh: 'Nhập lại mật khẩu',
+      errPwMismatch: 'Mật khẩu nhập lại không khớp. Vui lòng kiểm tra kỹ.',
       nameLbl: 'Tên hiển thị (tùy chọn · được mã hóa)', namePh: 'Biệt danh tùy chọn',
       avLbl: 'Ảnh đại diện / Avatar (tùy chọn · được mã hóa)', uploadPhoto: 'Tải ảnh lên', changePhoto: 'Đổi ảnh', remove: 'Gỡ ảnh', reset: 'Mặc định',
       btnLogin: 'Đăng nhập & Đồng bộ', btnReg: 'Tạo tài khoản ẩn danh',
@@ -358,6 +367,8 @@
       guide: `<strong>完全匿名・エンドツーエンド暗号化 (E2EE):</strong><ul><li>メールアドレスや本名は不要です。User ID は端末内で SHA-256 ハッシュ化されます。</li><li>進捗・表示名・アバターはすべて端末上で AES-256 暗号化されるため、<strong>サイト管理者であっても内容や個人を特定できません</strong>。</li><li><strong>パスワードは必ず控えてください:</strong> 誰も復号鍵を持たないため、忘れると復元できません。</li><li>1端末につき1アカウントまで登録可能です。</li></ul>`,
       uidLbl: 'ユーザーID (自由設定)', uidPh: '例: med_2026', uidHint: '3文字以上で自由に設定できます。',
       pwLbl: 'パスワード', pwPh: '8文字以上', pwHint: '8文字以上。端末内での暗号化鍵の生成に使用されます。',
+      pwConfirmLbl: 'パスワード (確認)', pwConfirmPh: 'パスワードを再入力',
+      errPwMismatch: 'パスワードが一致しません。もう一度確認してください。',
       nameLbl: '表示名 (任意・暗号化保存)', namePh: '任意のニックネーム',
       avLbl: 'アバター (任意・暗号化保存)', uploadPhoto: '画像をアップロード', changePhoto: '画像を変更', remove: '削除', reset: 'リセット',
       btnLogin: 'ログインして同期', btnReg: '匿名アカウントを作成',
@@ -378,6 +389,8 @@
       guide: `<strong>완전 익명 &amp; 종단간 암호화 (E2EE):</strong><ul><li>이메일이나 실명이 필요 없습니다. User ID는 기기에서 SHA-256 해시 처리됩니다.</li><li>모든 진도·이름·아바타는 AES-256으로 암호화되어 저장되므로 <strong>서버 관리자도 내용을 볼 수 없습니다</strong>.</li><li><strong>비밀번호를 꼭 보관하세요:</strong> 분실 시 복구할 수 없습니다.</li><li>기기당 1개의 계정만 등록할 수 있습니다.</li></ul>`,
       uidLbl: '사용자 ID (자유 설정)', uidPh: '예: med_2026', uidHint: '3자 이상 자유롭게 입력하세요.',
       pwLbl: '비밀번호', pwPh: '최소 8자 이상', pwHint: '최소 8자 이상. 기기 내 암호화 키 생성에 사용됩니다.',
+      pwConfirmLbl: '비밀번호 확인', pwConfirmPh: '비밀번호 다시 입력',
+      errPwMismatch: '비밀번호가 일치하지 않습니다. 다시 확인해 주세요.',
       nameLbl: '표시 이름 (선택 · 암호화)', namePh: '선택 닉네임',
       avLbl: '아바타 (선택 · 암호화)', uploadPhoto: '사진 업로드', changePhoto: '사진 변경', remove: '제거', reset: '초기화',
       btnLogin: '로그인 및 동기화', btnReg: '익명 계정 생성',
@@ -398,6 +411,8 @@
       guide: `<strong>完全匿名 &amp; 端到端加密 (E2EE):</strong><ul><li>无需邮箱或真实姓名，User ID 在本地经 SHA-256 哈希后上传。</li><li>所有进度、昵称与头像均在本地使用 AES-256 加密，<strong>连网站管理员也无法识别身份或查看内容</strong>。</li><li><strong>请妥善保存密码:</strong> 因无人持有解密密钥，忘记密码将无法找回。</li><li>每台设备限注册 1 个账户。</li></ul>`,
       uidLbl: '用户 ID (自由设置)', uidPh: '例如: med_2026', uidHint: '至少 3 个字符。',
       pwLbl: '密码', pwPh: '至少 8 个字符', pwHint: '至少 8 个字符，用于在本地生成加密密钥。',
+      pwConfirmLbl: '确认密码', pwConfirmPh: '再次输入密码',
+      errPwMismatch: '两次输入的密码不一致，请仔细核对。',
       nameLbl: '显示名称 (可选 · 加密保存)', namePh: '可选昵称',
       avLbl: '头像 (可选 · 加密保存)', uploadPhoto: '上传照片', changePhoto: '更换照片', remove: '移除', reset: '重置',
       btnLogin: '登录并同步', btnReg: '创建匿名账户',
@@ -418,6 +433,8 @@
       guide: `<strong>ນິລະນາມ 100% &amp; ເຂົ້າລະຫັດ E2EE:</strong><ul><li>ບໍ່ຕ້ອງໃຊ້ອີເມວ ຫຼື ຊື່ແທ້. User ID ຖືກແຮຊ SHA-256 ໃນເຄື່ອງຂອງທ່ານ.</li><li>ຂໍ້ມູນທັງໝົດຖືກເຂົ້າລະຫັດ AES-256 ກ່ອນອັບໂຫຼດ — <strong>ແມ່ນແຕ່ເຈົ້າຂອງເວັບກໍອ່ານບໍ່ໄດ້</strong>.</li><li><strong>ກະລຸນາຈື່ລະຫັດຜ່ານໃຫ້ດີ:</strong> ຖ້າລືມຈະບໍ່ສາມາດກູ້ຄືນໄດ້.</li><li>ຈຳກັດ 1 ບັນຊີຕໍ່ 1 ອຸປະກອນ.</li></ul>`,
       uidLbl: 'User ID (ຕັ້ງເອງໄດ້)', uidPh: 'ເຊັ່ນ: med_2026', uidHint: 'ຢ່າງໜ້ອຍ 3 ຕົວອັກສອນ.',
       pwLbl: 'ລະຫັດຜ່ານ', pwPh: 'ຢ່າງໜ້ອຍ 8 ຕົວອັກສອນ', pwHint: 'ຢ່າງໜ້ອຍ 8 ຕົວອັກສອນ.',
+      pwConfirmLbl: 'ຢືນຢັນລະຫັດຜ່ານ', pwConfirmPh: 'ປ້ອນລະຫັດຜ່ານອີກຄັ້ງ',
+      errPwMismatch: 'ລະຫັດຜ່ານທັງສອງບໍ່ກົງກັນ. ກະລຸນາກວດຄືນ.',
       nameLbl: 'ຊື່ສະແດງ (ທາງເລືອກ · ເຂົ້າລະຫັດ)', namePh: 'ຊື່ຫຼິ້ນ (ທາງເລືອກ)',
       avLbl: 'ຮູບໂປຣໄຟລ໌ (ທາງເລືອກ · ເຂົ້າລະຫັດ)', uploadPhoto: 'ອັບໂຫຼດຮູບ', changePhoto: 'ປ່ຽນຮູບ', remove: 'ລຶບ', reset: 'ຄ່າເລີ່ມຕົ້ນ',
       btnLogin: 'ເຂົ້າສູ່ລະບົບ & ຊິງຄ໌', btnReg: 'ສ້າງບັນຊີນິລະນາມ',
@@ -473,6 +490,8 @@
     document.getElementById('tPwLbl').textContent = t.pwLbl;
     document.getElementById('pwInput').placeholder = t.pwPh;
     document.getElementById('tPwHint').textContent = t.pwHint;
+    document.getElementById('tPwConfirmLbl').textContent = t.pwConfirmLbl;
+    document.getElementById('pwConfirmInput').placeholder = t.pwConfirmPh;
     document.getElementById('tNameLbl').textContent = t.nameLbl;
     document.getElementById('nameInput').placeholder = t.namePh;
     document.getElementById('tAvLbl').textContent = t.avLbl;
@@ -519,6 +538,8 @@
     document.getElementById('tabLogin').classList.toggle('on', m === 'login');
     document.getElementById('tabRegister').classList.toggle('on', m === 'register');
     document.getElementById('regExtraFields').style.display = m === 'register' ? 'block' : 'none';
+    document.getElementById('pwConfirmInput').required = (m === 'register');
+    if (m !== 'register') document.getElementById('pwConfirmInput').value = '';
     document.getElementById('pwInput').setAttribute('autocomplete', m === 'register' ? 'new-password' : 'current-password');
     document.getElementById('authSubmitBtn').textContent = m === 'register' ? t.btnReg : t.btnLogin;
     document.getElementById('authErr').textContent = '';
@@ -558,6 +579,10 @@
     const pw = document.getElementById('pwInput').value;
     if (uid.length < 3) { errEl.textContent = t.errUid; return; }
     if (pw.length < 8) { errEl.textContent = t.errPw; return; }
+    if (mode === 'register' && pw !== document.getElementById('pwConfirmInput').value) {
+      errEl.textContent = t.errPwMismatch;
+      return;
+    }
     if (mode === 'register' && (await ZK.isDeviceRegisteredLocal())) {
       errEl.textContent = t.errDevReg;
       return;
