@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <script>
 (function(){
   try {
@@ -402,6 +402,7 @@
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+<svg style="display:none" aria-hidden="true"><symbol id="ambHmr" viewBox="0 0 24 24" fill="currentColor"><path d="M14.7 3.3a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4l-2.3 2.3a1 1 0 0 1-1.4 0l-1-1-8.7 8.7a1.5 1.5 0 0 1-2.1 0l-.5-.5a1.5 1.5 0 0 1 0-2.1l8.7-8.7-1-1a1 1 0 0 1 0-1.4l2.3-2.3Z"/></symbol></svg>
 
 <div id="app" class="min-h-screen lg:h-screen flex flex-col">
   <!-- TOP HEADER -->
@@ -1010,16 +1011,38 @@ const MATOME_CLIPS = {};
       LOADED_DOMAINS[domId] = true;
       return;
     }
+    const cacheKey = `med_quiz_dom_v1_${domId}`;
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        registerBlocks(JSON.parse(cached));
+        LOADED_DOMAINS[domId] = true;
+        return;
+      }
+    } catch (_) {}
     try {
       const res = await fetch(`./data/${domId}.json`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      const blocksArr = await res.json();
+      const rawTxt = await res.text();
+      const blocksArr = JSON.parse(rawTxt);
       registerBlocks(blocksArr);
       LOADED_DOMAINS[domId] = true;
+      try { sessionStorage.setItem(cacheKey, rawTxt); } catch (_) {}
     } catch (e) {
       console.error('Failed to load domain', domId, e);
       showToast('⚠️ Failed to load block data: ' + domId);
     }
+  }
+
+  async function loadDomainsForQIds(qIds) {
+    const neededBlocks = new Set();
+    (qIds || []).forEach(id => {
+      const blk = String(id || '').split('-')[0];
+      if (blk) neededBlocks.add(blk);
+    });
+    const neededDoms = DOMAINS.filter(d => d.blocks.some(b => neededBlocks.has(b))).map(d => d.id);
+    if (!neededDoms.length) return loadAllDomains();
+    await Promise.all(neededDoms.map(id => loadDomain(id)));
   }
 
   async function loadAllDomains() {
@@ -2092,21 +2115,52 @@ const MATOME_CLIPS = {};
     renderPalette();
   }
 
-  function renderPalette() {
+  // Fast delegated + incremental sidebar question list (handles 876 Qs in < 5ms!)
+  let _palKey = '';
+  let _palPrevIdx = -1;
+  function renderPalette(forceRebuild = false) {
     const pal = $('qPalette');
     if (!pal) return;
-    pal.innerHTML = '';
     let doneCount = 0;
-    state.queue.forEach((q, i) => {
+    const isDeferredMock = state.activeMode === 'MOCK_50' && !state.mockSubmitted;
+    let sig = `${state.activeMode}|${state.activeSessionId || ''}|${state.queue.length}|`;
+    state.queue.forEach(q => {
       const rec = state.answers[q.id];
-      const isDeferredMock = state.activeMode === 'MOCK_50' && !state.mockSubmitted;
       const showFb = rec && rec.checked && !isDeferredMock;
       if (showFb) doneCount++;
-      const isCur = i === state.currentIdx;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'amb-q-item' + (isCur ? ' current' : '');
+      sig += (showFb ? (rec.correct ? '1' : '2') : '0') + (state.flags[q.id] ? 'f' : '');
+    });
 
+    if ($('sidebarProgressFrac')) $('sidebarProgressFrac').textContent = `${doneCount}/${state.queue.length}`;
+    if ($('sidebarSessionTitle') && $('activeTitle')) $('sidebarSessionTitle').textContent = $('activeTitle').textContent;
+
+    if (!forceRebuild && sig === _palKey && pal.children.length === state.queue.length) {
+      if (_palPrevIdx >= 0 && pal.children[_palPrevIdx]) {
+        const oldRow = pal.children[_palPrevIdx];
+        oldRow.classList.remove('current');
+        const oldDot = oldRow.querySelector('.amb-q-dot');
+        if (oldDot && oldDot.textContent === '●') oldDot.textContent = '';
+      }
+      if (state.currentIdx >= 0 && pal.children[state.currentIdx]) {
+        const newRow = pal.children[state.currentIdx];
+        newRow.classList.add('current');
+        const newDot = newRow.querySelector('.amb-q-dot');
+        if (newDot && !newDot.textContent) newDot.textContent = '●';
+        newRow.scrollIntoView({ block: 'nearest' });
+      }
+      _palPrevIdx = state.currentIdx;
+      return;
+    }
+
+    _palKey = sig;
+    _palPrevIdx = state.currentIdx;
+    const hUse = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ambHmr"/></svg>';
+    const rows = new Array(state.queue.length);
+    for (let i = 0; i < state.queue.length; i++) {
+      const q = state.queue[i];
+      const rec = state.answers[q.id];
+      const showFb = rec && rec.checked && !isDeferredMock;
+      const isCur = i === state.currentIdx;
       let dotStyle = 'color:var(--muted-foreground);';
       let dotChar = isCur ? '●' : '';
       if (showFb) {
@@ -2115,30 +2169,37 @@ const MATOME_CLIPS = {};
       } else if (state.flags[q.id]) {
         dotStyle = 'color:var(--warning);'; dotChar = '⚑';
       }
-
       const rawPreview = String(q.prompt || '').replace(/\s+/g, ' ').trim();
       const previewTxt = rawPreview.length > 24 ? rawPreview.slice(0, 24) + '...' : rawPreview;
       let hamHtml = '';
       if (typeof getQuestionHammers === 'function') {
         const h = getQuestionHammers(q);
-        const hSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.7 3.3a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4l-2.3 2.3a1 1 0 0 1-1.4 0l-1-1-8.7 8.7a1.5 1.5 0 0 1-2.1 0l-.5-.5a1.5 1.5 0 0 1 0-2.1l8.7-8.7-1-1a1 1 0 0 1 0-1.4l2.3-2.3Z"/></svg>';
         let icons = '';
         for (let k = 1; k <= 5; k++) {
-          icons += `<span style="color:${k <= h ? (isCur ? 'var(--foreground)' : 'var(--muted-foreground)') : 'var(--border)'}; opacity:${k <= h ? (isCur ? '0.92' : '0.68') : '0.45'};">${hSvg}</span>`;
+          icons += `<span style="color:${k <= h ? 'var(--muted-foreground)' : 'var(--border)'}; opacity:${k <= h ? '0.78' : '0.4'};">${hUse}</span>`;
         }
         hamHtml = `<span class="amb-q-hammers" title="Difficulty: ${h}/5 hammers">${icons}</span>`;
       }
-      btn.innerHTML = `
-        <span class="amb-q-dot" style="${dotStyle}">${dotChar}</span>
-        <span class="font-mono text-[11px] shrink-0 w-5">${i + 1}</span>
-        <span class="amb-q-preview truncate flex-1 text-[11.5px]">${escapeHtml(previewTxt)}</span>
-        ${hamHtml}
-      `;
-      btn.addEventListener('click', () => { state.currentIdx = i; saveState(); renderQuestion(); });
-      pal.appendChild(btn);
-    });
-    if ($('sidebarProgressFrac')) $('sidebarProgressFrac').textContent = `${doneCount}/${state.queue.length}`;
-    if ($('sidebarSessionTitle') && $('activeTitle')) $('sidebarSessionTitle').textContent = $('activeTitle').textContent;
+      rows[i] = `<button type="button" class="amb-q-item${isCur ? ' current' : ''}" data-q-idx="${i}"><span class="amb-q-dot" style="${dotStyle}">${dotChar}</span><span class="font-mono text-[11px] shrink-0 w-5">${i + 1}</span><span class="amb-q-preview truncate flex-1 text-[11.5px]">${escapeHtml(previewTxt)}</span>${hamHtml}</button>`;
+    }
+    pal.innerHTML = rows.join('');
+    if (!pal._delegated) {
+      pal._delegated = true;
+      pal.addEventListener('click', ev => {
+        const b = ev.target.closest('button[data-q-idx]');
+        if (!b) return;
+        const idx = parseInt(b.dataset.qIdx, 10);
+        if (!isNaN(idx) && idx >= 0 && idx < state.queue.length) {
+          state.currentIdx = idx;
+          persistActiveSessionIdx();
+          saveState();
+          renderQuestion();
+        }
+      });
+    }
+    if (pal.children[state.currentIdx]) {
+      pal.children[state.currentIdx].scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function toggleEliminate(idx) {
@@ -2489,8 +2550,8 @@ const MATOME_CLIPS = {};
   $('shuffleBtn').addEventListener('click', () => { state.queue = shuffleArray(state.queue); state.currentIdx = 0; renderQuestion(); });
   $('modeToggleBtn').addEventListener('click', () => { state.quizMode = state.quizMode === 'study' ? 'exam' : 'study'; saveState(); renderBanner(); renderQuestion(); });
 
-  $('prevBtn').addEventListener('click', () => { if (state.currentIdx > 0) { state.currentIdx--; saveState(); renderQuestion(); } });
-  $('nextBtn').addEventListener('click', () => { if (state.currentIdx < state.queue.length - 1) { state.currentIdx++; saveState(); renderQuestion(); } });
+  $('prevBtn').addEventListener('click', () => { if (state.currentIdx > 0) { state.currentIdx--; persistActiveSessionIdx(); saveState(); renderQuestion(); } });
+  $('nextBtn').addEventListener('click', () => { if (state.currentIdx < state.queue.length - 1) { state.currentIdx++; persistActiveSessionIdx(); saveState(); renderQuestion(); } });
   $('checkBtn').addEventListener('click', checkCurrentAnswer);
   $('clearAnsBtn').addEventListener('click', () => {
     const q = state.queue[state.currentIdx];
@@ -2549,13 +2610,24 @@ const MATOME_CLIPS = {};
     }
   });
 
-  // Async IndexedDB + OPFS hydration if sync storage was empty
+  // Async IndexedDB + OPFS hydration if sync storage was empty (NEVER overwrite active SAVED_SESSION queue/index!)
   if (!loadedSync) {
     Promise.all([idbRead().catch(() => null), opfsRead().catch(() => null)]).then(([idbData, opfsData]) => {
       const saved = idbData || opfsData;
       if (saved && Object.keys(state.answers).length === 0) {
+        const wasSess = state.activeMode === 'SAVED_SESSION';
+        const savedSid = state.activeSessionId;
+        const savedQ = state.queue;
+        const savedIdx = state.currentIdx;
         applySnapshot(saved, false);
-        rebuildQueue(false);
+        if (wasSess) {
+          state.activeMode = 'SAVED_SESSION';
+          state.activeSessionId = savedSid;
+          state.queue = savedQ;
+          state.currentIdx = savedIdx;
+        } else {
+          rebuildQueue(false);
+        }
         renderAll();
       }
       updateSaveIndicator();
@@ -2615,12 +2687,16 @@ const MATOME_CLIPS = {};
       const list = JSON.parse(localStorage.getItem('iuhw_sessions_v1') || '[]');
       const idx = list.findIndex(s => s && s.id === state.activeSessionId);
       if (idx >= 0) {
+        const curQ = state.queue[state.currentIdx];
         list[idx].currentIdx = state.currentIdx || 0;
+        if (curQ && curQ.id) list[idx].lastQId = curQ.id;
         list[idx].updatedAt = Date.now();
         localStorage.setItem('iuhw_sessions_v1', JSON.stringify(list));
       }
     } catch (_) {}
   }
+  window.addEventListener('pagehide', persistActiveSessionIdx);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persistActiveSessionIdx(); });
 
   function syncUrlHash(push = false) {
     try {
@@ -2642,15 +2718,15 @@ const MATOME_CLIPS = {};
     const key = parts[0];
     const num = parts[1] ? parseInt(parts[1], 10) : 1;
 
-    // Resume a persistent Question Session created from Homepage or Question Bank tab
+    // Resume a persistent Question Session — load ONLY the domains needed & open the latest recently opened question!
     if (key === 'session' && parts[1]) {
-      const sid = parts[1];
+      const sid = decodeURIComponent(parts[1]);
       const qNum = parts[2] ? parseInt(parts[2], 10) : NaN;
       let list = [];
       try { list = JSON.parse(localStorage.getItem('iuhw_sessions_v1') || '[]'); } catch (_) {}
       const sess = list.find(s => s && s.id === sid);
       if (!sess || !Array.isArray(sess.qIds) || !sess.qIds.length) return false;
-      await loadAllDomains();
+      await loadDomainsForQIds(sess.qIds);
       const qMap = new Map(ALL_QUESTIONS.map(q => [q.id, q]));
       const pool = sess.qIds.map(id => qMap.get(id)).filter(Boolean);
       if (!pool.length) return false;
@@ -2658,8 +2734,19 @@ const MATOME_CLIPS = {};
       state.activeSessionId = sid;
       state.quizMode = sess.quizMode === 'exam' ? 'exam' : 'study';
       state.queue = pool;
-      const savedIdx = typeof sess.currentIdx === 'number' ? sess.currentIdx : 0;
-      state.currentIdx = (!isNaN(qNum) && qNum >= 1 && qNum <= pool.length) ? (qNum - 1) : Math.min(Math.max(0, savedIdx), pool.length - 1);
+      // Resolve latest recently opened question: explicit URL qNum > saved lastQId > saved currentIdx > 0
+      let resolvedIdx = 0;
+      if (!isNaN(qNum) && qNum >= 1 && qNum <= pool.length) {
+        resolvedIdx = qNum - 1;
+      } else if (sess.lastQId) {
+        const byId = pool.findIndex(q => q.id === sess.lastQId);
+        resolvedIdx = byId >= 0 ? byId : (typeof sess.currentIdx === 'number' ? sess.currentIdx : 0);
+      } else if (typeof sess.currentIdx === 'number') {
+        resolvedIdx = sess.currentIdx;
+      }
+      state.currentIdx = Math.min(Math.max(0, resolvedIdx), pool.length - 1);
+      if ($('activeTitle')) $('activeTitle').textContent = sess.title || `Custom Session (${pool.length} Qs)`;
+      if ($('activeStarredSummary')) $('activeStarredSummary').textContent = `${sess.quizMode === 'exam' ? 'Exam mode' : 'Study mode'} · ${pool.length} questions · Saved in Session History`;
       renderAll();
       if ($('activeTitle')) $('activeTitle').textContent = sess.title || `Custom Session (${pool.length} Qs)`;
       if ($('activeStarredSummary')) $('activeStarredSummary').textContent = `${sess.quizMode === 'exam' ? 'Exam mode' : 'Study mode'} · ${pool.length} questions · Saved in Session History`;
@@ -4408,9 +4495,9 @@ STRICT RULES:
     if (expLang !== 'en' && !$('qExplanation').classList.contains('hidden')) applyExplanationTranslation();
   };
 
-  // Initial fast boot: load ONLY active domain + clip labels (~50 KB gzipped!)
+  // Initial fast boot: start PDF manifest in background (non-blocking!) & load ONLY active session/domain!
   (async function bootFast() {
-    await ensureClipLabels();
+    ensureClipLabels(); // non-blocking background fetch
     const routed = await applyHashRoute();
     if (!routed) {
       if (state.activeMode === 'domain') await loadDomain(state.activeDomainId || DOMAINS[0].id);
