@@ -1030,7 +1030,7 @@
 <div id="aiModal" class="modal-bg">
   <div class="modal-box" onclick="event.stopPropagation()">
     <h3>AI Proxy &amp; Owner Settings (100% Free)</h3>
-    <p>Shared Cloudflare Free Proxy is active by default (500 requests/day/user with zero API key). Enter your Owner Passcode for unlimited access or a personal Gemini key as backup.</p>
+    <p>Shared Cloudflare Free Proxy is active by default (600 requests/day/user with zero API key). Enter your Owner Passcode for unlimited access or a personal Gemini key as backup.</p>
     <input id="ownerPassInput" class="modal-input" type="password" name="hub_owner_nofill" placeholder="Owner Passcode (optional)" autocomplete="new-password" />
     <input id="aiKeyInput" class="modal-input" type="password" name="hub_key_nofill" placeholder="Personal Gemini API Key (optional)" autocomplete="new-password" />
     <div id="aiKeyTestMsg" style="font-size:0.75rem; min-height:16px; color:var(--muted); margin-bottom:8px;"></div>
@@ -1064,7 +1064,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v42';
+const QUIZ_VER = 'v43';
 
 const HUB_I18N = {
   en: {
@@ -1506,26 +1506,30 @@ const SB_BLOCKS = [
       `</div>`;
   }
 
-  async function callProxyAi(messages, effort, langRule, signal, ragContext) {
+  async function callProxyAi(messages, effort, langRule, signal, ragContext, cacheKey) {
     const ownerTok = (localStorage.getItem(OWNER_KEY) || '').trim();
     const headers = { 'Content-Type': 'application/json' };
     if (ownerTok) headers['X-Owner-Token'] = ownerTok;
     const budget = effort === 'high' ? 4096 : (effort === 'med' ? 1024 : 0);
     const ragBlock = ragContext ? `\n\nGROUNDING CONTEXT FROM STUDENT'S 40 LECTURE まとめ.pdf NOTES (prioritize these facts and cite lecture/page when relevant, e.g., L05 p.3):\n${ragContext}` : '';
-    const res = await fetch(DEFAULT_PROXY, {
-      method: 'POST', headers, signal,
-      body: JSON.stringify({
-        mode: 'tutor', effort: effort || 'low',
-        body: {
-          systemInstruction: { parts: [{ text: `You are a board-certified Infectious Diseases and Microbiology tutor. Give direct, accurate clinical answers using bullet points where helpful. Omit chatbot openers, closers, and emojis. ${langRule}${ragBlock}` }] },
-          contents: messages,
-          generationConfig: { temperature: 0.2, thinkingConfig: { thinkingBudget: budget } }
-        }
-      })
+    const payload = JSON.stringify({
+      mode: 'tutor', effort: effort || 'low', cacheKey: cacheKey || '',
+      body: {
+        systemInstruction: { parts: [{ text: `You are a board-certified Infectious Diseases and Microbiology tutor. Give direct, accurate clinical answers using bullet points where helpful. Omit chatbot openers, closers, and emojis. ${langRule}${ragBlock}` }] },
+        contents: messages,
+        generationConfig: { temperature: 0.2, thinkingConfig: { thinkingBudget: budget } }
+      }
     });
-    const data = await res.json();
-    if (!res.ok || !data.text) throw new Error(data.error || 'AI busy');
-    return data.text;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await fetch(DEFAULT_PROXY, { method: 'POST', headers, signal, body: payload });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.text) return data.text;
+      if (attempt === 0 && (res.status === 429 || res.status === 502 || res.status === 503)) {
+        await new Promise(r => setTimeout(r, 1800));
+        continue;
+      }
+      throw new Error(data.error || 'AI busy');
+    }
   }
 
   // Submitting in Hero AI Mode switches cleanly to AI Mode sub-tab and starts a new chat with that prompt (Item 4)
@@ -1728,9 +1732,16 @@ const SB_BLOCKS = [
     }
   });
 
+  let lastHubAiSendMs = 0;
   async function sendAiPageMsg(text) {
     const txt = (text || '').trim();
     if (!txt) return;
+    const nowMs = Date.now();
+    if (nowMs - lastHubAiSendMs < 2500) {
+      showHubToast('Please wait 2 seconds between AI questions.', 2000);
+      return;
+    }
+    lastHubAiSendMs = nowMs;
     const wrap = document.getElementById('aiPageMsgs');
     if (aiPageHistory.length === 0) wrap.innerHTML = '';
     const uDiv = document.createElement('div'); uDiv.className = 'ai-bubble-user'; uDiv.textContent = txt; wrap.appendChild(uDiv);
@@ -1749,7 +1760,9 @@ const SB_BLOCKS = [
       const ragCtx = chunks.map(c => `[${c.l}]\n${String(c.t || '').slice(0, 1100)}`).join('\n\n');
       const sourcesMeta = chunks.map(c => ({ b: c.b, p: c.p, l: c.l }));
       const next = aiPageHistory.map(m => ({ role: m.role, parts: m.parts })).concat([{ role: 'user', parts: [{ text: txt }] }]).slice(-10);
-      const reply = await callProxyAi(next, eff, lRule, aiPageAbort.signal, ragCtx);
+      const normQ = txt.toLowerCase().replace(/\s+/g, ' ').slice(0, 100);
+      const hubCacheKey = aiPageHistory.length === 0 ? `hub_q_v1_${lc}_${eff}_${normQ}` : '';
+      const reply = await callProxyAi(next, eff, lRule, aiPageAbort.signal, ragCtx, hubCacheKey);
       aiPageHistory.push({ role: 'user', parts: [{ text: txt }] }, { role: 'model', parts: [{ text: reply }], sources: sourcesMeta });
       bDiv.innerHTML = renderMd(reply) + renderRagSourcesHtml(sourcesMeta);
       saveCurrentAiChatToHistory();
@@ -2823,5 +2836,6 @@ const SB_BLOCKS = [
   renderSessionsAndDonut();
 })();
 </script>
+<script src="./zk-auth.js?v=v43"></script>
 </body>
 </html>

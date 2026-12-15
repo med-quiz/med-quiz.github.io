@@ -4213,17 +4213,34 @@ const MATOME_CLIPS = {};
     };
     if (ragWebOn) reqBody.tools = [{ google_search: {} }];
 
-    const sharedTutorCacheKey = (quickKey && q && chatHistory.length === 0)
-      ? `tutor_v2_${q.id}_${quickKey}_${aiEffort}_${chatLang === 'auto' ? uiLang : chatLang}_${ragWebOn ? 'w1' : 'w0'}`
+    const normAsk = txt.toLowerCase().replace(/\s+/g, ' ').slice(0, 90);
+    const sharedTutorCacheKey = (q && chatHistory.length === 0)
+      ? `tutor_v3_${q.id}_${quickKey || normAsk}_${aiEffort}_${chatLang === 'auto' ? uiLang : chatLang}_${ragWebOn ? 'w1' : 'w0'}`
       : '';
 
     try {
-      const r = await callGeminiRobust(key, reqBody, true, {
-        mode: 'tutor',
-        effort: aiEffort,
-        cacheKey: sharedTutorCacheKey,
-        signal: myCtrl.signal
-      });
+      let r;
+      try {
+        r = await callGeminiRobust(key, reqBody, true, {
+          mode: 'tutor',
+          effort: aiEffort,
+          cacheKey: sharedTutorCacheKey,
+          signal: myCtrl.signal
+        });
+      } catch (firstErr) {
+        if (firstErr && firstErr.name === 'AbortError') throw firstErr;
+        if (/429|busy|502|503/i.test(String(firstErr.message || firstErr))) {
+          await new Promise(res => setTimeout(res, 1800));
+          r = await callGeminiRobust(key, reqBody, true, {
+            mode: 'tutor',
+            effort: aiEffort,
+            cacheKey: sharedTutorCacheKey,
+            signal: myCtrl.signal
+          });
+        } else {
+          throw firstErr;
+        }
+      }
       const elapsedSec = ((performance.now() - tStart) / 1000).toFixed(1);
       chatHistory.push({ role: 'user', parts: [{ text: txt }] });
       chatHistory.push({ role: 'model', parts: [{ text: r.text }] });
@@ -4251,7 +4268,7 @@ const MATOME_CLIPS = {};
         });
       }
       if (r.viaProxy && r.rateRemaining) {
-        const lim = r.rateLimit || '500';
+        const lim = r.rateLimit || '600';
         const quotaTxt = r.rateRemaining === 'unlimited' ? 'Owner · Unlimited' : (r.rateRemaining === 'cached' ? 'Shared Cache · 0 API' : `${r.rateRemaining}/${lim} left`);
         chips.push(`<span class="rag-src-chip" style="opacity:0.75">${escapeHtml(quotaTxt)}</span>`);
       }
@@ -4652,5 +4669,6 @@ STRICT RULES:
   })();
 })();
 </script>
+<script src="./zk-auth.js?v=v43"></script>
 </body>
 </html>
