@@ -474,17 +474,42 @@
   .ai-bubble-bot ol { list-style-type: decimal; padding-left: 18px; margin: 6px 0; }
   .ai-bubble-bot p { margin: 0 0 8px; }
   .ai-bubble-bot p:last-child { margin-bottom: 0; }
-  .ai-page-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; align-items: flex-end; gap: 8px; background: var(--card); }
+  .ai-page-foot { padding: 12px 14px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; background: var(--card); }
   .ai-page-input {
-    flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-strong);
-    background: var(--surface); color: var(--fg); font-family: inherit; font-size: 0.84rem; outline: none; resize: none;
+    flex: 1; min-height: 40px; max-height: 120px; padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--fg); font-family: inherit; font-size: 0.85rem; line-height: 1.45; outline: none; resize: none;
+    overflow-y: auto;
   }
   .ai-page-input:focus { border-color: var(--fg); }
   .mic-btn {
-    width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border-strong);
+    width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; border: 1px solid var(--border-strong);
     background: var(--surface); color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
   }
+  .mic-btn:hover { background: var(--surface-hover); border-color: var(--fg); }
   .mic-btn.recording { border-color: var(--error); color: var(--error); background: color-mix(in srgb, var(--error) 14%, var(--surface)); }
+  .hero-mic-btn {
+    width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--fg);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  .hero-mic-btn:hover { background: var(--surface-hover); border-color: var(--fg); }
+  .hero-mic-btn.recording { border-color: var(--error); color: var(--error); background: color-mix(in srgb, var(--error) 14%, var(--surface)); }
+  .ai-send-btn {
+    height: 40px; padding: 0 18px; border-radius: 10px; border: none; flex-shrink: 0;
+    background: var(--primary); color: var(--primary-fg);
+    font-family: inherit; font-size: 0.82rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+    transition: opacity 140ms var(--ease);
+  }
+  .ai-send-btn:hover { opacity: 0.9; }
+  .ai-stop-btn {
+    height: 40px; padding: 0 14px; border-radius: 10px; flex-shrink: 0;
+    background: var(--surface); color: var(--error); border: 1px solid var(--error);
+    font-family: inherit; font-size: 0.8rem; font-weight: 700;
+    display: none; align-items: center; justify-content: center; cursor: pointer;
+  }
 
   /* Modals & Session Builder */
   .modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(9, 9, 11, 0.58); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease); }
@@ -600,9 +625,14 @@
               <span id="glowToggleLbl">Glow</span>
             </button>
           </div>
-          <button id="searchGoBtn" type="button" class="search-go-btn" title="Run search or ask AI">
-            <svg id="searchGoIco" class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          </button>
+          <div style="display:flex; align-items:center; gap:7px;">
+            <button id="heroMicBtn" type="button" class="hero-mic-btn" title="Voice input (6 languages)">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            </button>
+            <button id="searchGoBtn" type="button" class="search-go-btn" title="Run search or ask AI">
+              <svg id="searchGoIco" class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -685,9 +715,9 @@
           <button id="aiPageMicBtn" type="button" class="mic-btn" title="Voice input (6 languages)">
             <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
           </button>
-          <textarea id="aiPageInput" rows="2" class="ai-page-input" placeholder="Ask MED-QUIZ AI Tutor..."></textarea>
-          <button id="aiPageStopBtn" type="button" class="btn-sec" style="display:none; color:var(--error); border-color:var(--error);">Stop</button>
-          <button id="aiPageSendBtn" type="submit" class="btn-pri" style="height:38px; padding:0 16px;">Send</button>
+          <textarea id="aiPageInput" rows="1" class="ai-page-input" placeholder="Ask MED-QUIZ AI Tutor..."></textarea>
+          <button id="aiPageStopBtn" type="button" class="ai-stop-btn">Stop</button>
+          <button id="aiPageSendBtn" type="submit" class="ai-send-btn">Send</button>
         </form>
       </div>
     </div>
@@ -1487,64 +1517,115 @@ const SB_BLOCKS = [
   document.getElementById('aiPageForm').addEventListener('submit', e => {
     e.preventDefault(); const inp = document.getElementById('aiPageInput'); const v = inp.value; inp.value = ''; sendAiPageMsg(v);
   });
-  document.getElementById('aiPageInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('aiPageForm').requestSubmit(); } });
+  const aiPageInputEl = document.getElementById('aiPageInput');
+  aiPageInputEl.addEventListener('input', () => {
+    aiPageInputEl.style.height = 'auto';
+    aiPageInputEl.style.height = Math.min(120, Math.max(40, aiPageInputEl.scrollHeight)) + 'px';
+  });
+  document.getElementById('aiPageForm').addEventListener('submit', () => {
+    aiPageInputEl.style.height = '40px';
+  });
+  aiPageInputEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('aiPageForm').requestSubmit(); } });
   document.getElementById('aiPageStopBtn').addEventListener('click', () => { if (aiPageAbort) aiPageAbort.abort(); });
   document.getElementById('aiPageClearBtn').addEventListener('click', startNewAiChat);
 
-  // 6-Language Voice Input (Web Speech API + MediaRecorder Gemini Audio Fallback!)
+  // 6-Language Voice Input (Shared by AI Mode page AND Homepage Search/AI Hero!)
   const SPEECH_LOCALE = { en:'en-US', vi:'vi-VN', ja:'ja-JP', ko:'ko-KR', 'zh-CN':'zh-CN', lo:'lo-LA' };
-  let pageMediaRec = null, pageSpeechRec = null;
-  async function startPageVoiceFallback(btn, inputEl, langCode) {
-    if (pageMediaRec && pageMediaRec.state === 'recording') { pageMediaRec.stop(); return; }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const chunks = [];
-      const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
-      pageMediaRec = new MediaRecorder(stream, { mimeType: mime });
+  function bindVoiceInput(btn, inputEl, getLangFn, onFinalTranscript) {
+    if (!btn || !inputEl) return;
+    let mediaRec = null, speechRec = null;
+    async function startFallback(langCode) {
+      if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+        mediaRec = new MediaRecorder(stream, { mimeType: mime });
+        btn.classList.add('recording');
+        mediaRec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+        mediaRec.onstop = async () => {
+          btn.classList.remove('recording');
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(chunks, { type: mime });
+          const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+          inputEl.removeAttribute('readonly');
+          inputEl.value = 'Transcribing voice...';
+          try {
+            const ownerTok = (localStorage.getItem(OWNER_KEY) || '').trim();
+            const headers = { 'Content-Type': 'application/json' };
+            if (ownerTok) headers['X-Owner-Token'] = ownerTok;
+            const r = await fetch(DEFAULT_PROXY, {
+              method: 'POST', headers,
+              body: JSON.stringify({
+                mode: 'translate', effort: 'low',
+                body: { contents: [{ parts: [{ inlineData: { mimeType: mime, data: b64 } }, { text: `Transcribe this spoken audio accurately in its spoken language (English, Vietnamese, Japanese, Korean, Chinese, or Lao). Return ONLY the exact transcribed text.` }] }] }
+              })
+            });
+            const d = await r.json();
+            const txt = (d.text || '').trim();
+            inputEl.value = txt;
+            if (txt) onFinalTranscript(txt);
+          } catch(_) { inputEl.value = ''; }
+        };
+        mediaRec.start();
+      } catch(_) { btn.classList.remove('recording'); }
+    }
+
+    btn.addEventListener('click', () => {
+      const lc = getLangFn() || 'en';
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR || lc === 'lo') { startFallback(lc); return; }
+      if (speechRec) { try { speechRec.stop(); } catch(_) {} return; }
+      inputEl.removeAttribute('readonly');
+      const rec = new SR(); speechRec = rec;
+      rec.lang = SPEECH_LOCALE[lc] || 'en-US'; rec.interimResults = true; rec.continuous = false;
       btn.classList.add('recording');
-      pageMediaRec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-      pageMediaRec.onstop = async () => {
-        btn.classList.remove('recording');
-        stream.getTracks().forEach(t => t.stop());
-        const blob = new Blob(chunks, { type: mime });
-        const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-        inputEl.value = 'Transcribing voice...';
-        try {
-          const ownerTok = (localStorage.getItem(OWNER_KEY) || '').trim();
-          const headers = { 'Content-Type': 'application/json' };
-          if (ownerTok) headers['X-Owner-Token'] = ownerTok;
-          const r = await fetch(DEFAULT_PROXY, {
-            method: 'POST', headers,
-            body: JSON.stringify({
-              mode: 'translate', effort: 'low',
-              body: { contents: [{ parts: [{ inlineData: { mimeType: mime, data: b64 } }, { text: `Transcribe this spoken audio accurately in its spoken language (English, Vietnamese, Japanese, Korean, Chinese, or Lao). Return ONLY the exact transcribed text.` }] }] }
-            })
-          });
-          const d = await r.json();
-          inputEl.value = (d.text || '').trim();
-          if (inputEl.value) sendAiPageMsg(inputEl.value);
-          inputEl.value = '';
-        } catch(_) { inputEl.value = ''; }
+      let fin = '';
+      rec.onresult = ev => {
+        let intr = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
+          else intr += ev.results[i][0].transcript;
+        }
+        inputEl.value = (fin || intr).trim();
+        if (inputEl === searchBox) { searchQuery = inputEl.value; syncGlowUi(); }
       };
-      pageMediaRec.start();
-    } catch(_) { btn.classList.remove('recording'); }
+      rec.onerror = ev => {
+        btn.classList.remove('recording'); speechRec = null;
+        if (ev.error === 'language-not-supported' || ev.error === 'service-not-allowed') startFallback(lc);
+      };
+      rec.onend = () => {
+        btn.classList.remove('recording'); speechRec = null;
+        const v = (inputEl.value || '').trim();
+        if (v) onFinalTranscript(v);
+      };
+      try { rec.start(); } catch(_) { btn.classList.remove('recording'); speechRec = null; startFallback(lc); }
+    });
   }
-  document.getElementById('aiPageMicBtn').addEventListener('click', () => {
-    const btn = document.getElementById('aiPageMicBtn');
-    const inp = document.getElementById('aiPageInput');
-    const lc = aiPageLangSel.value === 'auto' ? curLang : aiPageLangSel.value;
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR || lc === 'lo') { startPageVoiceFallback(btn, inp, lc); return; }
-    if (pageSpeechRec) { try { pageSpeechRec.stop(); } catch(_) {} return; }
-    const rec = new SR(); pageSpeechRec = rec;
-    rec.lang = SPEECH_LOCALE[lc] || 'en-US'; rec.interimResults = true; rec.continuous = false;
-    btn.classList.add('recording');
-    let fin = '';
-    rec.onresult = ev => { let intr = ''; for (let i = ev.resultIndex; i < ev.results.length; i++) { if (ev.results[i].isFinal) fin += ev.results[i][0].transcript; else intr += ev.results[i][0].transcript; } inp.value = (fin || intr).trim(); };
-    rec.onerror = ev => { btn.classList.remove('recording'); pageSpeechRec = null; if (ev.error === 'language-not-supported' || ev.error === 'service-not-allowed') startPageVoiceFallback(btn, inp, lc); };
-    rec.onend = () => { btn.classList.remove('recording'); pageSpeechRec = null; const v = inp.value.trim(); if (v) { inp.value = ''; sendAiPageMsg(v); } };
-    try { rec.start(); } catch(_) { btn.classList.remove('recording'); pageSpeechRec = null; startPageVoiceFallback(btn, inp, lc); }
-  });
+
+  // Bind Voice Input on dedicated AI Mode page
+  bindVoiceInput(
+    document.getElementById('aiPageMicBtn'),
+    aiPageInputEl,
+    () => (aiPageLangSel.value === 'auto' ? curLang : aiPageLangSel.value),
+    txt => { aiPageInputEl.value = ''; aiPageInputEl.style.height = '40px'; sendAiPageMsg(txt); }
+  );
+
+  // Bind Voice Input on Homepage Hero (Search mode filters sessions; AI Mode auto-routes to AI Mode tab & resets Overview!)
+  bindVoiceInput(
+    document.getElementById('heroMicBtn'),
+    searchBox,
+    () => curLang,
+    txt => {
+      if (searchMode === 'ai') {
+        submitHeroToAiMode(txt);
+      } else {
+        searchQuery = txt;
+        syncGlowUi();
+        renderSessionsAndDonut();
+      }
+    }
+  );
 
   // 7. Session History Persistence + 3-Segment Donut (Items 2, 3, 4, 6)
   let showAllOv = false, showAllQb = false;
