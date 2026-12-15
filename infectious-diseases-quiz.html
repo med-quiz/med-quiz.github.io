@@ -837,7 +837,7 @@
     <button id="aiChipPearl" type="button" class="ai-chip" data-ai-quick-key="pearl">Exam pearl</button>
   </div>
   <form id="aiChatForm" class="p-2.5 border-t border-[var(--border)] bg-[var(--card)] flex items-end gap-1.5">
-    <select id="aiMicLangSel" title="Voice dictation language" class="h-8 px-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[11px] font-bold text-[var(--foreground)] shrink-0 focus:outline-none"><option value="vi">VI</option><option value="en">EN</option><option value="ja">JA</option><option value="ko">KO</option><option value="zh-CN">中文</option><option value="auto">Auto</option></select><button id="aiMicBtn" type="button" class="ai-mic-btn shrink-0" title="Voice input (speak in EN, VI, JA, KO, 中文, ລາວ)">
+    <select id="aiMicLangSel" title="Voice dictation language" class="h-8 px-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[11px] font-bold text-[var(--foreground)] shrink-0 focus:outline-none"><option value="vi">VI</option><option value="en">EN</option><option value="ja">JA</option><option value="ko">KO</option><option value="zh-CN">中文</option><option value="lo">ລາວ</option><option value="auto">Auto</option></select><button id="aiMicBtn" type="button" class="ai-mic-btn shrink-0" title="Voice input (speak in EN, VI, JA, KO, 中文, ລາວ)">
       <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
     </button>
     <textarea id="aiChatInput" rows="2" placeholder="Ask or tap mic (EN, VI, JA, KO, 中文, ລາວ)..." class="flex-1 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] resize-none"></textarea>
@@ -915,6 +915,7 @@ window.__DATA_MODE = 'split';
 window.DOMAIN_META = {"domains":{"overview":55,"bacterial":211,"parasitic":80,"viral":170,"fungal":44,"syndrome":204,"stewardship":142},"totalQuestions":906};
 const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = {};
+
 
 
 
@@ -4091,10 +4092,68 @@ const MATOME_CLIPS = {};
     let activeRecog = null;
     let activeMediaRec = null;
     let activeMediaStream = null;
+    let activeWhisperLoop = false;
+    let activeWhisperTimer = null;
+    let activeWhisperCtx = null;
+    let activeWhisperEpoch = 0;
+    let activeWhisperOnEdit = null;
     const SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function stopMediaRecorderLoop() {
+      activeWhisperLoop = false;
+      if (activeWhisperTimer) { clearTimeout(activeWhisperTimer); activeWhisperTimer = null; }
+      const inputEl = $('aiChatInput');
+      if (inputEl && activeWhisperOnEdit) {
+        inputEl.removeEventListener('input', activeWhisperOnEdit);
+        activeWhisperOnEdit = null;
+      }
+      if (activeMediaRec && activeMediaRec.state === 'recording') {
+        try { activeMediaRec.stop(); } catch (_) {}
+      }
+      activeMediaRec = null;
+      try { if (activeWhisperCtx) { activeWhisperCtx.close(); activeWhisperCtx = null; } } catch (_) {}
+      try { if (activeMediaStream) activeMediaStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+      activeMediaStream = null;
+      if ($('aiMicBtn')) $('aiMicBtn').classList.remove('recording');
+    }
+
+    async function sendAiWhisperSegment(blob, cleanMime, langHint, segEpoch) {
+      if (!blob || blob.size < 900 || segEpoch < activeWhisperEpoch) return;
+      const inputEl = $('aiChatInput');
+      if (!inputEl) return;
+      try {
+        const b64 = await new Promise((resolve, reject) => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(String(fr.result || '').split(',')[1] || '');
+          fr.onerror = reject;
+          fr.readAsDataURL(blob);
+        });
+        const hdrs = { 'Content-Type': 'application/json' };
+        const ownerTok = localStorage.getItem('iuhw_owner_token') || '';
+        if (ownerTok) hdrs['X-Owner-Token'] = ownerTok;
+        const res = await fetch(`${DEFAULT_AI_PROXY_URL}/stt`, {
+          method: 'POST',
+          headers: hdrs,
+          body: JSON.stringify({ audioBase64: b64, mimeType: cleanMime, lang: langHint || 'auto' })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || segEpoch < activeWhisperEpoch) return;
+        const transcript = (data?.text || '').trim();
+        if (!transcript) return;
+        if (/^(thank you\.?|thanks for watching\.?|you\.?|bye\.?|subtitles?.*)$/i.test(transcript)) return;
+        const cur = (inputEl.value || '').trim();
+        inputEl.value = cur ? `${cur} ${transcript}` : transcript;
+        inputEl.focus();
+      } catch (_) {}
+    }
+
     async function startMediaRecorderStt(langCode) {
       const micBtn = $('aiMicBtn');
       const inputEl = $('aiChatInput');
+      if (activeWhisperLoop) {
+        stopMediaRecorderLoop();
+        return;
+      }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
         showToast('Microphone recording is not supported in this browser.');
         return;
@@ -4105,58 +4164,71 @@ const MATOME_CLIPS = {};
         showToast('Microphone permission denied. Allow mic access in browser settings.');
         return;
       }
-      const chunks = [];
+      activeWhisperLoop = true;
+      micBtn.classList.add('recording');
+      activeWhisperOnEdit = (ev) => { if (ev && ev.isTrusted) activeWhisperEpoch++; };
+      inputEl.addEventListener('input', activeWhisperOnEdit);
+
+      let analyser = null, pcmBuf = null;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          activeWhisperCtx = new AC();
+          const src = activeWhisperCtx.createMediaStreamSource(activeMediaStream);
+          analyser = activeWhisperCtx.createAnalyser();
+          analyser.fftSize = 512;
+          src.connect(analyser);
+          pcmBuf = new Float32Array(analyser.fftSize);
+        }
+      } catch (_) {}
+
       const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
         : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4');
-      activeMediaRec = new MediaRecorder(activeMediaStream, { mimeType: mime });
-      activeMediaRec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-      activeMediaRec.onstop = async () => {
-        micBtn.classList.remove('recording');
-        try { activeMediaStream.getTracks().forEach(t => t.stop()); } catch (_) {}
-        activeMediaStream = null;
-        activeMediaRec = null;
-        const blob = new Blob(chunks, { type: mime });
-        if (blob.size < 300) return;
-        inputEl.placeholder = 'Transcribing voice...';
-        try {
-          const b64 = await new Promise((resolve, reject) => {
-            const fr = new FileReader();
-            fr.onload = () => resolve(String(fr.result || '').split(',')[1] || '');
-            fr.onerror = reject;
-            fr.readAsDataURL(blob);
-          });
-          const hdrs = { 'Content-Type': 'application/json' };
-          const ownerTok = localStorage.getItem('iuhw_owner_token') || '';
-          if (ownerTok) hdrs['X-Owner-Token'] = ownerTok;
-          const res = await fetch(`${DEFAULT_AI_PROXY_URL}/stt`, {
-            method: 'POST',
-            headers: hdrs,
-            body: JSON.stringify({
-              audioBase64: b64,
-              mimeType: mime.split(';')[0],
-              lang: 'auto'
-            })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-          const transcript = (data?.text || '').trim();
-          if (transcript) {
-            const cur = (inputEl.value || '').trim();
-            inputEl.value = cur ? `${cur} ${transcript}` : transcript;
-            inputEl.focus();
-            showToast('Voice converted to text. Press Enter or Send.');
-          } else {
-            showToast('Could not transcribe audio. Try speaking closer to the mic.');
+      const cleanMime = mime.split(';')[0];
+      showToast('Listening live (Auto: EN/VI/JA/KO/中文/ລາວ)... speak now');
+
+      const recordNext = () => {
+        if (!activeWhisperLoop || !activeMediaStream) return;
+        const chunks = [];
+        const segEpoch = activeWhisperEpoch;
+        let maxRms = 0;
+        let rec;
+        try { rec = new MediaRecorder(activeMediaStream, { mimeType: mime }); }
+        catch (_) { rec = new MediaRecorder(activeMediaStream); }
+        activeMediaRec = rec;
+        const meterIv = analyser ? setInterval(() => {
+          try {
+            analyser.getFloatTimeDomainData(pcmBuf);
+            let sum = 0;
+            for (let i = 0; i < pcmBuf.length; i++) sum += pcmBuf[i] * pcmBuf[i];
+            const rms = Math.sqrt(sum / pcmBuf.length);
+            if (rms > maxRms) maxRms = rms;
+          } catch (_) {}
+        }, 120) : null;
+
+        rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        rec.onstop = () => {
+          if (meterIv) clearInterval(meterIv);
+          const blob = new Blob(chunks, { type: cleanMime });
+          const hasVoice = !analyser || maxRms > 0.012;
+          if (hasVoice && segEpoch === activeWhisperEpoch && blob.size >= 900) {
+            sendAiWhisperSegment(blob, cleanMime, langCode || 'auto', segEpoch);
           }
-        } catch (err) {
-          showToast('Voice transcription failed: ' + (err.message || err));
-        } finally {
-          inputEl.placeholder = (CHAT_I18N[getActiveChatUiLang()] || CHAT_I18N.en).placeholder;
+          if (activeWhisperLoop && activeMediaStream) recordNext();
+        };
+        try {
+          rec.start();
+          activeWhisperTimer = setTimeout(() => {
+            if (rec && rec.state === 'recording') {
+              try { rec.stop(); } catch (_) {}
+            }
+          }, 2600);
+        } catch (_) {
+          if (meterIv) clearInterval(meterIv);
+          stopMediaRecorderLoop();
         }
       };
-      micBtn.classList.add('recording');
-      showToast('Listening (Auto: EN/VI/JA/KO/中文/ລາວ)... click mic again to convert to text');
-      activeMediaRec.start();
+      recordNext();
     }
 
     if ($('aiMicLangSel')) {
@@ -4167,8 +4239,8 @@ const MATOME_CLIPS = {};
     }
     if ($('aiMicBtn')) {
       $('aiMicBtn').addEventListener('click', () => {
-        if (activeMediaRec && activeMediaRec.state === 'recording') {
-          try { activeMediaRec.stop(); } catch (_) {}
+        if (activeWhisperLoop || (activeMediaRec && activeMediaRec.state === 'recording')) {
+          stopMediaRecorderLoop();
           return;
         }
         if (activeRecog) {
@@ -4179,7 +4251,7 @@ const MATOME_CLIPS = {};
         stopSpeaking();
         const micSel = $('aiMicLangSel');
         const lc = (micSel && micSel.value) || localStorage.getItem('med_quiz_mic_lang_v1') || 'vi';
-        if (!SpeechRecCtor || lc === 'auto' || lc === 'lo') {
+        if (!SpeechRecCtor || lc === 'auto') {
           startMediaRecorderStt(lc);
           return;
         }

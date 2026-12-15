@@ -664,7 +664,7 @@
             </button>
           </div>
           <div style="display:flex; align-items:center; gap:7px;">
-            <select id="heroMicLangSel" title="Voice dictation language" style="height:30px;padding:0 6px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);font-size:0.7rem;font-weight:700;cursor:pointer;outline:none;"><option value="vi">VI</option><option value="en">EN</option><option value="ja">JA</option><option value="ko">KO</option><option value="zh-CN">中文</option><option value="auto">Auto</option></select><button id="heroMicBtn" type="button" class="hero-mic-btn" title="Voice input (6 languages)">
+            <select id="heroMicLangSel" title="Voice dictation language" style="height:30px;padding:0 6px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);font-size:0.7rem;font-weight:700;cursor:pointer;outline:none;"><option value="vi">VI</option><option value="en">EN</option><option value="ja">JA</option><option value="ko">KO</option><option value="zh-CN">中文</option><option value="lo">ລາວ</option><option value="auto">Auto</option></select><button id="heroMicBtn" type="button" class="hero-mic-btn" title="Voice input (6 languages)">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
             </button>
             <button id="searchGoBtn" type="button" class="search-go-btn" title="Run search or ask AI">
@@ -750,7 +750,7 @@
           <div class="ai-bubble-bot">Ask any microbiology, infectious disease, pharmacology, or clinical exam question in English, Vietnamese, Japanese, Korean, Chinese, or Lao.</div>
         </div>
         <form id="aiPageForm" class="ai-page-foot">
-          <select id="aiPageMicLangSel" title="Voice dictation language" style="height:36px;padding:0 6px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);font-size:0.72rem;font-weight:700;cursor:pointer;outline:none;flex-shrink:0;"><option value="vi">VI</option><option value="en">EN</option><option value="ja">JA</option><option value="ko">KO</option><option value="zh-CN">中文</option><option value="auto">Auto</option></select><button id="aiPageMicBtn" type="button" class="mic-btn" title="Voice input (6 languages)">
+          <select id="aiPageMicLangSel" title="Voice dictation language" style="height:36px;padding:0 6px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);font-size:0.72rem;font-weight:700;cursor:pointer;outline:none;flex-shrink:0;"><option value="vi">VI</option><option value="en">EN</option><option value="ja">JA</option><option value="ko">KO</option><option value="zh-CN">中文</option><option value="lo">ລາວ</option><option value="auto">Auto</option></select><button id="aiPageMicBtn" type="button" class="mic-btn" title="Voice input (6 languages)">
             <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
           </button>
           <textarea id="aiPageInput" rows="1" class="ai-page-input" placeholder="Ask MED-QUIZ AI Tutor..."></textarea>
@@ -1065,7 +1065,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v55';
+const QUIZ_VER = 'v56';
 
 const HUB_I18N = {
   en: {
@@ -1839,9 +1839,56 @@ const SB_BLOCKS = [
       if (typeof onTextReady === 'function') onTextReady(inputEl.value);
     }
 
-    async function startWhisperStt() {
+    let whisperActive = false;
+    let whisperTimer = null;
+    let whisperAudioCtx = null;
+    let whisperEditEpoch = 0;
+    let whisperOnEdit = null;
+
+    function stopWhisperLoop() {
+      whisperActive = false;
+      if (whisperTimer) { clearTimeout(whisperTimer); whisperTimer = null; }
+      if (whisperOnEdit) { inputEl.removeEventListener('input', whisperOnEdit); whisperOnEdit = null; }
       if (mediaRec && mediaRec.state === 'recording') {
         try { mediaRec.stop(); } catch (_) {}
+      }
+      mediaRec = null;
+      try { if (whisperAudioCtx) { whisperAudioCtx.close(); whisperAudioCtx = null; } } catch (_) {}
+      try { if (mediaStream) mediaStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+      mediaStream = null;
+      btn.classList.remove('recording');
+    }
+
+    async function sendWhisperSegment(blob, cleanMime, langHint, segEpoch) {
+      if (!blob || blob.size < 900) return;
+      if (segEpoch < whisperEditEpoch) return;
+      try {
+        const b64 = await new Promise((res, rej) => {
+          const fr = new FileReader();
+          fr.onload = () => res(String(fr.result || '').split(',')[1] || '');
+          fr.onerror = rej;
+          fr.readAsDataURL(blob);
+        });
+        const ownerTok = (localStorage.getItem(OWNER_KEY) || '').trim();
+        const headers = { 'Content-Type': 'application/json' };
+        if (ownerTok) headers['X-Owner-Token'] = ownerTok;
+        const r = await fetch(`${DEFAULT_PROXY}/stt`, {
+          method: 'POST', headers,
+          body: JSON.stringify({ audioBase64: b64, mimeType: cleanMime, lang: langHint || 'auto' })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return;
+        if (segEpoch < whisperEditEpoch) return;
+        const txt = (d.text || '').trim();
+        if (!txt) return;
+        if (/^(thank you\.?|thanks for watching\.?|you\.?|bye\.?|subtitles?.*)$/i.test(txt)) return;
+        appendTranscriptCleanly(txt);
+      } catch (_) {}
+    }
+
+    async function startWhisperStt(langHint) {
+      if (whisperActive) {
+        stopWhisperLoop();
         return;
       }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
@@ -1855,62 +1902,79 @@ const SB_BLOCKS = [
         showHubToast('Microphone permission denied. Please allow mic access in your browser.', 4500);
         return;
       }
-      const chunks = [];
-      const mime = pickAudioMime();
-      try {
-        mediaRec = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream);
-      } catch (_) {
-        mediaRec = new MediaRecorder(mediaStream);
-      }
-      const cleanMime = (mediaRec.mimeType || mime || 'audio/webm').split(';')[0];
+      whisperActive = true;
       btn.classList.add('recording');
-      showHubToast('Listening (Auto: EN/VI/JA/KO/中文/ລາວ)... click mic again to convert to text', 8000);
-      mediaRec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-      mediaRec.onstop = async () => {
-        btn.classList.remove('recording');
-        try { if (mediaStream) mediaStream.getTracks().forEach(t => t.stop()); } catch (_) {}
-        mediaStream = null;
-        mediaRec = null;
-        const blob = new Blob(chunks, { type: cleanMime });
-        if (blob.size < 250) { showHubToast('No audio captured. Try speaking closer to the mic.'); return; }
-        const oldPh = inputEl.placeholder;
-        inputEl.placeholder = 'Converting voice to text...';
-        showHubToast('Converting voice to text...', 5000);
+      inputEl.removeAttribute('readonly');
+      whisperOnEdit = (ev) => { if (ev && ev.isTrusted) whisperEditEpoch++; };
+      inputEl.addEventListener('input', whisperOnEdit);
+
+      let analyser = null, pcmBuf = null;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          whisperAudioCtx = new AC();
+          const src = whisperAudioCtx.createMediaStreamSource(mediaStream);
+          analyser = whisperAudioCtx.createAnalyser();
+          analyser.fftSize = 512;
+          src.connect(analyser);
+          pcmBuf = new Float32Array(analyser.fftSize);
+        }
+      } catch (_) {}
+
+      const mime = pickAudioMime();
+      showHubToast('Listening live (Auto: EN/VI/JA/KO/中文/ລາວ)... speak now', 4000);
+
+      const recordNextSegment = () => {
+        if (!whisperActive || !mediaStream) return;
+        const segChunks = [];
+        const segEpoch = whisperEditEpoch;
+        let maxRms = 0;
+        let rec;
         try {
-          const b64 = await new Promise((res, rej) => {
-            const fr = new FileReader();
-            fr.onload = () => res(String(fr.result || '').split(',')[1] || '');
-            fr.onerror = rej;
-            fr.readAsDataURL(blob);
-          });
-          const ownerTok = (localStorage.getItem(OWNER_KEY) || '').trim();
-          const headers = { 'Content-Type': 'application/json' };
-          if (ownerTok) headers['X-Owner-Token'] = ownerTok;
-          const r = await fetch(`${DEFAULT_PROXY}/stt`, {
-            method: 'POST', headers,
-            body: JSON.stringify({ audioBase64: b64, mimeType: cleanMime, lang: 'auto' })
-          });
-          const d = await r.json().catch(() => ({}));
-          if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
-          const txt = (d.text || '').trim();
-          if (txt) {
-            appendTranscriptCleanly(txt);
-            showHubToast('Voice converted to text. Press Enter or Send.', 2500);
-          } else {
-            showHubToast('Could not detect speech. Please try again.');
+          rec = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream);
+        } catch (_) {
+          rec = new MediaRecorder(mediaStream);
+        }
+        mediaRec = rec;
+        const cleanMime = (rec.mimeType || mime || 'audio/webm').split(';')[0];
+        const meterIv = analyser ? setInterval(() => {
+          try {
+            analyser.getFloatTimeDomainData(pcmBuf);
+            let sum = 0;
+            for (let i = 0; i < pcmBuf.length; i++) sum += pcmBuf[i] * pcmBuf[i];
+            const rms = Math.sqrt(sum / pcmBuf.length);
+            if (rms > maxRms) maxRms = rms;
+          } catch (_) {}
+        }, 120) : null;
+
+        rec.ondataavailable = e => { if (e.data && e.data.size > 0) segChunks.push(e.data); };
+        rec.onstop = () => {
+          if (meterIv) clearInterval(meterIv);
+          const blob = new Blob(segChunks, { type: cleanMime });
+          const hasVoice = !analyser || maxRms > 0.012;
+          if (hasVoice && segEpoch === whisperEditEpoch && blob.size >= 900) {
+            sendWhisperSegment(blob, cleanMime, langHint || 'auto', segEpoch);
           }
-        } catch (err) {
-          showHubToast('Voice-to-text failed: ' + (err.message || err), 4500);
-        } finally {
-          inputEl.placeholder = oldPh;
+          if (whisperActive && mediaStream) recordNextSegment();
+        };
+        try {
+          rec.start();
+          whisperTimer = setTimeout(() => {
+            if (rec && rec.state === 'recording') {
+              try { rec.stop(); } catch (_) {}
+            }
+          }, 2600);
+        } catch (_) {
+          if (meterIv) clearInterval(meterIv);
+          stopWhisperLoop();
         }
       };
-      mediaRec.start();
+      recordNextSegment();
     }
 
     btn.addEventListener('click', () => {
-      if (mediaRec && mediaRec.state === 'recording') {
-        try { mediaRec.stop(); } catch (_) {}
+      if (whisperActive || (mediaRec && mediaRec.state === 'recording')) {
+        stopWhisperLoop();
         return;
       }
       if (speechRec) {
@@ -1920,8 +1984,8 @@ const SB_BLOCKS = [
       }
       const lc = getLangFn() || 'vi';
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR || lc === 'auto' || lc === 'lo') {
-        startWhisperStt();
+      if (!SR || lc === 'auto') {
+        startWhisperStt(lc);
         return;
       }
       inputEl.removeAttribute('readonly');
@@ -1978,7 +2042,7 @@ const SB_BLOCKS = [
         if (rec._userStopped) return;
         if (ev.error === 'network' || ev.error === 'language-not-supported' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture') {
           switchedToFallback = true;
-          startWhisperStt();
+          startWhisperStt(lc);
         } else if (ev.error === 'not-allowed') {
           showHubToast('Microphone permission denied. Allow mic access in browser settings.', 4500);
         } else if (ev.error !== 'aborted' && ev.error !== 'no-speech') {
@@ -2001,6 +2065,7 @@ const SB_BLOCKS = [
       if (formEl && !formEl.dataset.zkMicStopBound) {
         formEl.dataset.zkMicStopBound = '1';
         formEl.addEventListener('submit', () => {
+          if (whisperActive) stopWhisperLoop();
           if (speechRec) {
             speechRec._userStopped = true;
             try { speechRec.abort(); } catch (_) {}
@@ -2013,7 +2078,7 @@ const SB_BLOCKS = [
         inputEl.removeEventListener('input', onUserManualEdit);
         btn.classList.remove('recording');
         speechRec = null;
-        startWhisperStt();
+        startWhisperStt(lc);
       }
     });
   }
