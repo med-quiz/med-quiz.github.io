@@ -337,9 +337,34 @@
   }
   .amb-act-btn:hover { background: var(--content); color: var(--foreground); }
   .amb-act-btn.active { background: color-mix(in srgb, var(--warning) 16%, var(--content)); color: var(--warning); }
-  .key-info-mark {
-    background: color-mix(in srgb, #f59e0b 28%, transparent);
-    border-bottom: 2px solid #f59e0b; border-radius: 3px; padding: 0 2px;
+  .key-info-mark, .key-info-underline {
+    text-decoration: underline;
+    text-decoration-color: var(--accent-teal, #0d9488);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    background: transparent;
+  }
+  mark.q-hl.key-info-underline {
+    background: color-mix(in srgb, #facc15 45%, transparent);
+    border-radius: 3px;
+    padding: 0 2px;
+    text-decoration: underline;
+    text-decoration-color: var(--accent-teal, #0d9488);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  #qPdfReadersWrap.pdf-grid-1 {
+    display: grid; grid-template-columns: 1fr; gap: 12px;
+  }
+  #qPdfReadersWrap.pdf-grid-2 {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start;
+  }
+  #qPdfReadersWrap.pdf-grid-2.pdf-grid-odd > .pdf-reader-card:last-child {
+    grid-column: 1 / -1; max-width: 54%; width: 100%; margin: 0 auto;
+  }
+  @media (max-width: 900px) {
+    #qPdfReadersWrap.pdf-grid-2 { grid-template-columns: 1fr; }
+    #qPdfReadersWrap.pdf-grid-2.pdf-grid-odd > .pdf-reader-card:last-child { max-width: 100%; }
   }
   .amb-opt-shell {
     border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card);
@@ -645,7 +670,7 @@
             <div id="qCoreTakeawayBox" class="hidden rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 space-y-2">
               <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">Core Concept &amp; Clinical Reasoning</div>
               <div id="qCoreTakeaway" class="text-xs text-[var(--foreground)] leading-relaxed"></div>
-              <div id="qPdfReadersWrap" class="hidden pt-2 border-t border-[var(--border)] space-y-2.5"></div>
+              <div id="qPdfReadersWrap" class="hidden pt-2 border-t border-[var(--border)]"></div>
               <div id="qMainClipWrap" class="hidden"></div>
             </div>
             <div id="qExpBody" class="whitespace-pre-line text-[var(--foreground)]"></div>
@@ -1593,19 +1618,71 @@ const MATOME_CLIPS = {};
 
   function renderPromptWithHighlights(q) {
     const promptEl = $('qPrompt');
+    const rawText = getDisplayedPromptText(q) || '';
     const phrases = state.highlights[q.id] || [];
-    let html = escapeHtml(getDisplayedPromptText(q));
-    // Apply saved highlights safely without overlapping tags
+    const keyOn = !!(state.keyInfoOn && state.keyInfoOn[q.id]);
+    const n = rawText.length;
+    const keyMask = new Uint8Array(n);
+    const hlMask = new Int16Array(n).fill(-1);
+
+    // 1) Mark Key Info clinical clues (underline only — never leaks answer)
+    if (keyOn) {
+      const ansWords = new Set();
+      (q.answer || []).forEach(i => {
+        String((q.options && q.options[i]) || '').toLowerCase().split(/[^a-z0-9]+/).forEach(w => { if (w.length >= 4) ansWords.add(w); });
+      });
+      const clinicalPatterns = [
+        /\b\d{1,3}-year-old\s+(?:man|woman|boy|girl|male|female|infant|neonate|patient)\b/gi,
+        /\b\d+(?:\.\d+)?\s*(?:°[CF]|mmHg|bpm|\/min|mg\/dL|g\/dL|mmol\/L|\/mm3|cells\/µL|weeks?|days?|months?|hours?)\b/gi,
+        /\b(?:Gram-(?:positive|negative)|acid-fast|catalase-(?:positive|negative)|coagulase-(?:positive|negative)|oxidase-(?:positive|negative)|urease-(?:positive|negative)|β-hemolytic|α-hemolytic|encapsulated|anaerobic|aerobic|spirochete|intracellular|obligate|dimorphic|pseudohyphae|budding yeast|septate hyphae|trophozoite|cyst|egg|larva|vector|mosquito|tick|flea|bite|rash|fever|neck stiffness|nuchal rigidity|photophobia|diarrhea|dysentery|jaundice|hemoptysis|cavitary|meningitis|endocarditis|sepsis|septic shock|osteomyelitis|cellulitis|necrotizing|immunocompromised|HIV|CD4|pregnant|neonate|nosocomial|catheter|ventilator|prophylaxis|vaccine|resistance|MRSA|ESBL|VRE|CRE)\b/gi
+      ];
+      clinicalPatterns.forEach(re => {
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(rawText)) !== null) {
+          const low = m[0].toLowerCase();
+          let leaks = false;
+          for (const aw of ansWords) { if (low.includes(aw)) { leaks = true; break; } }
+          if (!leaks) {
+            for (let k = m.index; k < Math.min(n, m.index + m[0].length); k++) keyMask[k] = 1;
+          }
+        }
+      });
+    }
+
+    // 2) Mark user manual highlights (can freely layer ON TOP of Key Info underlines!)
     phrases.forEach((phrase, idx) => {
       if (!phrase || phrase.length < 2) return;
-      const esc = escapeHtml(phrase);
-      const pos = html.indexOf(esc);
+      const pos = rawText.indexOf(phrase);
       if (pos >= 0) {
-        html = html.slice(0, pos) + `<mark class="q-hl" data-hl-idx="${idx}" title="Click to remove highlight">${esc}</mark>` + html.slice(pos + esc.length);
+        for (let k = pos; k < Math.min(n, pos + phrase.length); k++) hlMask[k] = idx;
       }
     });
+
+    // 3) Emit overlap-proof HTML runs
+    let html = '';
+    let i = 0;
+    while (i < n) {
+      const kBit = keyMask[i];
+      const hVal = hlMask[i];
+      let j = i + 1;
+      while (j < n && keyMask[j] === kBit && hlMask[j] === hVal) j++;
+      const seg = escapeHtml(rawText.slice(i, j));
+      if (hVal >= 0 && kBit) {
+        html += `<mark class="q-hl key-info-underline" data-hl-idx="${hVal}" title="Click to remove highlight">${seg}</mark>`;
+      } else if (hVal >= 0) {
+        html += `<mark class="q-hl" data-hl-idx="${hVal}" title="Click to remove highlight">${seg}</mark>`;
+      } else if (kBit) {
+        html += `<span class="key-info-underline">${seg}</span>`;
+      } else {
+        html += seg;
+      }
+      i = j;
+    }
+
     promptEl.innerHTML = html;
     promptEl.classList.toggle('hl-active', state.hlMode);
+    if ($('keyInfoBtn')) $('keyInfoBtn').classList.toggle('active', keyOn);
     $('hlToggleBtn').textContent = state.hlMode ? 'Highlight: ON' : 'Highlight: OFF';
     $('hlToggleBtn').style.borderColor = state.hlMode ? '#eab308' : '';
     $('hlToggleBtn').style.background = state.hlMode ? 'color-mix(in srgb, #eab308 18%, var(--content))' : '';
@@ -1693,7 +1770,13 @@ const MATOME_CLIPS = {};
       wrap.innerHTML = '';
       return;
     }
-    wrap.classList.remove('hidden');
+    wrap.classList.remove('hidden', 'pdf-grid-1', 'pdf-grid-2', 'pdf-grid-odd');
+    if (refs.length === 1) {
+      wrap.classList.add('pdf-grid-1');
+    } else {
+      wrap.classList.add('pdf-grid-2');
+      if (refs.length % 2 === 1) wrap.classList.add('pdf-grid-odd');
+    }
     wrap.innerHTML = refs.map((r, idx) => {
       const firstPage = r.pages[0] || 1;
       const pills = r.pages.map(p => `<button type="button" class="pdf-pg-pill ${p === firstPage ? 'active' : ''}" data-pg="${p}">p. ${p}</button>`).join('');
@@ -1742,7 +1825,9 @@ const MATOME_CLIPS = {};
           if (renderTask) { try { renderTask.cancel(); } catch (_) {} }
           const page = await docRef.getPage(clamped);
           if (seq !== pdfRenderSeq) return;
-          const bodyW = Math.max(320, Math.min(820, (card.querySelector('.pdf-reader-body').clientWidth || 720) - 24));
+          const bodyEl = card.querySelector('.pdf-reader-body');
+          const availW = bodyEl ? bodyEl.clientWidth : 0;
+          const bodyW = Math.max(240, Math.min(820, (availW > 60 ? availW : (refs.length > 1 ? 420 : 720)) - 20));
           const baseVp = page.getViewport({ scale: 1 });
           const cssScale = bodyW / baseVp.width;
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1914,8 +1999,8 @@ const MATOME_CLIPS = {};
     const toggleAllBtn = $('toggleAllExpBtn');
     if (toggleAllBtn) {
       toggleAllBtn.classList.toggle('hidden', !showFeedback);
-      toggleAllBtn.dataset.expanded = '0';
-      toggleAllBtn.textContent = 'Show All Explanations';
+      toggleAllBtn.dataset.expanded = '1';
+      toggleAllBtn.textContent = 'Hide All Explanations';
     }
 
     $('prevBtn').disabled = state.currentIdx === 0;
@@ -1924,13 +2009,16 @@ const MATOME_CLIPS = {};
     $('nextBtn').style.opacity = state.currentIdx === state.queue.length - 1 ? '0.45' : '1';
     $('nextBtn').textContent = showFeedback ? 'Next ›' : 'Skip ›';
 
-    const canCheck = !showFeedback && rec.selected.length > 0 && (q.format !== 'multi2' || rec.selected.length === 2);
+    const isStudyMode = state.quizMode === 'study' && state.activeMode !== 'MOCK_50';
+    const canCheck = !showFeedback && (isStudyMode || (rec.selected.length > 0 && (q.format !== 'multi2' || rec.selected.length === 2)));
     $('checkBtn').classList.toggle('hidden', showFeedback || isDeferredMock);
     $('checkBtn').disabled = !canCheck;
     $('checkBtn').style.opacity = canCheck ? '1' : '0.45';
-    $('checkBtn').textContent = q.format === 'multi2'
-      ? `Show Answer (${rec.selected.length}/2)`
-      : (q.format === 'multi_all' ? `Show Answer (${rec.selected.length} selected)` : 'Show Answer');
+    $('checkBtn').textContent = (rec.selected.length === 0 && isStudyMode)
+      ? 'Show Answer'
+      : (q.format === 'multi2'
+        ? `Show Answer (${rec.selected.length}/2)`
+        : (q.format === 'multi_all' ? `Show Answer (${rec.selected.length} selected)` : 'Show Answer'));
     $('clearAnsBtn').classList.toggle('hidden', !showFeedback || state.activeMode === 'MOCK_50');
 
     const expBox = $('qExplanation');
@@ -2083,11 +2171,19 @@ const MATOME_CLIPS = {};
   function checkCurrentAnswer() {
     const q = state.queue[state.currentIdx];
     if (!q) return;
-    const rec = state.answers[q.id];
-    if (!rec || !rec.selected.length) return;
-    if (q.format === 'multi2' && rec.selected.length !== 2) return;
+    const isStudyMode = state.quizMode === 'study' && state.activeMode !== 'MOCK_50';
+    let rec = state.answers[q.id];
+    if (!rec) {
+      if (!isStudyMode) return;
+      rec = { selected: [], checked: false, correct: false };
+      state.answers[q.id] = rec;
+    }
+    if (!isStudyMode) {
+      if (!rec.selected.length) return;
+      if (q.format === 'multi2' && rec.selected.length !== 2) return;
+    }
     rec.checked = true;
-    rec.correct = arraysEqualSorted(rec.selected, q.answer);
+    rec.correct = rec.selected.length > 0 && arraysEqualSorted(rec.selected, q.answer);
     rec.usedHint = !!(state.hintsUsed && state.hintsUsed[q.id]);
     const elapsedMs = Math.max(2000, (window.__qElapsedSec || 0) * 1000);
     rec.timeMs = elapsedMs;
@@ -4117,10 +4213,12 @@ const MATOME_CLIPS = {};
   if ($('toggleAllExpBtn')) {
     $('toggleAllExpBtn').addEventListener('click', () => {
       const btn = $('toggleAllExpBtn');
-      const expNow = btn.dataset.expanded === '1';
-      document.querySelectorAll('#qOptions .amb-opt-exp').forEach(el => el.classList.toggle('hidden', expNow));
-      btn.dataset.expanded = expNow ? '0' : '1';
-      btn.textContent = expNow ? 'Show All Explanations' : 'Hide All Explanations';
+      const isShowing = btn.dataset.expanded === '1';
+      // Hide EVERYTHING (all inline option explanations + main explanation + PDF readers) or Show EVERYTHING!
+      document.querySelectorAll('#qOptions .amb-opt-exp').forEach(el => el.classList.toggle('hidden', isShowing));
+      if ($('qExplanation')) $('qExplanation').classList.toggle('hidden', isShowing);
+      btn.dataset.expanded = isShowing ? '0' : '1';
+      btn.textContent = isShowing ? 'Show All Explanations' : 'Hide All Explanations';
     });
   }
   let fontStep = 0;
@@ -4172,33 +4270,9 @@ const MATOME_CLIPS = {};
     }
   });
 
-  // Smart KEY INFO extraction & highlight (uses clinical patterns + core takeaway terms without leaking the answer!)
+  // Key Info underline is layered cleanly inside renderPromptWithHighlights(q)
   function applyKeyInfoHighlight(q) {
-    const pEl = $('qPrompt');
-    const btn = $('keyInfoBtn');
-    if (!pEl || !btn || !q) return;
-    const isOn = !!(state.keyInfoOn && state.keyInfoOn[q.id]);
-    btn.classList.toggle('active', isOn);
-    if (!isOn) return;
-    const rawText = pEl.textContent || q.prompt || '';
-    const ansWords = new Set();
-    (q.answer || []).forEach(i => {
-      String((q.options && q.options[i]) || '').toLowerCase().split(/[^a-z0-9]+/).forEach(w => { if (w.length >= 4) ansWords.add(w); });
-    });
-    const clinicalPatterns = [
-      /\b\d{1,3}-year-old\s+(?:man|woman|boy|girl|male|female|infant|neonate|patient)\b/gi,
-      /\b\d+(?:\.\d+)?\s*(?:°[CF]|mmHg|bpm|\/min|mg\/dL|g\/dL|mmol\/L|\/mm3|cells\/µL|weeks?|days?|months?|hours?)\b/gi,
-      /\b(?:Gram-(?:positive|negative)|acid-fast|catalase-(?:positive|negative)|coagulase-(?:positive|negative)|oxidase-(?:positive|negative)|urease-(?:positive|negative)|β-hemolytic|α-hemolytic|encapsulated|anaerobic|aerobic|spirochete|intracellular|obligate|dimorphic|pseudohyphae|budding yeast|septate hyphae|trophozoite|cyst|egg|larva|vector|mosquito|tick|flea|bite|rash|fever|neck stiffness|nuchal rigidity|photophobia|diarrhea|dysentery|jaundice|hemoptysis|cavitary|meningitis|endocarditis|sepsis|septic shock|osteomyelitis|cellulitis|necrotizing|immunocompromised|HIV|CD4|pregnant|neonate|nosocomial|catheter|ventilator|prophylaxis|vaccine|resistance|MRSA|ESBL|VRE|CRE)\b/gi
-    ];
-    let html = escapeHtml(rawText);
-    clinicalPatterns.forEach(re => {
-      html = html.replace(re, m => {
-        const low = m.toLowerCase();
-        for (const aw of ansWords) { if (low.includes(aw)) return m; }
-        return `<mark class="key-info-mark">${m}</mark>`;
-      });
-    });
-    pEl.innerHTML = html;
+    if ($('keyInfoBtn') && q) $('keyInfoBtn').classList.toggle('active', !!(state.keyInfoOn && state.keyInfoOn[q.id]));
   }
 
   if ($('keyInfoBtn')) {
