@@ -837,7 +837,7 @@
     <button id="aiChipPearl" type="button" class="ai-chip" data-ai-quick-key="pearl">Exam pearl</button>
   </div>
   <form id="aiChatForm" class="p-2.5 border-t border-[var(--border)] bg-[var(--card)] flex items-end gap-1.5">
-    <button id="aiMicBtn" type="button" class="ai-mic-btn shrink-0" title="Voice input (speak in EN, VI, JA, KO, 中文, ລາວ)">
+    <select id="aiMicLangSel" title="Voice dictation language" class="h-8 px-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[11px] font-bold text-[var(--foreground)] shrink-0 focus:outline-none"><option value="vi">VI</option><option value="en">EN</option><option value="ja">JA</option><option value="ko">KO</option><option value="zh-CN">中文</option><option value="auto">Auto</option></select><button id="aiMicBtn" type="button" class="ai-mic-btn shrink-0" title="Voice input (speak in EN, VI, JA, KO, 中文, ລາວ)">
       <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
     </button>
     <textarea id="aiChatInput" rows="2" placeholder="Ask or tap mic (EN, VI, JA, KO, 中文, ລາວ)..." class="flex-1 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] resize-none"></textarea>
@@ -915,6 +915,7 @@ window.__DATA_MODE = 'split';
 window.DOMAIN_META = {"domains":{"overview":55,"bacterial":211,"parasitic":80,"viral":170,"fungal":44,"syndrome":204,"stewardship":142},"totalQuestions":906};
 const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = {};
+
 
 // ==================== APPLICATION ENGINE ====================
 (function () {
@@ -4157,6 +4158,12 @@ const MATOME_CLIPS = {};
       activeMediaRec.start();
     }
 
+    if ($('aiMicLangSel')) {
+      $('aiMicLangSel').value = localStorage.getItem('med_quiz_mic_lang_v1') || 'vi';
+      $('aiMicLangSel').addEventListener('change', () => {
+        try { localStorage.setItem('med_quiz_mic_lang_v1', $('aiMicLangSel').value); } catch (_) {}
+      });
+    }
     if ($('aiMicBtn')) {
       $('aiMicBtn').addEventListener('click', () => {
         if (activeMediaRec && activeMediaRec.state === 'recording') {
@@ -4164,37 +4171,67 @@ const MATOME_CLIPS = {};
           return;
         }
         if (activeRecog) {
-          try { activeRecog.stop(); } catch (e) {}
+          activeRecog._userStopped = true;
+          try { activeRecog.abort(); } catch (e) {}
           return;
         }
         stopSpeaking();
-        const lc = getActiveChatUiLang();
-        // Primary: Real-time live Voice-to-Text as you speak (Web Speech API, continuous + interimResults); fallback to Whisper /stt if unavailable or Lao
-        if (!SpeechRecCtor || lc === 'lo') {
+        const micSel = $('aiMicLangSel');
+        const lc = (micSel && micSel.value) || localStorage.getItem('med_quiz_mic_lang_v1') || 'vi';
+        if (!SpeechRecCtor || lc === 'auto' || lc === 'lo') {
           startMediaRecorderStt(lc);
           return;
         }
-        const existingPrefix = ($('aiChatInput').value || '').trim();
+        const chatInp = $('aiChatInput');
         const rec = new SpeechRecCtor();
         activeRecog = rec;
-        rec.lang = SPEECH_LOCALE[lc] || 'en-US';
+        rec.lang = SPEECH_LOCALE[lc] || 'vi-VN';
         rec.interimResults = true;
         rec.continuous = true;
         $('aiMicBtn').classList.add('recording');
-        showToast('Listening live... speak now');
-        let finalTranscript = '';
+        showToast('Listening live (' + lc.toUpperCase() + ')... speak now');
+        let interimTail = '';
+        let lastResultCount = 0;
+        let ignoredResultUpTo = -1;
         let fallbackTriggered = false;
-        rec.onresult = ev => {
-          let interim = '';
-          for (let i = ev.resultIndex; i < ev.results.length; i++) {
-            const tr = ev.results[i][0].transcript;
-            if (ev.results[i].isFinal) finalTranscript += (finalTranscript ? ' ' : '') + tr.trim();
-            else interim += tr;
+        const onUserEdit = (ev) => {
+          if (ev && ev.isTrusted) {
+            interimTail = '';
+            ignoredResultUpTo = lastResultCount - 1;
           }
-          const live = (finalTranscript + (interim ? (finalTranscript ? ' ' : '') + interim.trim() : '')).trim();
-          $('aiChatInput').value = existingPrefix ? `${existingPrefix} ${live}` : live;
+        };
+        chatInp.addEventListener('input', onUserEdit);
+        rec.onresult = ev => {
+          if (rec._userStopped) return;
+          lastResultCount = ev.results.length;
+          let baseVal = chatInp.value || '';
+          if (interimTail && baseVal.endsWith(interimTail)) {
+            baseVal = baseVal.slice(0, baseVal.length - interimTail.length);
+          }
+          let addedFinal = '';
+          let newInterim = '';
+          const startIdx = Math.max(ev.resultIndex, ignoredResultUpTo + 1);
+          for (let i = startIdx; i < ev.results.length; i++) {
+            const tr = ev.results[i][0].transcript;
+            if (ev.results[i].isFinal) addedFinal += tr;
+            else newInterim += tr;
+          }
+          if (addedFinal) {
+            const cf = addedFinal.trim();
+            if (cf) baseVal = baseVal.trimEnd() ? (baseVal.trimEnd() + ' ' + cf) : cf;
+          }
+          const ci = newInterim.trim();
+          interimTail = ci ? ((baseVal.trimEnd() ? ' ' : '') + ci) : '';
+          chatInp.value = baseVal + interimTail;
         };
         rec.onerror = ev => {
+          chatInp.removeEventListener('input', onUserEdit);
+          interimTail = '';
+          if (rec._userStopped) {
+            $('aiMicBtn').classList.remove('recording');
+            activeRecog = null;
+            return;
+          }
           if (ev.error === 'language-not-supported' || ev.error === 'service-not-allowed' || ev.error === 'network') {
             fallbackTriggered = true;
             try { rec.abort(); } catch (_) {}
@@ -4208,6 +4245,8 @@ const MATOME_CLIPS = {};
           }
         };
         rec.onend = () => {
+          chatInp.removeEventListener('input', onUserEdit);
+          interimTail = '';
           $('aiMicBtn').classList.remove('recording');
           activeRecog = null;
           if (fallbackTriggered) return;
@@ -4218,6 +4257,7 @@ const MATOME_CLIPS = {};
           }
         };
         try { rec.start(); } catch (e) {
+          chatInp.removeEventListener('input', onUserEdit);
           $('aiMicBtn').classList.remove('recording');
           activeRecog = null;
           startMediaRecorderStt(lc);

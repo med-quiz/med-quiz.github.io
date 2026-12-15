@@ -664,7 +664,7 @@
             </button>
           </div>
           <div style="display:flex; align-items:center; gap:7px;">
-            <button id="heroMicBtn" type="button" class="hero-mic-btn" title="Voice input (6 languages)">
+            <select id="heroMicLangSel" title="Voice dictation language" style="height:30px;padding:0 6px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);font-size:0.7rem;font-weight:700;cursor:pointer;outline:none;"><option value="vi">VI</option><option value="en">EN</option><option value="ja">JA</option><option value="ko">KO</option><option value="zh-CN">中文</option><option value="auto">Auto</option></select><button id="heroMicBtn" type="button" class="hero-mic-btn" title="Voice input (6 languages)">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
             </button>
             <button id="searchGoBtn" type="button" class="search-go-btn" title="Run search or ask AI">
@@ -750,7 +750,7 @@
           <div class="ai-bubble-bot">Ask any microbiology, infectious disease, pharmacology, or clinical exam question in English, Vietnamese, Japanese, Korean, Chinese, or Lao.</div>
         </div>
         <form id="aiPageForm" class="ai-page-foot">
-          <button id="aiPageMicBtn" type="button" class="mic-btn" title="Voice input (6 languages)">
+          <select id="aiPageMicLangSel" title="Voice dictation language" style="height:36px;padding:0 6px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);font-size:0.72rem;font-weight:700;cursor:pointer;outline:none;flex-shrink:0;"><option value="vi">VI</option><option value="en">EN</option><option value="ja">JA</option><option value="ko">KO</option><option value="zh-CN">中文</option><option value="auto">Auto</option></select><button id="aiPageMicBtn" type="button" class="mic-btn" title="Voice input (6 languages)">
             <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
           </button>
           <textarea id="aiPageInput" rows="1" class="ai-page-input" placeholder="Ask MED-QUIZ AI Tutor..."></textarea>
@@ -1065,7 +1065,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v53';
+const QUIZ_VER = 'v54';
 
 const HUB_I18N = {
   en: {
@@ -1803,9 +1803,21 @@ const SB_BLOCKS = [
     hubToastTimer = setTimeout(() => el.classList.remove('show'), ms);
   }
 
-  // 6-Language Universal Voice-to-Text Input (Primary: MediaRecorder -> Cloudflare /stt Groq Whisper-large-v3-turbo auto-detects EN/VI/JA/KO/ZH/LO!)
+  // 6-Language Real-Time Voice-to-Text (with explicit mic language selector & zero text-resurrection on manual delete!)
   const SPEECH_LOCALE = { en:'en-US', vi:'vi-VN', ja:'ja-JP', ko:'ko-KR', 'zh-CN':'zh-CN', lo:'lo-LA' };
-  const LANG_DISPLAY = { en:'English', vi:'Tiếng Việt', ja:'日本語', ko:'한국어', 'zh-CN':'中文', lo:'ລາວ' };
+  const LANG_DISPLAY = { en:'English', vi:'Tiếng Việt', ja:'日本語', ko:'한국어', 'zh-CN':'中文', lo:'ລາວ', auto:'Auto' };
+  const MIC_LANG_KEY = 'med_quiz_mic_lang_v1';
+  const micLangSelects = [document.getElementById('heroMicLangSel'), document.getElementById('aiPageMicLangSel')].filter(Boolean);
+  let savedMicLang = localStorage.getItem(MIC_LANG_KEY) || 'vi';
+  micLangSelects.forEach(sel => {
+    sel.value = savedMicLang;
+    sel.addEventListener('change', () => {
+      savedMicLang = sel.value;
+      try { localStorage.setItem(MIC_LANG_KEY, savedMicLang); } catch (_) {}
+      micLangSelects.forEach(other => { if (other !== sel) other.value = savedMicLang; });
+    });
+  });
+
   function bindVoiceInput(btn, inputEl, getLangFn, onTextReady) {
     if (!btn || !inputEl) return;
     let mediaRec = null, mediaStream = null, speechRec = null;
@@ -1816,17 +1828,18 @@ const SB_BLOCKS = [
       return '';
     }
 
-    function applyTranscriptToInput(txt, prefix) {
+    function appendTranscriptCleanly(txt) {
       const clean = (txt || '').trim();
       if (!clean) return;
       inputEl.removeAttribute('readonly');
-      inputEl.value = prefix ? `${prefix} ${clean}` : clean;
+      const cur = (inputEl.value || '').trim();
+      inputEl.value = cur ? `${cur} ${clean}` : clean;
       inputEl.focus();
       inputEl.dispatchEvent(new Event('input', { bubbles: true }));
       if (typeof onTextReady === 'function') onTextReady(inputEl.value);
     }
 
-    async function startWhisperStt(existingPrefix) {
+    async function startWhisperStt() {
       if (mediaRec && mediaRec.state === 'recording') {
         try { mediaRec.stop(); } catch (_) {}
         return;
@@ -1881,7 +1894,7 @@ const SB_BLOCKS = [
           if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
           const txt = (d.text || '').trim();
           if (txt) {
-            applyTranscriptToInput(txt, existingPrefix);
+            appendTranscriptCleanly(txt);
             showHubToast('Voice converted to text. Press Enter or Send.', 2500);
           } else {
             showHubToast('Could not detect speech. Please try again.');
@@ -1901,45 +1914,71 @@ const SB_BLOCKS = [
         return;
       }
       if (speechRec) {
-        try { speechRec.stop(); } catch (_) {}
+        speechRec._userStopped = true;
+        try { speechRec.abort(); } catch (_) {}
         return;
       }
-      const existingPrefix = (inputEl.value || '').trim();
-      const lc = getLangFn() || 'en';
+      const lc = getLangFn() || 'vi';
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      // Primary: Real-time live Voice-to-Text as you speak (Web Speech API, continuous + interimResults)
-      if (!SR || lc === 'lo') {
-        startWhisperStt(existingPrefix);
+      if (!SR || lc === 'auto' || lc === 'lo') {
+        startWhisperStt();
         return;
       }
       inputEl.removeAttribute('readonly');
       const rec = new SR();
       speechRec = rec;
-      rec.lang = SPEECH_LOCALE[lc] || 'en-US';
+      rec.lang = SPEECH_LOCALE[lc] || 'vi-VN';
       rec.interimResults = true;
       rec.continuous = true;
       btn.classList.add('recording');
       showHubToast(`Listening live (${LANG_DISPLAY[lc] || lc})... speak now`, 3500);
-      let fin = '';
+
+      let interimTail = '';
+      let lastResultCount = 0;
+      let ignoredResultUpTo = -1;
       let switchedToFallback = false;
-      rec.onresult = ev => {
-        let intr = '';
-        for (let i = ev.resultIndex; i < ev.results.length; i++) {
-          const piece = ev.results[i][0].transcript;
-          if (ev.results[i].isFinal) fin += (fin ? ' ' : '') + piece.trim();
-          else intr += piece;
+      const onUserManualEdit = (ev) => {
+        if (ev && ev.isTrusted) {
+          interimTail = '';
+          ignoredResultUpTo = lastResultCount - 1;
         }
-        const live = (fin + (intr ? (fin ? ' ' : '') + intr.trim() : '')).trim();
-        inputEl.value = existingPrefix ? `${existingPrefix} ${live}` : live;
+      };
+      inputEl.addEventListener('input', onUserManualEdit);
+
+      rec.onresult = ev => {
+        if (rec._userStopped) return;
+        lastResultCount = ev.results.length;
+        let baseVal = inputEl.value || '';
+        if (interimTail && baseVal.endsWith(interimTail)) {
+          baseVal = baseVal.slice(0, baseVal.length - interimTail.length);
+        }
+        let addedFinal = '';
+        let newInterim = '';
+        const startIdx = Math.max(ev.resultIndex, ignoredResultUpTo + 1);
+        for (let i = startIdx; i < ev.results.length; i++) {
+          const piece = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) addedFinal += piece;
+          else newInterim += piece;
+        }
+        if (addedFinal) {
+          const cleanFin = addedFinal.trim();
+          if (cleanFin) baseVal = baseVal.trimEnd() ? (baseVal.trimEnd() + ' ' + cleanFin) : cleanFin;
+        }
+        const cleanIntr = newInterim.trim();
+        interimTail = cleanIntr ? ((baseVal.trimEnd() ? ' ' : '') + cleanIntr) : '';
+        inputEl.value = baseVal + interimTail;
         inputEl.dispatchEvent(new Event('input', { bubbles: true }));
         if (inputEl === searchBox) { searchQuery = inputEl.value; syncGlowUi(); }
       };
       rec.onerror = ev => {
+        inputEl.removeEventListener('input', onUserManualEdit);
         btn.classList.remove('recording');
         speechRec = null;
+        interimTail = '';
+        if (rec._userStopped) return;
         if (ev.error === 'network' || ev.error === 'language-not-supported' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture') {
           switchedToFallback = true;
-          startWhisperStt(existingPrefix);
+          startWhisperStt();
         } else if (ev.error === 'not-allowed') {
           showHubToast('Microphone permission denied. Allow mic access in browser settings.', 4500);
         } else if (ev.error !== 'aborted' && ev.error !== 'no-speech') {
@@ -1947,50 +1986,52 @@ const SB_BLOCKS = [
         }
       };
       rec.onend = () => {
+        inputEl.removeEventListener('input', onUserManualEdit);
         btn.classList.remove('recording');
         speechRec = null;
+        interimTail = '';
         if (switchedToFallback) return;
         const v = (inputEl.value || '').trim();
         if (v) {
           inputEl.focus();
-          inputEl.dispatchEvent(new Event('input', { bubbles: true }));
           if (typeof onTextReady === 'function') onTextReady(v);
         }
       };
-      // Stop live mic cleanly if user submits the form directly while speaking
       const formEl = inputEl.closest('form');
       if (formEl && !formEl.dataset.zkMicStopBound) {
         formEl.dataset.zkMicStopBound = '1';
         formEl.addEventListener('submit', () => {
-          if (speechRec) { try { speechRec.stop(); } catch (_) {} }
+          if (speechRec) {
+            speechRec._userStopped = true;
+            try { speechRec.abort(); } catch (_) {}
+          }
         });
       }
       try {
         rec.start();
       } catch (_) {
+        inputEl.removeEventListener('input', onUserManualEdit);
         btn.classList.remove('recording');
         speechRec = null;
-        startWhisperStt(existingPrefix);
+        startWhisperStt();
       }
     });
   }
 
-  // Bind Voice-to-Text on dedicated AI Mode page (dictates directly into input box; user can edit or press Enter/Send)
   bindVoiceInput(
     document.getElementById('aiPageMicBtn'),
     aiPageInputEl,
-    () => (aiPageLangSel.value === 'auto' ? curLang : aiPageLangSel.value),
+    () => (document.getElementById('aiPageMicLangSel')?.value || savedMicLang || 'vi'),
     () => {
       aiPageInputEl.style.height = 'auto';
       aiPageInputEl.style.height = Math.min(aiPageInputEl.scrollHeight, 120) + 'px';
     }
   );
 
-  // Bind Voice-to-Text on Homepage Hero (dictates directly into Search / AI Mode bar; pressing Enter or Send submits!)
   bindVoiceInput(
     document.getElementById('heroMicBtn'),
     searchBox,
-    () => curLang,
+    () => (document.getElementById('heroMicLangSel')?.value || savedMicLang || 'vi'),
     txt => {
       searchQuery = txt;
       syncGlowUi();
