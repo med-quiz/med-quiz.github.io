@@ -682,8 +682,8 @@
     btn.className = 'zk-nav-btn';
     btn.addEventListener('click', () => { if (window.openZkAccountModal) window.openZkAccountModal(); });
 
-    // Hub navbar: right beside #aiAccessBtn; Quiz header: right beside #resetBtn or in top-right toolbar
-    const hubTarget = document.getElementById('aiAccessBtn');
+    // Hub navbar: right beside #aiKeyBtn; Quiz header: right beside #resetBtn or in top-right toolbar
+    const hubTarget = document.getElementById('aiKeyBtn') || document.getElementById('aiAccessBtn');
     const quizTarget = document.getElementById('resetBtn') || document.getElementById('saveLoadBtn');
     if (hubTarget && hubTarget.parentNode) {
       hubTarget.parentNode.insertBefore(btn, hubTarget.nextSibling);
