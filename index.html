@@ -484,6 +484,18 @@
   .ai-bubble-bot ol { list-style-type: decimal; padding-left: 18px; margin: 6px 0; }
   .ai-bubble-bot p { margin: 0 0 8px; }
   .ai-bubble-bot p:last-child { margin-bottom: 0; }
+  .ai-rag-sources {
+    margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  }
+  .ai-rag-lbl { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-right: 2px; }
+  .ai-rag-chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px;
+    border: 1px solid var(--border-strong); background: var(--card); color: var(--accent-teal);
+    font-size: 0.7rem; font-weight: 700; text-decoration: none;
+    transition: border-color 130ms var(--ease), background-color 130ms var(--ease);
+  }
+  .ai-rag-chip:hover { border-color: var(--accent-teal); background: var(--surface-hover); }
   .ai-page-foot { padding: 12px 14px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; background: var(--card); }
   .ai-page-input {
     flex: 1; min-height: 40px; max-height: 120px; padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border-strong);
@@ -1349,17 +1361,100 @@ const SB_BLOCKS = [
     hubAiOutput.style.display = 'none';
   }
 
-  async function callProxyAi(messages, effort, langRule, signal) {
+  // 37-Lecture まとめ.pdf RAG Engine for Homepage AI Mode (Overview + AI Mode sub-tab)
+  const HUB_RAG_DOMAINS = ['overview', 'bacterial', 'parasitic', 'viral', 'fungal', 'syndrome', 'stewardship'];
+  let hubRagChunks = null;
+  let hubRagPromise = null;
+  async function ensureHubRag() {
+    if (hubRagChunks) return hubRagChunks;
+    if (hubRagPromise) return hubRagPromise;
+    hubRagPromise = (async () => {
+      const all = [];
+      await Promise.all(HUB_RAG_DOMAINS.map(async dom => {
+        const ck = `med_quiz_rag_v1_${dom}`;
+        try {
+          const cached = sessionStorage.getItem(ck);
+          if (cached) { JSON.parse(cached).forEach(c => all.push(c)); return; }
+        } catch(_) {}
+        try {
+          const res = await fetch(`./rag/${dom}.json`);
+          if (!res.ok) return;
+          const raw = await res.text();
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) arr.forEach(c => all.push(c));
+          try { sessionStorage.setItem(ck, raw); } catch(_) {}
+        } catch(_) {}
+      }));
+      hubRagChunks = all;
+      return all;
+    })();
+    return hubRagPromise;
+  }
+
+  function retrieveMatomeChunks(query, topK = 5) {
+    if (!hubRagChunks || !hubRagChunks.length) return [];
+    const nq = normSearchTxt(query);
+    if (!nq) return [];
+    const expanded = expandI18nTerms(query);
+    const stop = new Set(['the','and','for','with','from','that','this','what','which','how','why','are','was','were','compare','explain','between','about','cua','nhung','trong','la','gi','va','voi','cho','toi','ve','hay','cac']);
+    const tokens = new Set();
+    expanded.forEach(term => {
+      term.split(/[\s,.;:!?()[\]\/\\\-–—]+/).forEach(tok => {
+        if (tok.length >= 2 && !stop.has(tok)) tokens.add(tok);
+      });
+    });
+    const tokArr = Array.from(tokens);
+    const lecMatch = query.match(/\bL?(\d{1,2})\b/i);
+    const wantedLec = lecMatch ? ('L' + String(parseInt(lecMatch[1], 10)).padStart(2, '0')) : '';
+
+    const scored = [];
+    for (let i = 0; i < hubRagChunks.length; i++) {
+      const c = hubRagChunks[i];
+      const lbl = normSearchTxt(c.l || '');
+      const txt = normSearchTxt(c.t || '');
+      let sc = 0;
+      if (wantedLec && c.b === wantedLec) sc += 10;
+      if (nq.length >= 4 && txt.includes(nq)) sc += 14;
+      if (nq.length >= 4 && lbl.includes(nq)) sc += 18;
+      for (let k = 0; k < tokArr.length; k++) {
+        const tk = tokArr[k];
+        if (lbl.includes(tk)) sc += 5;
+        if (txt.includes(tk)) sc += 2.5;
+      }
+      if (sc > 0) scored.push({ c, sc });
+    }
+    scored.sort((a, b) => b.sc - a.sc);
+    const picked = [];
+    const seen = new Set();
+    for (const item of scored) {
+      const key = `${item.c.b}_p${item.c.p}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      picked.push(item.c);
+      if (picked.length >= topK) break;
+    }
+    return picked;
+  }
+
+  function renderRagSourcesHtml(sources) {
+    if (!Array.isArray(sources) || !sources.length) return '';
+    return `<div class="ai-rag-sources"><span class="ai-rag-lbl">まとめ Sources:</span>` +
+      sources.map(s => `<a class="ai-rag-chip" href="./pdfs/${encodeURIComponent(s.b)}.pdf#page=${s.p || 1}" target="_blank" rel="noopener" title="${esc(s.l || '')}">${esc(s.b)} まとめ · p.${s.p || 1} ↗</a>`).join('') +
+      `</div>`;
+  }
+
+  async function callProxyAi(messages, effort, langRule, signal, ragContext) {
     const ownerTok = (localStorage.getItem(OWNER_KEY) || '').trim();
     const headers = { 'Content-Type': 'application/json' };
     if (ownerTok) headers['X-Owner-Token'] = ownerTok;
     const budget = effort === 'high' ? 4096 : (effort === 'med' ? 1024 : 0);
+    const ragBlock = ragContext ? `\n\nGROUNDING CONTEXT FROM STUDENT'S 37 LECTURE まとめ.pdf NOTES (prioritize these facts and cite lecture/page when relevant, e.g., L05 p.3):\n${ragContext}` : '';
     const res = await fetch(DEFAULT_PROXY, {
       method: 'POST', headers, signal,
       body: JSON.stringify({
         mode: 'tutor', effort: effort || 'low',
         body: {
-          systemInstruction: { parts: [{ text: `You are a board-certified Infectious Diseases and Microbiology tutor. Give direct, accurate clinical answers using bullet points where helpful. Omit chatbot openers, closers, and emojis. ${langRule}` }] },
+          systemInstruction: { parts: [{ text: `You are a board-certified Infectious Diseases and Microbiology tutor. Give direct, accurate clinical answers using bullet points where helpful. Omit chatbot openers, closers, and emojis. ${langRule}${ragBlock}` }] },
           contents: messages,
           generationConfig: { temperature: 0.2, thinkingConfig: { thinkingBudget: budget } }
         }
@@ -1485,7 +1580,7 @@ const SB_BLOCKS = [
       aiPageHistory.forEach(m => {
         const div = document.createElement('div');
         if (m.role === 'user') { div.className = 'ai-bubble-user'; div.textContent = m.parts?.[0]?.text || ''; }
-        else { div.className = 'ai-bubble-bot'; div.innerHTML = renderMd(m.parts?.[0]?.text || ''); }
+        else { div.className = 'ai-bubble-bot'; div.innerHTML = renderMd(m.parts?.[0]?.text || '') + renderRagSourcesHtml(m.sources); }
         wrap.appendChild(div);
       });
       wrap.scrollTop = wrap.scrollHeight;
@@ -1586,10 +1681,14 @@ const SB_BLOCKS = [
     const lc = aiPageLangSel.value;
     const lRule = lc === 'auto' ? 'Reply in the same language as the student message.' : `Reply strictly in ${HUB_I18N[lc]?.label || lc}.`;
     try {
-      const next = aiPageHistory.concat([{ role: 'user', parts: [{ text: txt }] }]).slice(-10);
-      const reply = await callProxyAi(next, eff, lRule, aiPageAbort.signal);
-      aiPageHistory.push({ role: 'user', parts: [{ text: txt }] }, { role: 'model', parts: [{ text: reply }] });
-      bDiv.innerHTML = renderMd(reply);
+      await ensureHubRag();
+      const chunks = retrieveMatomeChunks(txt, 5);
+      const ragCtx = chunks.map(c => `[${c.l}]\n${String(c.t || '').slice(0, 1100)}`).join('\n\n');
+      const sourcesMeta = chunks.map(c => ({ b: c.b, p: c.p, l: c.l }));
+      const next = aiPageHistory.map(m => ({ role: m.role, parts: m.parts })).concat([{ role: 'user', parts: [{ text: txt }] }]).slice(-10);
+      const reply = await callProxyAi(next, eff, lRule, aiPageAbort.signal, ragCtx);
+      aiPageHistory.push({ role: 'user', parts: [{ text: txt }] }, { role: 'model', parts: [{ text: reply }], sources: sourcesMeta });
+      bDiv.innerHTML = renderMd(reply) + renderRagSourcesHtml(sourcesMeta);
       saveCurrentAiChatToHistory();
       renderAiSidebar();
     } catch (e) {
