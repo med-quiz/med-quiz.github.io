@@ -424,7 +424,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="text-sm sm:text-base font-bold tracking-tight truncate title-gradient">Infectious Diseases</span>
-            <span class="header-badge-sm text-[11px] px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--primary)] font-semibold shrink-0">1年 · 10期 · 感染症 (L01–L44)</span>
+            <span class="header-badge-sm text-[11px] px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--primary)] font-semibold shrink-0">1年 · 10期 · 感染症</span>
           </div>
           <p class="text-[11px] text-[var(--muted-foreground)] truncate">Clinical Question Bank · High-Yield &amp; References</p>
         </div>
@@ -915,6 +915,7 @@ window.__DATA_MODE = 'split';
 window.DOMAIN_META = {"domains":{"overview":55,"bacterial":211,"parasitic":80,"viral":170,"fungal":44,"syndrome":204,"stewardship":142},"totalQuestions":906};
 const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = {};
+
 
 
 // ==================== APPLICATION ENGINE ====================
@@ -1759,7 +1760,7 @@ const MATOME_CLIPS = {};
       $('activeStarredSummary').textContent = `${dom.desc} (${dom.blocks.join(', ')})`;
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'PRED_ALL') {
-      $('activeTitle').textContent = 'Predicted High-Yield Slide-Mastery Bank (L01–L44)';
+      $('activeTitle').textContent = 'Predicted High-Yield Slide-Mastery Bank';
       $('activeStarredSummary').textContent = 'Slide-focused questions targeting ★ starred slides and high-yield objectives across all 40 lectures.';
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'IMG_ALL') {
@@ -1772,7 +1773,7 @@ const MATOME_CLIPS = {};
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'STAR_ALL') {
       $('activeTitle').textContent = 'All ★ Starred High-Yield Slide Questions';
-      $('activeStarredSummary').textContent = 'Focused mastery set covering yellow-starred (★) slides and core exam objectives across L01–L44.';
+      $('activeStarredSummary').textContent = 'Focused mastery set covering yellow-starred (★) slides and core exam objectives.';
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'MOCK_50') {
       $('activeTitle').textContent = '50-Question Weighted Mock Exam (60 Minutes)';
