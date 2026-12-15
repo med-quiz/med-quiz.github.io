@@ -12,8 +12,9 @@
 <script>
 (function(){
   try {
-    var pref = localStorage.getItem('iuhw_quiz_hub_theme') || 'system';
+    var pref = localStorage.getItem('med_quiz_theme_v1') || localStorage.getItem('iuhw_quiz_hub_theme') || localStorage.getItem('iuhw_id_quiz_theme') || 'system';
     if (pref !== 'light' && pref !== 'dark' && pref !== 'system') pref = 'system';
+    localStorage.setItem('med_quiz_theme_v1', pref);
     var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.setAttribute('data-theme', pref === 'system' ? (dark ? 'dark' : 'light') : pref);
     document.documentElement.setAttribute('data-theme-pref', pref);
@@ -26,60 +27,60 @@
 <style>
   :root, html[data-theme="light"] {
     color-scheme: light;
-    --nav-bg: #0b4f55;
-    --nav-fg: #ffffff;
-    --nav-muted: rgba(255, 255, 255, 0.78);
-    --subnav-bg: #f3f7f7;
-    --bg: #f8fafb;
+    --bg: #ffffff;
     --card: #ffffff;
-    --surface: #f1f5f6;
-    --surface-hover: #e6eff0;
-    --fg: #141c24;
-    --fg-secondary: #3b4754;
-    --muted: #62707d;
-    --border: #dce5e7;
-    --border-strong: #bccbd0;
-    --primary: #0b7a82;
-    --primary-hover: #086067;
-    --primary-soft: rgba(11, 122, 130, 0.09);
-    --primary-fg: #ffffff;
-    --ai-accent: #7c5cff;
-    --ai-soft: rgba(124, 92, 255, 0.09);
-    --ai-border: rgba(124, 92, 255, 0.55);
+    --surface: #f4f4f5;
+    --surface-hover: #e4e4e7;
+    --fg: #09090b;
+    --fg-secondary: #3f3f46;
+    --muted: #71717a;
+    --border: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --primary: #18181b;
+    --primary-hover: #27272a;
+    --primary-soft: rgba(24, 24, 27, 0.06);
+    --primary-fg: #fafafa;
+    --accent-teal: #0d7a6c;
+    --ai-accent: #6d28d9;
+    --ai-soft: rgba(109, 40, 217, 0.08);
+    --ai-border: rgba(109, 40, 217, 0.45);
     --success: #0d8a6a;
-    --error: #d64045;
-    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-    --shadow-md: 0 8px 24px -8px rgba(11, 79, 85, 0.12), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --warning: #e5a00d;
+    --error: #dc2626;
+    --nav-glass: rgba(255, 255, 255, 0.80);
+    --nav-shadow: 0 8px 30px -6px rgba(9, 9, 11, 0.10), 0 1px 2px rgba(9, 9, 11, 0.05);
+    --shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.04);
+    --shadow-md: 0 10px 28px -10px rgba(9, 9, 11, 0.12), 0 1px 3px rgba(9, 9, 11, 0.04);
     --ease: cubic-bezier(0.23, 1, 0.32, 1);
     --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   html[data-theme="dark"] {
     color-scheme: dark;
-    --nav-bg: #08383d;
-    --nav-fg: #f4f8f9;
-    --nav-muted: rgba(244, 248, 249, 0.74);
-    --subnav-bg: #0d161b;
-    --bg: #0a1014;
-    --card: #11191f;
-    --surface: #17232b;
-    --surface-hover: #1e2d37;
-    --fg: #eef3f6;
-    --fg-secondary: #c5d1d9;
-    --muted: #8496a3;
-    --border: #20303a;
-    --border-strong: #304553;
-    --primary: #22b8c3;
-    --primary-hover: #38d0db;
-    --primary-soft: rgba(34, 184, 195, 0.13);
-    --primary-fg: #032124;
-    --ai-accent: #9b82ff;
-    --ai-soft: rgba(155, 130, 255, 0.14);
-    --ai-border: rgba(155, 130, 255, 0.62);
-    --success: #2dd4a7;
+    --bg: #000000;
+    --card: #09090b;
+    --surface: #18181b;
+    --surface-hover: #27272a;
+    --fg: #fafafa;
+    --fg-secondary: #d4d4d8;
+    --muted: #a1a1aa;
+    --border: #27272a;
+    --border-strong: #3f3f46;
+    --primary: #fafafa;
+    --primary-hover: #e4e4e7;
+    --primary-soft: rgba(250, 250, 250, 0.09);
+    --primary-fg: #09090b;
+    --accent-teal: #2dd4bf;
+    --ai-accent: #a78bfa;
+    --ai-soft: rgba(167, 139, 250, 0.12);
+    --ai-border: rgba(167, 139, 250, 0.55);
+    --success: #34d399;
+    --warning: #f5b841;
     --error: #f87171;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow-md: 0 12px 30px -10px rgba(0, 0, 0, 0.55);
+    --nav-glass: rgba(9, 9, 11, 0.72);
+    --nav-shadow: 0 12px 34px -8px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 14px 36px -10px rgba(0, 0, 0, 0.7);
     --ease: cubic-bezier(0.23, 1, 0.32, 1);
     --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -91,88 +92,126 @@
     background: var(--bg); color: var(--fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased; line-height: 1.5;
-    transition: background-color 180ms var(--ease), color 180ms var(--ease);
+    transition: background-color 200ms var(--ease), color 200ms var(--ease);
   }
   .ico { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .ico-sm { width: 13px; height: 13px; }
   .ico-lg { width: 18px; height: 18px; }
 
-  /* AMBOSS-style Deep Teal Top Header */
-  .top-nav {
-    position: sticky; top: 0; z-index: 30;
-    background: var(--nav-bg); color: var(--nav-fg);
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+  /* Sticky Shell: Joined Navbar + Sub-nav at top -> Floating Frosted Glass Pill on scroll */
+  .nav-shell {
+    position: sticky; top: 0; z-index: 40;
+    transition: padding 260ms var(--ease);
   }
+  .nav-shell.scrolled { padding: 10px 16px 0; }
+
+  .top-nav {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    transition: max-width 280ms var(--ease), border-radius 280ms var(--ease), background-color 260ms var(--ease), box-shadow 260ms var(--ease), border-color 260ms var(--ease), margin 280ms var(--ease);
+    margin: 0 auto; max-width: 100%;
+  }
+  .nav-shell.scrolled .top-nav {
+    max-width: 1120px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--nav-glass);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: var(--nav-shadow);
+  }
+
   .top-nav-inner {
-    max-width: 1160px; margin: 0 auto; padding: 0 20px; min-height: 52px;
+    max-width: 1120px; margin: 0 auto; padding: 0 20px; min-height: 54px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
   .brand-group { display: flex; align-items: stretch; gap: 18px; }
   .brand {
     display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none;
-    padding: 10px 0; color: #fff; text-decoration: none;
+    padding: 10px 0; color: var(--fg); text-decoration: none;
   }
   .brand-mark {
-    width: 28px; height: 28px; border-radius: 7px;
-    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
-    display: inline-flex; align-items: center; justify-content: center; color: #fff;
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--primary); color: var(--primary-fg);
+    display: inline-flex; align-items: center; justify-content: center;
   }
-  .brand-title { font-size: 0.96rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  .brand-title { font-size: 0.94rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+
+  /* Joined Tabs at top (merges into sub-nav), rounded pill when scrolled */
   .top-tabs { display: flex; align-items: flex-end; gap: 4px; }
   .top-tab {
-    border: none; background: transparent; color: var(--nav-muted);
+    position: relative; border: 1px solid transparent; border-bottom: none;
+    background: transparent; color: var(--muted);
     font-family: inherit; font-size: 0.8rem; font-weight: 600;
-    padding: 8px 14px; border-radius: 7px 7px 0 0; cursor: pointer;
-    transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    padding: 9px 14px; border-radius: 9px 9px 0 0; cursor: pointer;
+    margin-bottom: -1px;
+    transition: background-color 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease), border-radius 220ms var(--ease), margin 220ms var(--ease);
   }
-  .top-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
-  .top-tab.active { background: var(--subnav-bg); color: var(--primary); font-weight: 700; }
+  .top-tab:hover { color: var(--fg); }
+  .top-tab.active {
+    background: var(--surface); color: var(--fg); font-weight: 700;
+    border-color: var(--border);
+  }
+  .nav-shell.scrolled .top-tabs { align-items: center; }
+  .nav-shell.scrolled .top-tab {
+    border-radius: 8px; border-bottom: 1px solid transparent; margin-bottom: 0; padding: 6px 12px;
+  }
+  .nav-shell.scrolled .top-tab.active {
+    background: var(--surface); border-color: var(--border);
+  }
 
   .header-actions { display: flex; align-items: center; gap: 7px; padding: 6px 0; }
   .nav-select-wrap {
-    display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 8px;
-    border-radius: 7px; background: rgba(255,255,255,0.11); border: 1px solid rgba(255,255,255,0.18); color: #fff;
+    display: inline-flex; align-items: center; gap: 5px; height: 31px; padding: 0 8px;
+    border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--muted);
   }
   .lang-select {
     appearance: none; -webkit-appearance: none; border: none; background: transparent;
-    color: #fff; font-family: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; outline: none; max-width: 130px;
+    color: var(--fg); font-family: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; outline: none; max-width: 132px;
   }
   .lang-select option { background: var(--card); color: var(--fg); }
   .nav-btn {
-    height: 30px; padding: 0 10px; border-radius: 7px;
-    border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.10); color: #fff;
+    height: 31px; padding: 0 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--fg);
     font-family: inherit; font-size: 0.74rem; font-weight: 600;
     display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
-    transition: background-color 140ms var(--ease);
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
   }
-  .nav-btn:hover { background: rgba(255,255,255,0.18); }
-  .status-dot { width: 6px; height: 6px; border-radius: 999px; background: #94a3b8; }
-  .status-dot.ready { background: #34d399; }
+  .nav-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+  .status-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); }
+  .status-dot.ready { background: var(--success); }
 
   .theme-seg {
-    display: inline-flex; align-items: center; padding: 2px; height: 30px;
-    border-radius: 7px; background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.14); gap: 2px;
+    display: inline-flex; align-items: center; padding: 2px; height: 31px;
+    border-radius: 8px; background: var(--surface); border: 1px solid var(--border); gap: 2px;
   }
   .theme-btn {
-    border: none; background: transparent; color: var(--nav-muted);
-    height: 24px; padding: 0 7px; border-radius: 5px;
+    border: none; background: transparent; color: var(--muted);
+    height: 25px; padding: 0 7px; border-radius: 6px;
     font-family: inherit; font-size: 0.7rem; font-weight: 600;
     cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    transition: background-color 140ms var(--ease), color 140ms var(--ease);
   }
-  .theme-btn:hover { color: #fff; }
-  .theme-btn.active { background: rgba(255,255,255,0.2); color: #fff; }
+  .theme-btn:hover { color: var(--fg); }
+  .theme-btn.active { background: var(--card); color: var(--fg); box-shadow: var(--shadow-sm); }
 
-  /* AMBOSS Secondary Sub-Nav */
+  /* Sub-nav (joined to top-nav at scrollY=0, smoothly hides on scroll) */
   .sub-nav {
-    background: var(--subnav-bg); border-bottom: 1px solid var(--border);
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    max-height: 48px; opacity: 1; overflow: hidden;
+    transition: max-height 240ms var(--ease), opacity 200ms var(--ease), border-color 200ms var(--ease);
+  }
+  .nav-shell.scrolled .sub-nav,
+  .sub-nav.hidden-sub {
+    max-height: 0; opacity: 0; border-bottom-color: transparent; pointer-events: none;
   }
   .sub-nav-inner {
-    max-width: 1160px; margin: 0 auto; padding: 0 20px;
+    max-width: 1120px; margin: 0 auto; padding: 0 20px;
     display: flex; align-items: center; gap: 20px; overflow-x: auto;
   }
   .sub-year-pill {
-    font-size: 0.78rem; font-weight: 700; color: var(--primary);
-    padding: 10px 12px 10px 0; border-right: 1px solid var(--border); white-space: nowrap;
+    font-size: 0.78rem; font-weight: 700; color: var(--fg);
+    padding: 10px 14px 10px 0; border-right: 1px solid var(--border); white-space: nowrap;
   }
   .sub-link {
     border: none; background: transparent; color: var(--muted);
@@ -181,63 +220,65 @@
     transition: color 140ms var(--ease), border-color 140ms var(--ease);
   }
   .sub-link:hover { color: var(--fg); }
-  .sub-link.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+  .sub-link.active { color: var(--fg); border-bottom-color: var(--fg); font-weight: 700; }
 
-  /* Main Centered Layout */
-  main { max-width: 1080px; margin: 0 auto; padding: 42px 20px calc(56px + env(safe-area-inset-bottom, 0px)); }
+  /* Main Container */
+  main { max-width: 1080px; margin: 0 auto; padding: 38px 20px calc(56px + env(safe-area-inset-bottom, 0px)); }
+  .view-section { display: none; }
+  .view-section.active { display: block; }
 
-  /* AMBOSS Centered Search / AI Mode Hero */
-  .amboss-hero { text-align: center; max-width: 650px; margin: 0 auto 40px; }
+  /* Hero Search / Inline AI Mode Box */
+  .amboss-hero { text-align: center; max-width: 650px; margin: 0 auto 42px; }
   .amboss-hero h1 {
-    margin: 0 0 22px; font-size: clamp(1.55rem, 3vw, 2.05rem);
-    font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; color: var(--fg);
+    margin: 0 0 20px; font-size: clamp(1.55rem, 3vw, 2.05rem);
+    font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; color: var(--fg);
   }
   .search-card {
-    background: var(--card); border: 2px solid var(--primary);
+    background: var(--card); border: 1.5px solid var(--border-strong);
     border-radius: 14px; padding: 14px 16px 12px;
-    box-shadow: 0 6px 24px -10px color-mix(in srgb, var(--primary) 26%, transparent);
+    box-shadow: var(--shadow-sm);
     transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease);
     text-align: left;
   }
+  .search-card:focus-within { border-color: var(--fg); box-shadow: var(--shadow-md); }
   .search-card.ai-active {
     border-color: var(--ai-accent);
-    box-shadow: 0 8px 28px -10px color-mix(in srgb, var(--ai-accent) 32%, transparent);
+    box-shadow: 0 8px 28px -10px color-mix(in srgb, var(--ai-accent) 28%, transparent);
   }
   .search-top-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
   .search-input {
     flex: 1; border: none; background: transparent; color: var(--fg);
     font-family: inherit; font-size: 0.94rem; font-weight: 500; outline: none;
   }
-  .search-input::placeholder { color: var(--muted); font-style: italic; }
+  .search-input::placeholder { color: var(--muted); }
   .kbd-hint {
-    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600;
     color: var(--muted); padding: 2px 6px; border-radius: 5px;
     background: var(--surface); border: 1px solid var(--border); flex-shrink: 0;
   }
   .search-bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .mode-seg {
-    display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
-    background: var(--surface);
+    display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface);
   }
   .mode-btn {
-    border: none; background: transparent; color: var(--fg-secondary);
+    border: none; background: transparent; color: var(--muted);
     font-family: inherit; font-size: 0.75rem; font-weight: 700;
     padding: 5px 12px; cursor: pointer; transition: all 140ms var(--ease);
   }
-  .mode-btn.active-search { background: var(--primary-soft); color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+  .mode-btn.active-search { background: var(--card); color: var(--fg); box-shadow: inset 0 0 0 1px var(--border-strong); }
   .mode-btn.active-ai { background: var(--ai-soft); color: var(--ai-accent); box-shadow: inset 0 0 0 1px var(--ai-accent); }
   .search-go-btn {
     width: 34px; height: 34px; border-radius: 999px; border: none;
     background: var(--primary); color: var(--primary-fg);
     display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-    transition: transform 120ms var(--ease), background-color 140ms var(--ease);
+    transition: transform 120ms var(--ease), opacity 140ms var(--ease);
   }
   .search-card.ai-active .search-go-btn { background: var(--ai-accent); color: #fff; }
   .search-go-btn:active { transform: scale(0.94); }
 
   .ai-promo-strip {
-    margin: -4px auto 0; max-width: 618px;
-    background: var(--ai-soft); border: 1px solid color-mix(in srgb, var(--ai-accent) 24%, transparent);
+    margin: -3px auto 0; max-width: 618px;
+    background: var(--ai-soft); border: 1px solid color-mix(in srgb, var(--ai-accent) 22%, transparent);
     border-top: none; border-radius: 0 0 12px 12px; padding: 10px 16px;
     text-align: left; font-size: 0.76rem; color: var(--ai-accent);
     display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
@@ -245,7 +286,7 @@
   .ai-promo-strip strong { display: block; font-size: 0.78rem; }
   .ai-chips-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
   .ai-quick-chip {
-    border: 1px solid var(--border-strong); background: var(--card); color: var(--fg-secondary);
+    border: 1px solid var(--border); background: var(--card); color: var(--fg-secondary);
     border-radius: 999px; padding: 6px 13px; font-family: inherit; font-size: 0.75rem; font-weight: 600;
     cursor: pointer; transition: border-color 140ms var(--ease), color 140ms var(--ease), transform 120ms var(--ease);
   }
@@ -257,229 +298,259 @@
     font-size: 0.84rem; line-height: 1.62; box-shadow: var(--shadow-sm);
   }
   .ai-answer-box ul { list-style-type: disc; padding-left: 18px; margin: 6px 0; }
+  .ai-answer-box ol { list-style-type: decimal; padding-left: 18px; margin: 6px 0; }
   .ai-answer-box p { margin: 0 0 8px; }
   .ai-answer-box p:last-child { margin-bottom: 0; }
 
-  /* Two-Column AMBOSS Dashboard Section */
-  .dash-header {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-    margin-bottom: 14px; flex-wrap: wrap;
-  }
-  .dash-header h2 { margin: 0; font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; }
-  .dash-header .accent-link { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+  /* Two-Column Dashboard */
+  .dash-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .dash-header h2 { margin: 0; font-size: 1.12rem; font-weight: 800; letter-spacing: -0.025em; }
+  .dash-header .accent-link { color: var(--accent-teal); text-decoration: underline; text-underline-offset: 3px; }
   .dash-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-  .panel {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    box-shadow: var(--shadow-sm); overflow: hidden;
-  }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-sm); overflow: hidden; }
   .panel-head {
     padding: 13px 18px; border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    font-size: 0.86rem; font-weight: 700;
+    font-size: 0.88rem; font-weight: 700;
   }
   .panel-body { padding: 16px 18px; }
+  .link-btn { border: none; background: transparent; color: var(--accent-teal); font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; padding: 0; }
+  .link-btn:hover { text-decoration: underline; }
 
-  /* Year Selector Pills (1年–6年) */
-  .year-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-  .year-pill {
-    border: 1px solid var(--border); background: var(--surface); color: var(--fg-secondary);
-    border-radius: 8px; padding: 5px 11px; font-family: inherit; font-size: 0.74rem; font-weight: 700;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
-    transition: all 140ms var(--ease);
+  /* Session History Rows (AMBOSS style) */
+  .sess-list { display: flex; flex-direction: column; gap: 10px; }
+  .sess-row {
+    border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px;
+    background: var(--card); display: flex; flex-direction: column; gap: 9px;
+    transition: border-color 140ms var(--ease);
   }
-  .year-pill:hover { border-color: var(--primary); color: var(--primary); }
-  .year-pill.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
-  .year-cnt { font-family: var(--font-mono); font-size: 0.66rem; opacity: 0.82; }
-
-  /* Quiz Cards */
-  .quiz-grid { display: flex; flex-direction: column; gap: 12px; }
-  .quiz-card {
-    display: flex; flex-direction: column; gap: 10px;
-    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-    padding: 16px; text-decoration: none; color: inherit;
-    transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease), transform 140ms var(--ease);
+  .sess-row:hover { border-color: var(--border-strong); }
+  .sess-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sess-title { font-size: 0.84rem; font-weight: 600; color: var(--fg); }
+  .sess-title strong { font-weight: 800; }
+  .sess-bottom { display: flex; align-items: center; gap: 12px; }
+  .sess-bar { flex: 1; height: 6px; border-radius: 999px; background: var(--surface); overflow: hidden; display: flex; }
+  .sess-cnt { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
+  .sess-resume {
+    border: 1px solid var(--border-strong); background: var(--card); color: var(--fg);
+    border-radius: 7px; padding: 5px 12px; font-family: inherit; font-size: 0.76rem; font-weight: 700;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
   }
-  .quiz-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-2px); }
-  .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-  .quiz-title { margin: 0; font-size: 0.98rem; font-weight: 700; letter-spacing: -0.015em; }
-  .badge { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--fg-secondary); }
-  .badge-year { background: var(--primary-soft); border-color: transparent; color: var(--primary); }
-  .quiz-desc { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
-  .quiz-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.74rem; color: var(--muted); }
-  .quiz-cta { font-weight: 700; color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
+  .sess-resume:hover { background: var(--surface); border-color: var(--fg); }
+  .sess-del { border: none; background: transparent; color: var(--muted); font-size: 0.85rem; cursor: pointer; padding: 2px 5px; border-radius: 5px; }
+  .sess-del:hover { color: var(--error); background: var(--surface); }
 
-  /* AMBOSS Donut Analysis Card */
+  /* Study Analysis 3-Segment Donut */
   .donut-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
   .donut-svg { width: 176px; height: 176px; }
   .analysis-legend { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; }
   .analysis-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 2px; }
   .legend-row { display: flex; align-items: center; gap: 9px; color: var(--fg); }
   .legend-dot { width: 11px; height: 11px; border-radius: 999px; flex-shrink: 0; }
-  .analysis-cta {
-    display: block; width: 100%; text-align: center; text-decoration: none;
-    background: var(--primary); color: var(--primary-fg);
-    padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 0.82rem;
-    transition: background-color 140ms var(--ease), transform 120ms var(--ease);
+  .btn-primary-full {
+    display: inline-flex; align-items: center; justify-content: center; width: 100%;
+    background: var(--primary); color: var(--primary-fg); border: none;
+    padding: 10px 16px; border-radius: 8px; font-family: inherit; font-weight: 700; font-size: 0.82rem;
+    cursor: pointer; text-decoration: none; transition: opacity 140ms var(--ease), transform 120ms var(--ease);
   }
-  .analysis-cta:hover { background: var(--primary-hover); }
-  .analysis-cta:active { transform: scale(0.985); }
+  .btn-primary-full:hover { opacity: 0.9; }
+  .btn-primary-full:active { transform: scale(0.985); }
+  .btn-outline {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--card); color: var(--fg); border: 1px solid var(--border-strong);
+    padding: 8px 14px; border-radius: 8px; font-family: inherit; font-weight: 700; font-size: 0.8rem;
+    cursor: pointer; transition: background-color 140ms var(--ease);
+  }
+  .btn-outline:hover { background: var(--surface); }
 
-  .empty { text-align: center; padding: 30px 16px; border: 1px dashed var(--border-strong); border-radius: 10px; color: var(--muted); font-size: 0.82rem; }
-  footer { max-width: 1080px; margin: 32px auto 0; padding: 16px 20px 28px; text-align: center; font-size: 0.73rem; color: var(--muted); border-top: 1px solid var(--border); }
+  /* Dedicated Full-Page AI Mode Chat View */
+  .ai-page-shell {
+    max-width: 820px; margin: 0 auto;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    display: flex; flex-direction: column; height: calc(100vh - 185px); min-height: 480px;
+    box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  .ai-page-head {
+    padding: 13px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: var(--surface);
+  }
+  .ai-page-msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .ai-bubble-user {
+    align-self: flex-end; max-width: 82%; background: var(--primary); color: var(--primary-fg);
+    padding: 10px 14px; border-radius: 14px 14px 4px 14px; font-size: 0.84rem; line-height: 1.5;
+  }
+  .ai-bubble-bot {
+    align-self: flex-start; max-width: 92%; background: var(--surface); border: 1px solid var(--border);
+    color: var(--fg); padding: 12px 15px; border-radius: 14px 14px 14px 4px; font-size: 0.84rem; line-height: 1.62;
+  }
+  .ai-bubble-bot ul { list-style-type: disc; padding-left: 18px; margin: 6px 0; }
+  .ai-bubble-bot ol { list-style-type: decimal; padding-left: 18px; margin: 6px 0; }
+  .ai-bubble-bot p { margin: 0 0 8px; }
+  .ai-bubble-bot p:last-child { margin-bottom: 0; }
+  .ai-page-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; align-items: flex-end; gap: 8px; background: var(--card); }
+  .ai-page-input {
+    flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--fg); font-family: inherit; font-size: 0.84rem; outline: none; resize: none;
+  }
+  .ai-page-input:focus { border-color: var(--fg); }
+  .mic-btn {
+    width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .mic-btn.recording { border-color: var(--error); color: var(--error); background: color-mix(in srgb, var(--error) 14%, var(--surface)); }
 
-  /* Modal */
-  .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease); }
+  /* Modals & Session Builder */
+  .modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(9, 9, 11, 0.58); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease); }
   .modal-bg.open { opacity: 1; pointer-events: auto; }
-  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; max-width: 460px; width: 100%; padding: 20px 22px; box-shadow: var(--shadow-md); }
+  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 460px; width: 100%; padding: 20px 22px; box-shadow: var(--shadow-md); }
   .modal-box h3 { margin: 0 0 6px; font-size: 0.96rem; font-weight: 700; }
   .modal-box p { margin: 0 0 12px; font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
   .modal-input { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-family: var(--font-mono); font-size: 0.78rem; margin-bottom: 8px; outline: none; }
-  .modal-input:focus { border-color: var(--primary); }
-  .key-test-msg { font-size: 0.76rem; min-height: 18px; margin-bottom: 10px; color: var(--muted); }
+  .modal-input:focus { border-color: var(--fg); }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
   .btn-pri { background: var(--primary); color: var(--primary-fg); border: none; border-radius: 8px; padding: 7px 14px; font-family: inherit; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
   .btn-sec { background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-family: inherit; font-weight: 600; font-size: 0.78rem; cursor: pointer; }
 
-  /* AMBOSS Create Question Session Modal */
-  .sb-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 820px; width: 100%; max-height: 88vh; display: flex; flex-direction: column; box-shadow: var(--shadow-md); overflow: hidden; }
+  .sb-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 840px; width: 100%; max-height: 88vh; display: flex; flex-direction: column; box-shadow: var(--shadow-md); overflow: hidden; }
   .sb-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .sb-head h3 { margin: 0; font-size: 1.02rem; font-weight: 800; letter-spacing: -0.02em; }
-  .sb-body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 0; overflow-y: auto; flex: 1; }
+  .sb-body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); overflow-y: auto; flex: 1; }
   .sb-left { padding: 16px 20px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
-  .sb-right { padding: 16px 20px; background: var(--surface); display: flex; flex-direction: column; gap: 14px; }
+  .sb-right { padding: 16px 20px; background: var(--surface); display: flex; flex-direction: column; gap: 13px; }
   .sb-acc { border: 1px solid var(--border); border-radius: 10px; background: var(--card); overflow: hidden; }
   .sb-acc-btn { width: 100%; border: none; background: transparent; color: var(--fg); padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-align: left; }
   .sb-acc-btn:hover { background: var(--surface); }
-  .sb-plus { width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.85rem; color: var(--primary); flex-shrink: 0; }
+  .sb-plus { width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.85rem; color: var(--fg); flex-shrink: 0; }
   .sb-acc-body { padding: 0 13px 12px; border-top: 1px solid var(--border); display: none; }
   .sb-acc.open .sb-acc-body { display: block; padding-top: 10px; }
   .sb-lec-list { display: grid; grid-template-columns: 1fr; gap: 5px; max-height: 210px; overflow-y: auto; margin-top: 8px; padding-right: 4px; }
   .sb-chk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.76rem; padding: 5px 8px; border-radius: 7px; cursor: pointer; background: var(--surface); border: 1px solid transparent; }
-  .sb-chk-row:hover { border-color: var(--primary); }
-  .sb-chk-row input { accent-color: var(--primary); cursor: pointer; }
+  .sb-chk-row:hover { border-color: var(--border-strong); }
+  .sb-chk-row input { accent-color: var(--accent-teal); cursor: pointer; }
   .sb-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
   .sb-chip { border: 1px solid var(--border-strong); background: var(--card); color: var(--fg-secondary); border-radius: 7px; padding: 5px 10px; font-family: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
-  .sb-chip.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 700; }
+  .sb-chip.on { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); font-weight: 700; }
   .sb-count-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
-  .sb-count-num { font-family: var(--font-mono); font-size: 1.85rem; font-weight: 800; color: var(--primary); line-height: 1.1; }
+  .sb-count-num { font-family: var(--font-mono); font-size: 1.85rem; font-weight: 800; color: var(--fg); line-height: 1.1; }
   .sb-count-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
-  @media (max-width: 720px) { .sb-body { grid-template-columns: 1fr; } .sb-left { border-right: none; border-bottom: 1px solid var(--border); } }
+  .sb-num-input { width: 88px; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border-strong); background: var(--card); color: var(--fg); font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; outline: none; }
+  .sb-num-input:focus { border-color: var(--fg); }
 
-  @media (max-width: 820px) {
-    .dash-grid { grid-template-columns: 1fr; }
-    .top-tabs { display: none; }
-  }
-  @media (max-width: 560px) {
-    .theme-lbl { display: none; }
-    main { padding-top: 26px; }
-  }
+  footer { max-width: 1080px; margin: 36px auto 0; padding: 16px 20px 28px; text-align: center; font-size: 0.73rem; color: var(--muted); border-top: 1px solid var(--border); }
+
+  @media (max-width: 820px) { .dash-grid, .sb-body { grid-template-columns: 1fr; } .sb-left { border-right: none; border-bottom: 1px solid var(--border); } }
+  @media (max-width: 560px) { .theme-lbl { display: none; } main { padding-top: 24px; } }
 </style>
 </head>
 <body>
 
-<header class="top-nav">
-  <div class="top-nav-inner">
-    <div class="brand-group">
-      <div id="brandHome" class="brand" title="Medical Quiz Hub">
-        <div class="brand-mark" aria-hidden="true">
-          <svg class="ico ico-lg" viewBox="0 0 24 24">
-            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/>
-            <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/>
-            <circle cx="20" cy="10" r="2"/>
-          </svg>
+<div id="navShell" class="nav-shell">
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <div class="brand-group">
+        <div id="brandHome" class="brand" title="Medical Quiz Hub">
+          <div class="brand-mark" aria-hidden="true">
+            <svg class="ico ico-lg" viewBox="0 0 24 24">
+              <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/>
+              <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/>
+              <circle cx="20" cy="10" r="2"/>
+            </svg>
+          </div>
+          <span class="brand-title">MED-QUIZ</span>
         </div>
-        <span class="brand-title">MED-QUIZ</span>
+        <div class="top-tabs" role="tablist">
+          <button type="button" class="top-tab active" data-top-tab="learning">Learning</button>
+          <button type="button" class="top-tab" data-top-tab="qbank">Question Bank</button>
+        </div>
       </div>
-      <div class="top-tabs" role="tablist">
-        <button type="button" class="top-tab active" data-top-tab="learning">Learning</button>
-        <button type="button" class="top-tab" data-top-tab="qbank">Qbank</button>
+
+      <div class="header-actions">
+        <label class="nav-select-wrap" title="Home Page Language">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <select id="hubLangSelect" class="lang-select" aria-label="Home Page Language"></select>
+        </label>
+        <button id="aiKeyBtn" type="button" class="nav-btn" title="AI Proxy & Owner Access">
+          <span id="aiDot" class="status-dot ready"></span>
+          <span>AI Access</span>
+        </button>
+        <div id="themeSwitcher" class="theme-seg" role="group" aria-label="Color theme">
+          <button type="button" class="theme-btn" data-theme-set="light" title="Light Mode"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="theme-lbl">Light</span></button>
+          <button type="button" class="theme-btn" data-theme-set="dark" title="Dark Mode"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span class="theme-lbl">Dark</span></button>
+          <button type="button" class="theme-btn" data-theme-set="system" title="System Theme"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="theme-lbl">Auto</span></button>
+        </div>
       </div>
     </div>
+  </header>
 
-    <div class="header-actions">
-      <label class="nav-select-wrap" title="Home Page Language">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        <select id="hubLangSelect" class="lang-select" aria-label="Home Page Language"></select>
-      </label>
-      <button id="aiKeyBtn" type="button" class="nav-btn" title="AI Proxy & Owner Access">
-        <span id="aiDot" class="status-dot ready"></span>
-        <span>AI Access</span>
-      </button>
-      <div id="themeSwitcher" class="theme-seg" role="group" aria-label="Color theme">
-        <button type="button" class="theme-btn" data-theme-set="light" title="Light Mode"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="theme-lbl">Light</span></button>
-        <button type="button" class="theme-btn" data-theme-set="dark" title="Dark Mode"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span class="theme-lbl">Dark</span></button>
-        <button type="button" class="theme-btn" data-theme-set="system" title="System Theme"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="theme-lbl">Auto</span></button>
-      </div>
+  <nav id="subNav" class="sub-nav" aria-label="Learning navigation">
+    <div class="sub-nav-inner">
+      <span class="sub-year-pill">Medical Exams</span>
+      <button type="button" class="sub-link active" data-sub-nav="overview">Overview</button>
+      <button type="button" class="sub-link" data-sub-nav="ai">AI Mode</button>
+      <button type="button" class="sub-link" data-sub-nav="analysis">Analysis</button>
     </div>
-  </div>
-</header>
-
-<nav class="sub-nav" aria-label="Section navigation">
-  <div class="sub-nav-inner">
-    <span class="sub-year-pill">IUHW MD · 1年–6年</span>
-    <button type="button" class="sub-link active" data-sub-nav="overview">Overview</button>
-    <button type="button" class="sub-link" data-sub-nav="ai">AI Mode</button>
-    <button type="button" class="sub-link" data-sub-nav="qbank">Qbank</button>
-    <button type="button" class="sub-link" data-sub-nav="analysis">Analysis</button>
-  </div>
-</nav>
+  </nav>
+</div>
 
 <main>
-  <section class="amboss-hero">
-    <h1 id="heroTitle">Expand your medical knowledge</h1>
-    <div id="searchCard" class="search-card">
-      <div class="search-top-row">
-        <input id="searchBox" class="search-input" type="search" name="hub_search_nofill" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Find IUHW question banks or topics..." />
-        <span class="kbd-hint">Ctrl+/</span>
-      </div>
-      <div class="search-bottom-row">
-        <div class="mode-seg" role="tablist">
-          <button id="modeSearchBtn" type="button" class="mode-btn active-search">Search</button>
-          <button id="modeAiBtn" type="button" class="mode-btn">AI Mode</button>
+  <!-- VIEW 1: LEARNING -> OVERVIEW -->
+  <section id="viewOverview" class="view-section active">
+    <div class="amboss-hero">
+      <h1 id="heroTitle">Expand your medical knowledge</h1>
+      <div id="searchCard" class="search-card">
+        <div class="search-top-row">
+          <input id="searchBox" class="search-input" type="search" name="hub_search_nofill" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search your sessions or ask a medical topic..." />
+          <span class="kbd-hint">Ctrl+/</span>
         </div>
-        <button id="searchGoBtn" type="button" class="search-go-btn" title="Run search or ask AI">
-          <svg id="searchGoIco" class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        </button>
+        <div class="search-bottom-row">
+          <div class="mode-seg" role="tablist">
+            <button id="modeSearchBtn" type="button" class="mode-btn active-search">Search</button>
+            <button id="modeAiBtn" type="button" class="mode-btn">AI Mode</button>
+          </div>
+          <button id="searchGoBtn" type="button" class="search-go-btn" title="Run search or ask AI">
+            <svg id="searchGoIco" class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+        </div>
       </div>
-    </div>
 
-    <div id="aiPromoStrip" class="ai-promo-strip">
-      <div>
-        <strong id="aiPromoTitle">Switch to AI Mode Learning for tailored answers</strong>
-        <span id="aiPromoSub">Ask clinical questions grounded in your 37 IUHW lectures, matome guides, and web references.</span>
+      <div id="aiPromoStrip" class="ai-promo-strip">
+        <div>
+          <strong id="aiPromoTitle">Switch to AI Mode Learning for tailored answers</strong>
+          <span id="aiPromoSub">Ask clinical questions grounded in your 37 lectures and matome PDFs.</span>
+        </div>
+        <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </div>
-      <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+
+      <div id="aiQuickRow" class="ai-chips-row" style="display:none;">
+        <button type="button" class="ai-quick-chip" data-hub-ai="Compare Staphylococcus aureus vs Streptococcus pyogenes in skin and soft tissue infections.">Compare S. aureus vs S. pyogenes</button>
+        <button type="button" class="ai-quick-chip" data-hub-ai="Summarize high-yield diagnostic stains in microbiology (Gram, Ziehl-Neelsen, India ink, GMS).">High-yield stains</button>
+        <button type="button" class="ai-quick-chip" data-hub-ai="Explain the key differences between HAV, HBV, and HCV chronicity and treatment.">Viral hepatitis review</button>
+      </div>
+
+      <div id="hubAiOutput" class="ai-answer-box" style="display:none;"></div>
     </div>
 
-    <div id="aiQuickRow" class="ai-chips-row" style="display:none;">
-      <button type="button" class="ai-quick-chip" data-hub-ai="Compare Staphylococcus aureus vs Streptococcus pyogenes in skin and soft tissue infections.">Compare S. aureus vs S. pyogenes</button>
-      <button type="button" class="ai-quick-chip" data-hub-ai="Summarize high-yield diagnostic stains in microbiology (Gram, Ziehl-Neelsen, India ink, GMS).">High-yield stains</button>
-      <button type="button" class="ai-quick-chip" data-hub-ai="Explain the key differences between HAV, HBV, and HCV chronicity and treatment.">Viral hepatitis review</button>
-    </div>
-
-    <div id="hubAiOutput" class="ai-answer-box" style="display:none;"></div>
-  </section>
-
-  <section id="studySection">
     <div class="dash-header">
       <h2 id="dashHeading">Start studying for <span class="accent-link">Medical Exams</span></h2>
     </div>
     <div class="dash-grid">
+      <!-- Left: Latest Question Sessions (replaces Question Banks card!) -->
       <div class="panel">
         <div class="panel-head">
-          <span id="sectionTitle">Question Banks</span>
-          <span id="sectionSub" style="font-family:var(--font-mono); font-size:0.74rem; color:var(--muted);">1 bank · 876 Qs</span>
+          <span id="ovSessHead">Latest question sessions</span>
+          <button id="ovSeeAllBtn" type="button" class="link-btn" style="display:none;">See all</button>
         </div>
         <div class="panel-body">
-          <div id="yearStrip" class="year-strip"></div>
-          <div id="quizGrid" class="quiz-grid"></div>
+          <div id="ovSessionMount"></div>
         </div>
       </div>
 
+      <!-- Right: 3-Segment Study Analysis Donut -->
       <div id="analysisPanel" class="panel">
         <div class="panel-head">
-          <span id="analysisTitle">Study analysis</span>
-          <a href="./infectious-diseases-quiz.html?v=17" style="font-size:0.74rem; color:var(--primary); text-decoration:none; font-weight:700;">Open Qbank &rarr;</a>
+          <span id="analysisTitle">Study analysis for Medical Exams</span>
         </div>
         <div class="panel-body">
           <div id="donutMount" class="donut-wrap"></div>
@@ -487,24 +558,79 @@
       </div>
     </div>
   </section>
+
+  <!-- VIEW 2: DEDICATED AI MODE FULL CHAT PAGE -->
+  <section id="viewAiPage" class="view-section">
+    <div class="ai-page-shell">
+      <div class="ai-page-head">
+        <div>
+          <div style="font-weight:800; font-size:0.95rem;">MED-QUIZ AI Tutor</div>
+          <div style="font-size:0.72rem; color:var(--muted);">Hybrid RAG across 37 lectures, matome PDFs &amp; medical web references</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <select id="aiPageEffort" class="lang-select" style="background:var(--card); border:1px solid var(--border); border-radius:7px; padding:4px 8px; height:29px;">
+            <option value="low">Fast (1–2s)</option>
+            <option value="med">Balanced</option>
+            <option value="high">Deep</option>
+          </select>
+          <select id="aiPageLang" class="lang-select" style="background:var(--card); border:1px solid var(--border); border-radius:7px; padding:4px 8px; height:29px;"></select>
+          <button id="aiPageClearBtn" type="button" class="btn-sec" style="padding:4px 10px; font-size:0.74rem;">Clear</button>
+        </div>
+      </div>
+      <div id="aiPageMsgs" class="ai-page-msgs">
+        <div class="ai-bubble-bot">Ask any microbiology, infectious disease, pharmacology, or clinical exam question in English, Vietnamese, Japanese, Korean, Chinese, or Lao.</div>
+      </div>
+      <form id="aiPageForm" class="ai-page-foot">
+        <button id="aiPageMicBtn" type="button" class="mic-btn" title="Voice input (6 languages)">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        </button>
+        <textarea id="aiPageInput" rows="2" class="ai-page-input" placeholder="Ask MED-QUIZ AI Tutor..."></textarea>
+        <button id="aiPageStopBtn" type="button" class="btn-sec" style="display:none; color:var(--error); border-color:var(--error);">Stop</button>
+        <button id="aiPageSendBtn" type="submit" class="btn-pri" style="height:38px; padding:0 16px;">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- VIEW 3: QUESTION BANK TAB (Create a Question Bank Session + Session History) -->
+  <section id="viewQbank" class="view-section">
+    <h1 style="margin:0 0 18px; font-size:1.55rem; font-weight:800; letter-spacing:-0.03em;">Question Bank</h1>
+    <div class="panel" style="margin-bottom:24px;">
+      <div class="panel-body" style="display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:22px;">
+        <h2 style="margin:0; font-size:1.05rem; font-weight:800;">Create a Question Bank Session</h2>
+        <p style="margin:0; font-size:0.84rem; color:var(--muted); max-width:600px;">Create a custom Question Bank session tailored to your study goals. Choose disciplines, individual lectures, references, hammer difficulty, and exact question count.</p>
+        <button id="qbCreateBtn" type="button" class="btn-pri" style="padding:10px 18px; font-size:0.82rem; margin-top:4px;">Create a Question Bank Session</button>
+      </div>
+    </div>
+
+    <div class="dash-header">
+      <h2>Session History</h2>
+      <button id="qbSeeAllBtn" type="button" class="link-btn" style="display:none;">See all &rsaquo;</button>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span>Latest question sessions</span></div>
+      <div class="panel-body">
+        <div id="qbSessionMount"></div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer id="footerText">
-  IUHW Medical Quiz Hub · 100% Free Hybrid RAG · Optimized for Desktop, iPad &amp; iPhone Safari
+  MED-QUIZ · Medical Quiz Hub · 100% Free Hybrid RAG · Zinc Design System
 </footer>
 
+<!-- CREATE A QUESTION BANK SESSION MODAL -->
 <div id="sessionBuilderModal" class="modal-bg">
   <div class="sb-box" onclick="event.stopPropagation()">
     <div class="sb-head">
       <div>
-        <h3>Create a Question Session</h3>
-        <div style="font-size:0.74rem; color:var(--muted);">Filter by discipline, lecture, question status, and hammer difficulty</div>
+        <h3>Create a Question Bank Session</h3>
+        <div style="font-size:0.74rem; color:var(--muted);">Filter by discipline, lecture, status, hammer difficulty, and custom question count</div>
       </div>
       <button id="closeSessionBuilderBtn" type="button" class="btn-sec">Close</button>
     </div>
     <div class="sb-body">
       <div class="sb-left">
-        <!-- Empty future categories (AMBOSS left-column structure: Exams, Systems, Disciplines, Symptoms) -->
         <div class="sb-acc" data-acc="exams">
           <button type="button" class="sb-acc-btn"><span>Exams</span><span class="sb-plus">+</span></button>
           <div class="sb-acc-body"><div style="font-size:0.75rem; color:var(--muted);">No additional exam tracks added yet.</div></div>
@@ -513,46 +639,41 @@
           <button type="button" class="sb-acc-btn"><span>Systems</span><span class="sb-plus">+</span></button>
           <div class="sb-acc-body"><div style="font-size:0.75rem; color:var(--muted);">No additional organ-system banks added yet.</div></div>
         </div>
-
-        <!-- Disciplines (Active: Microbiology / Infectious Diseases) -->
         <div class="sb-acc open" data-acc="disciplines">
           <button type="button" class="sb-acc-btn">
-            <span>Disciplines <span style="font-weight:600; color:var(--primary); font-size:0.74rem;">(Microbiology)</span></span>
+            <span>Disciplines <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(Microbiology · 876 Qs)</span></span>
             <span class="sb-plus">−</span>
           </button>
           <div class="sb-acc-body">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
               <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:700; cursor:pointer;">
-                <input id="sbMicroAll" type="checkbox" checked style="accent-color:var(--primary);" />
+                <input id="sbMicroAll" type="checkbox" checked style="accent-color:var(--accent-teal);" />
                 <span>Microbiology · Infectious Diseases (感染症)</span>
               </label>
-              <button id="sbToggleAllBtn" type="button" style="border:none; background:transparent; color:var(--primary); font-size:0.72rem; font-weight:700; cursor:pointer;">Select / Clear All</button>
+              <button id="sbToggleAllBtn" type="button" class="link-btn" style="font-size:0.72rem;">Select / Clear All</button>
             </div>
             <div id="sbLectureList" class="sb-lec-list"></div>
           </div>
         </div>
-
         <div class="sb-acc" data-acc="symptoms">
           <button type="button" class="sb-acc-btn"><span>Symptoms</span><span class="sb-plus">+</span></button>
           <div class="sb-acc-body"><div style="font-size:0.75rem; color:var(--muted);">No additional symptom banks added yet.</div></div>
         </div>
 
-        <!-- Status Filters -->
         <div class="sb-acc open" data-acc="status">
-          <button type="button" class="sb-acc-btn"><span>Question Status &amp; Exam Source</span><span class="sb-plus">−</span></button>
+          <button type="button" class="sb-acc-btn"><span>Question Status &amp; Source</span><span class="sb-plus">−</span></button>
           <div class="sb-acc-body">
             <div id="sbStatusRow" class="sb-chip-row">
               <button type="button" class="sb-chip on" data-sb-status="all">All</button>
               <button type="button" class="sb-chip" data-sb-status="unanswered">Unanswered</button>
               <button type="button" class="sb-chip" data-sb-status="missed">Incorrect / Flagged</button>
-              <button type="button" class="sb-chip" data-sb-status="past">Past Exams (1期–9期)</button>
+              <button type="button" class="sb-chip" data-sb-status="past">References</button>
               <button type="button" class="sb-chip" data-sb-status="starred">Starred High-Yield</button>
               <button type="button" class="sb-chip" data-sb-status="img">With Images</button>
             </div>
           </div>
         </div>
 
-        <!-- Difficulty (Hammers 1-5) -->
         <div class="sb-acc open" data-acc="hammers">
           <button type="button" class="sb-acc-btn"><span>Difficulty (Hammers)</span><span class="sb-plus">−</span></button>
           <div class="sb-acc-body">
@@ -568,50 +689,57 @@
       </div>
 
       <div class="sb-right">
+        <div>
+          <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); margin-bottom:5px;">Session Title</div>
+          <input id="sbTitleInput" type="text" class="modal-input" style="font-family:inherit; margin-bottom:0;" placeholder="Custom session..." />
+        </div>
+
         <div class="sb-count-card">
           <div id="sbMatchCount" class="sb-count-num">876</div>
-          <div class="sb-count-lbl">Questions available in selection</div>
+          <div class="sb-count-lbl">Questions matching filters</div>
         </div>
 
         <div>
-          <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px;">Number of questions</div>
-          <div id="sbLimitRow" class="sb-chip-row">
+          <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px;">Number of questions (preset or custom)</div>
+          <div id="sbLimitRow" class="sb-chip-row" style="align-items:center;">
             <button type="button" class="sb-chip" data-sb-lim="10">10</button>
             <button type="button" class="sb-chip" data-sb-lim="20">20</button>
             <button type="button" class="sb-chip on" data-sb-lim="40">40</button>
             <button type="button" class="sb-chip" data-sb-lim="50">50</button>
             <button type="button" class="sb-chip" data-sb-lim="0">All</button>
+            <input id="sbCustomLimit" type="number" min="1" max="876" value="40" class="sb-num-input" title="Enter any custom question count" />
           </div>
         </div>
 
         <div>
           <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px;">Session mode</div>
           <div id="sbModeRow" class="sb-chip-row">
-            <button type="button" class="sb-chip on" data-sb-mode="study">Study Mode (with Attending Tip)</button>
-            <button type="button" class="sb-chip" data-sb-mode="exam">Exam Mode</button>
+            <button type="button" class="sb-chip on" data-sb-mode="study">Study mode</button>
+            <button type="button" class="sb-chip" data-sb-mode="exam">Exam mode</button>
           </div>
         </div>
 
         <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.78rem; font-weight:600; cursor:pointer;">
-          <input id="sbShuffleChk" type="checkbox" checked style="accent-color:var(--primary);" />
+          <input id="sbShuffleChk" type="checkbox" checked style="accent-color:var(--accent-teal);" />
           <span>Shuffle question order</span>
         </label>
 
-        <div style="margin-top:auto; display:flex; flex-direction:column; gap:8px;">
-          <button id="sbStartBtn" type="button" class="analysis-cta" style="border:none; cursor:pointer;">Start Session</button>
+        <div style="margin-top:auto;">
+          <button id="sbStartBtn" type="button" class="btn-primary-full">Start Session</button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
+<!-- AI ACCESS MODAL -->
 <div id="aiModal" class="modal-bg">
   <div class="modal-box" onclick="event.stopPropagation()">
     <h3>AI Proxy &amp; Owner Settings (100% Free)</h3>
     <p>Shared Cloudflare Free Proxy is active by default (500 requests/day/user with zero API key). Enter your Owner Passcode for unlimited access or a personal Gemini key as backup.</p>
     <input id="ownerPassInput" class="modal-input" type="password" name="hub_owner_nofill" placeholder="Owner Passcode (optional)" autocomplete="new-password" />
     <input id="aiKeyInput" class="modal-input" type="password" name="hub_key_nofill" placeholder="Personal Gemini API Key (optional)" autocomplete="new-password" />
-    <div id="aiKeyTestMsg" class="key-test-msg"></div>
+    <div id="aiKeyTestMsg" style="font-size:0.75rem; min-height:16px; color:var(--muted); margin-bottom:8px;"></div>
     <div class="modal-actions">
       <button id="clearAiKeyBtn" type="button" class="btn-sec">Clear</button>
       <button id="closeAiModalBtn" type="button" class="btn-sec">Close</button>
@@ -622,155 +750,230 @@
 
 <script>
 const DEFAULT_PROXY = 'https://med-quiz-ai-proxy.med-quiz-iuhw.workers.dev';
-const YEARS = [
-  { id: null, label: 'All' },
-  { id: 1, label: '1年' }, { id: 2, label: '2年' }, { id: 3, label: '3年' },
-  { id: 4, label: '4年' }, { id: 5, label: '5年' }, { id: 6, label: '6年' }
-];
-const QUIZZES = [
-  {
-    id: 'infectious-diseases',
-    year: 1,
-    title: 'Infectious Diseases (感染症)',
-    subject: '感染症 · L01–L44',
-    questions: 876,
-    meta: '876 Qs · 7 Blocks · Past Exams 1期–9期',
-    desc: '876 high-yield and past-exam questions across 7 clinical blocks with 5-hammer difficulty ratings, strikeout and highlight tools, 6-language medical translation, Hybrid RAG AI Tutor, and HD matome excerpts.',
-    url: './infectious-diseases-quiz.html?v=17'
-  }
-];
+const SESSIONS_KEY = 'iuhw_sessions_v1';
+const THEME_KEY = 'med_quiz_theme_v1';
+const LANG_KEY = 'iuhw_hub_lang_v1';
+const OWNER_KEY = 'iuhw_owner_token';
+const API_KEY = 'iuhw_gemini_api_key';
+const QUIZ_VER = 'v19';
 
 const HUB_I18N = {
   en: {
     label: 'English (Original)',
     heroSearch: 'Expand your medical knowledge',
     heroAi: 'How can MED-QUIZ AI Mode help you today?',
-    searchPh: 'Find IUHW question banks or topics...',
+    searchPh: 'Search your sessions or ask a medical topic...',
     aiPh: 'Ask AI Mode Learning about any infectious disease, pathogen, or drug...',
     promoTitle: 'Switch to AI Mode Learning for tailored answers',
-    promoSub: 'Ask clinical questions grounded in your 37 IUHW lectures and matome guides.',
-    startQuiz: 'Open Qbank', empty: 'No question banks added to this year yet.',
-    analysis: 'Study analysis', answered: 'Answered', accuracy: 'Accuracy',
-    idTitle: 'Infectious Diseases (感染症)',
-    idDesc: '876 high-yield and past-exam questions across 7 clinical blocks with 5-hammer difficulty ratings, 6-language translation, Hybrid RAG AI Tutor, and HD matome excerpts.'
+    promoSub: 'Ask clinical questions grounded in your 37 lectures and matome PDFs.',
+    startStudy: 'Start studying for', continueStudy: 'Continue your study for',
+    noSessMsg: 'Reach your study goal by creating a question session.',
+    createSess: 'Create a question session',
+    seeAll: 'See all', showLess: 'Show recent 5', resume: 'Resume'
   },
   vi: {
     label: 'Tiếng Việt',
     heroSearch: 'Mở rộng kiến thức y khoa của bạn',
-    heroAi: 'AI Mode hỗ trợ bạn học gì hôm nay?',
-    searchPh: 'Tìm bộ đề hoặc môn học IUHW...',
+    heroAi: 'MED-QUIZ AI Mode hỗ trợ bạn học gì hôm nay?',
+    searchPh: 'Tìm phiên luyện đề hoặc chủ đề y khoa...',
     aiPh: 'Hỏi AI Mode về vi sinh, bệnh truyền nhiễm, phác đồ hoặc cơ chế...',
     promoTitle: 'Chuyển sang AI Mode để hỏi đáp y khoa trực tiếp',
-    promoSub: 'Trả lời bám sát 37 bài giảng IUHW, tài liệu まとめ và nguồn y khoa chuẩn.',
-    startQuiz: 'Mở ngân hàng đề', empty: 'Chưa có bộ đề nào cho năm học này.',
-    analysis: 'Phân tích học tập', answered: 'Đã làm', accuracy: 'Độ chính xác',
-    idTitle: 'Bệnh Truyền Nhiễm (Infectious Diseases · 感染症)',
-    idDesc: '876 câu hỏi trọng tâm và đề thi 1期–9期 chia 7 khối lâm sàng, kèm độ khó 5 búa, dịch 6 ngôn ngữ, AI Tutor Hybrid RAG và ảnh trích đoạn まとめ HD.'
+    promoSub: 'Trả lời bám sát 37 bài giảng, tài liệu まとめ và nguồn y khoa chuẩn.',
+    startStudy: 'Bắt đầu ôn tập cho', continueStudy: 'Tiếp tục ôn tập cho',
+    noSessMsg: 'Đạt mục tiêu học tập bằng cách tạo một phiên luyện đề mới.',
+    createSess: 'Tạo phiên luyện đề',
+    seeAll: 'Xem tất cả', showLess: 'Thu gọn (5 gần nhất)', resume: 'Tiếp tục'
   },
   ja: {
     label: '日本語',
     heroSearch: '医学知識をさらに深めよう',
-    heroAi: '今日はどの医学トピックを学びますか？',
-    searchPh: '問題バンクや科目を検索...',
+    heroAi: 'MED-QUIZ AI Mode で何を学びますか？',
+    searchPh: 'セッションや医学トピックを検索...',
     aiPh: '感染症・微生物・抗菌薬について AI Mode に質問...',
     promoTitle: 'AI Mode に切り替えて講義ベースの解説を取得',
-    promoSub: 'IUHW 37講義とまとめ資料に基づいた解説を即座に表示します。',
-    startQuiz: '問題バンクを開く', empty: 'この学年の問題バンクはまだありません。',
-    analysis: '学習分析', answered: '解答済', accuracy: '正答率',
-    idTitle: '感染症学 (Infectious Diseases · 感染症)',
-    idDesc: '1期〜9期過去問と高頻度予想問題876問。5段階難易度ハンマー、6言語翻訳、Hybrid RAG AIチューター、HDまとめ抜粋付き。'
+    promoSub: '37講義とまとめPDFに基づいた解説を即座に表示します。',
+    startStudy: '学習を始める:', continueStudy: '学習を続ける:',
+    noSessMsg: '問題セッションを作成して学習目標を達成しましょう。',
+    createSess: '問題セッションを作成',
+    seeAll: 'すべて表示', showLess: '最新5件を表示', resume: '再開'
   },
   ko: {
     label: '한국어',
     heroSearch: '의학 지식을 확장하세요',
-    heroAi: '오늘 AI Mode가 무엇을 도와드릴까요?',
-    searchPh: '문제은행 또는 과목 검색...',
+    heroAi: '오늘 MED-QUIZ AI Mode가 무엇을 도와드릴까요?',
+    searchPh: '세션 또는 의학 주제 검색...',
     aiPh: '감염병, 미생물, 항생제에 대해 AI Mode에게 질문하세요...',
     promoTitle: 'AI Mode로 전환해 맞춤형 의학 해설 받기',
-    promoSub: 'IUHW 37개 강의와 요약 자료를 기반으로 정확하게 답변합니다.',
-    startQuiz: '문제은행 열기', empty: '이 학년에 등록된 문제은행이 없습니다.',
-    analysis: '학습 분석', answered: '풀이 완료', accuracy: '정답률',
-    idTitle: '감염병학 (Infectious Diseases · 感染症)',
-    idDesc: '7개 임상 블록 876문항, 5단계 난이도 해머, 6개 언어 번역, Hybrid RAG AI 튜터 및 HD 요약 발췌 포함.'
+    promoSub: '37개 강의와 요약 PDF를 기반으로 정확하게 답변합니다.',
+    startStudy: '학습 시작:', continueStudy: '학습 계속하기:',
+    noSessMsg: '문제 세션을 만들어 학습 목표를 달성하세요.',
+    createSess: '문제 세션 만들기',
+    seeAll: '모두 보기', showLess: '최근 5개만 보기', resume: '이어하기'
   },
   'zh-CN': {
     label: '中文 (简体)',
     heroSearch: '拓展你的临床医学知识',
-    heroAi: '今天 AI Mode 可以帮你复习什么？',
-    searchPh: '搜索科目或题库...',
+    heroAi: '今天 MED-QUIZ AI Mode 可以帮你复习什么？',
+    searchPh: '搜索练习记录或医学主题...',
     aiPh: '向 AI Mode 提问感染病、微生物或抗菌药物...',
     promoTitle: '切换到 AI Mode 获取精准医学解答',
-    promoSub: '基于 IUHW 37节讲义与总结资料提供高质量解析。',
-    startQuiz: '打开题库', empty: '该学年暂无题库。',
-    analysis: '学习分析', answered: '已完成', accuracy: '正确率',
-    idTitle: '感染病学 (Infectious Diseases · 感染症)',
-    idDesc: '7大临床模块876道高频与真题，含5级难度锤、6语种翻译、Hybrid RAG AI导师与高清总结截图。'
+    promoSub: '基于37节讲义与总结PDF提供高质量解析。',
+    startStudy: '开始备考', continueStudy: '继续备考',
+    noSessMsg: '创建一个题库练习会话以开始学习。',
+    createSess: '创建题库会话',
+    seeAll: '查看全部', showLess: '仅显示最近5条', resume: '继续'
   },
   lo: {
     label: 'ພາສາລາວ (Lao)',
     heroSearch: 'ຂະຫຍາຍຄວາມຮູ້ທາງການແພດຂອງທ່ານ',
-    heroAi: 'ມື້ນີ້ AI Mode ຊ່ວຍທ່ານຮຽນຫຍັງໄດ້ແດ່?',
-    searchPh: 'ຄົ້ນຫາວິຊາ ຫຼື ຄັງຄຳຖາມ...',
+    heroAi: 'ມື້ນີ້ MED-QUIZ AI Mode ຊ່ວຍທ່ານຮຽນຫຍັງໄດ້ແດ່?',
+    searchPh: 'ຄົ້ນຫາຊຸດຝຶກຫັດ ຫຼື ຫົວຂໍ້ການແພດ...',
     aiPh: 'ຖາມ AI Mode ກ່ຽວກັບພະຍາດຕິດເຊື້ອ ຫຼື ຈຸລະຊີບ...',
     promoTitle: 'ປ່ຽນໄປ AI Mode ເພື່ອຖາມຄຳຖາມການແພດ',
-    promoSub: 'ອີງຕາມ 37 ບົດຮຽນ IUHW ແລະ ເອກະສານສະຫຼຸບ.',
-    startQuiz: 'ເປີດຄັງຄຳຖາມ', empty: 'ຍັງບໍ່ມີຄັງຄຳຖາມໃນປີນີ້.',
-    analysis: 'ການວິເຄາະການຮຽນ', answered: 'ເຮັດແລ້ວ', accuracy: 'ຄວາມຖືກຕ້ອງ',
-    idTitle: 'ພະຍາດຕິດເຊື້ອ (Infectious Diseases · 感染症)',
-    idDesc: '876 ຄຳຖາມສຳຄັນ ແລະ ຂໍ້ສອບເກົ່າ ພ້ອມລະດັບຄວາມຍາກ 5 ຄ້ອນ, ແປ 6 ພາສາ ແລະ AI Tutor.'
+    promoSub: 'ອີງຕາມ 37 ບົດຮຽນ ແລະ ເອກະສານສະຫຼຸບ PDF.',
+    startStudy: 'ເລີ່ມຮຽນສຳລັບ', continueStudy: 'ສືບຕໍ່ຮຽນສຳລັບ',
+    noSessMsg: 'ສ້າງຊຸດຄຳຖາມໃໝ່ເພື່ອເລີ່ມຝຶກຫັດ.',
+    createSess: 'ສ້າງຊຸດຄຳຖາມ',
+    seeAll: 'ເບິ່ງທັງໝົດ', showLess: 'ສະແດງ 5 ລ່າສຸດ', resume: 'ເຮັດຕໍ່'
   }
 };
 
-(function () {
-  const THEME_KEY = 'iuhw_quiz_hub_theme';
-  const LANG_KEY = 'iuhw_hub_lang_v1';
-  const OWNER_KEY = 'iuhw_owner_token';
-  const API_KEY = 'iuhw_gemini_api_key';
+const SB_BLOCKS = [
+  { id:'L01', t:'L01 · Approach to Patients with ID' },
+  { id:'L02', t:'L02 · History of Infectious Diseases' },
+  { id:'L03', t:'L03 · Pathophysiology & Transmission' },
+  { id:'L04', t:'L04 · Overview of Bacteria' },
+  { id:'L05', t:'L05 · Major Gram-Positive Bacteria' },
+  { id:'L06', t:'L06 · Major Gram-Negative Bacteria' },
+  { id:'L13', t:'L13 · Tuberculosis' },
+  { id:'L15', t:'L15 · Atypical Pathogens (Mycoplasma/Chlamydia/Legionella)' },
+  { id:'L16', t:'L16 · Diagnostic Methods of Bacteria' },
+  { id:'L36', t:'L36 · Rickettsia & Rickettsial Infections' },
+  { id:'L37', t:'L37 · NTM & Leprosy' },
+  { id:'L07', t:'L07 · Protozoan Infections' },
+  { id:'L08', t:'L08 · Helminthic Infections' },
+  { id:'L24', t:'L24 · Diagnostic Parasitology' },
+  { id:'L11', t:'L11 · Overview of Viruses' },
+  { id:'L14', t:'L14 · Retroviruses (HIV & HTLV-1)' },
+  { id:'L30', t:'L30 · Respiratory Viral Infections' },
+  { id:'L31', t:'L31 · Epidemic Viral Infections (Measles/Rubella/VZV/Mumps)' },
+  { id:'L35', t:'L35 · Viral Hepatitis (HAV/HBV/HCV)' },
+  { id:'L44', t:'L44 · COVID-19' },
+  { id:'L34', t:'L34 · Characteristics of Fungi' },
+  { id:'L39', t:'L39 · Fungal Infections' },
+  { id:'L09', t:'L09 · Infectious Diarrhoea' },
+  { id:'L12', t:'L12 · Sexually Transmitted Infections' },
+  { id:'L19', t:'L19 · Pneumonia' },
+  { id:'L20', t:'L20 · CNS Infections' },
+  { id:'L23', t:'L23 · Practical Clinical Cases' },
+  { id:'L28', t:'L28 · Urinary Tract Infections' },
+  { id:'L33', t:'L33 · Bloodstream Infections' },
+  { id:'L38', t:'L38 · Intraabdominal Infections' },
+  { id:'L40', t:'L40 · Skin & Soft Tissue Infections' },
+  { id:'L17', t:'L17 · Antimicrobial Agents & Stewardship' },
+  { id:'L18', t:'L18 · Vaccines' },
+  { id:'L27', t:'L27 · Travel Medicine' },
+  { id:'L29', t:'L29 · Healthcare-Associated Infections (HAI)' },
+  { id:'L32', t:'L32 · Antimicrobial Resistance' },
+  { id:'L41', t:'L41 · Antiviral Therapy' }
+];
 
+(function () {
+  // 1. Unified Global Theme Sync (Item 14)
   const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  function applyTheme(pref) {
+  function applyTheme(pref, persist) {
     if (pref !== 'light' && pref !== 'dark' && pref !== 'system') pref = 'system';
     const isDark = pref === 'dark' || (pref === 'system' && mq && mq.matches);
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme-pref', pref);
-    try { localStorage.setItem(THEME_KEY, pref); } catch(_) {}
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, pref);
+        localStorage.setItem('iuhw_quiz_hub_theme', pref);
+        localStorage.setItem('iuhw_id_quiz_theme', pref);
+      } catch(_) {}
+    }
     document.querySelectorAll('#themeSwitcher [data-theme-set]').forEach(b => b.classList.toggle('active', b.getAttribute('data-theme-set') === pref));
   }
-  document.querySelectorAll('#themeSwitcher [data-theme-set]').forEach(b => b.addEventListener('click', () => applyTheme(b.getAttribute('data-theme-set'))));
-  applyTheme(document.documentElement.getAttribute('data-theme-pref') || 'system');
+  document.querySelectorAll('#themeSwitcher [data-theme-set]').forEach(b => b.addEventListener('click', () => applyTheme(b.getAttribute('data-theme-set'), true)));
+  window.addEventListener('storage', e => { if (e.key === THEME_KEY && e.newValue) applyTheme(e.newValue, false); });
+  applyTheme(document.documentElement.getAttribute('data-theme-pref') || 'system', false);
 
+  // 2. Smooth Floating Frosted-Glass Navbar on Scroll (Items 9, 11, 12)
+  const navShell = document.getElementById('navShell');
+  function syncScrollNav() {
+    navShell.classList.toggle('scrolled', window.scrollY > 12);
+  }
+  window.addEventListener('scroll', syncScrollNav, { passive: true });
+  syncScrollNav();
+
+  // 3. Language Setup
   const langSel = document.getElementById('hubLangSelect');
-  langSel.innerHTML = Object.keys(HUB_I18N).map(k => `<option value="${k}">${HUB_I18N[k].label}</option>`).join('');
+  const aiPageLangSel = document.getElementById('aiPageLang');
+  const langOpts = Object.keys(HUB_I18N).map(k => `<option value="${k}">${HUB_I18N[k].label}</option>`).join('');
+  langSel.innerHTML = langOpts;
+  aiPageLangSel.innerHTML = `<option value="auto">Auto (match)</option>` + langOpts;
   let curLang = 'en';
   try { curLang = localStorage.getItem(LANG_KEY) || 'en'; } catch(_) {}
   if (!HUB_I18N[curLang]) curLang = 'en';
   langSel.value = curLang;
 
-  let activeYear = 1;
-  let searchMode = 'search'; // 'search' | 'ai'
-  let query = '';
+  function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function renderMd(md) {
+    const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+    let html = '', inUl = false, inOl = false;
+    const closeL = () => { if (inUl) { html += '</ul>'; inUl = false; } if (inOl) { html += '</ol>'; inOl = false; } };
+    const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
+    lines.forEach(raw => {
+      const ln = raw.trim();
+      if (!ln) { closeL(); return; }
+      const ul = ln.match(/^[-*•]\s+(.*)$/);
+      if (ul) { if (inOl) { html += '</ol>'; inOl = false; } if (!inUl) { html += '<ul>'; inUl = true; } html += `<li>${inline(ul[1])}</li>`; return; }
+      const ol = ln.match(/^\d+\.\s+(.*)$/);
+      if (ol) { if (inUl) { html += '</ul>'; inUl = false; } if (!inOl) { html += '<ol>'; inOl = true; } html += `<li>${inline(ol[1])}</li>`; return; }
+      closeL();
+      html += `<p>${inline(ln.replace(/^#{1,4}\s+/, ''))}</p>`;
+    });
+    closeL();
+    return html;
+  }
+
+  // 4. SPA View Switching (Learning -> Overview | Learning -> AI Mode Full Page | Question Bank Tab)
+  let activeView = 'overview'; // 'overview' | 'ai-page' | 'qbank'
+  const subNav = document.getElementById('subNav');
+  function switchView(view) {
+    activeView = view;
+    document.getElementById('viewOverview').classList.toggle('active', view === 'overview');
+    document.getElementById('viewAiPage').classList.toggle('active', view === 'ai-page');
+    document.getElementById('viewQbank').classList.toggle('active', view === 'qbank');
+    document.querySelectorAll('[data-top-tab]').forEach(b => {
+      const isQb = view === 'qbank';
+      b.classList.toggle('active', isQb ? b.dataset.topTab === 'qbank' : b.dataset.topTab === 'learning');
+    });
+    subNav.classList.toggle('hidden-sub', view === 'qbank');
+    document.querySelectorAll('[data-sub-nav]').forEach(b => {
+      b.classList.toggle('active', (view === 'ai-page' && b.dataset.subNav === 'ai') || (view === 'overview' && b.dataset.subNav === 'overview'));
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    renderSessionsAndDonut();
+  }
+  document.getElementById('brandHome').addEventListener('click', () => switchView('overview'));
+  document.querySelectorAll('[data-top-tab]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.topTab === 'qbank' ? 'qbank' : 'overview')));
+  document.querySelectorAll('[data-sub-nav]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.subNav;
+    if (v === 'ai') switchView('ai-page');
+    else if (v === 'analysis') { switchView('overview'); setTimeout(() => document.getElementById('analysisPanel').scrollIntoView({ behavior: 'smooth' }), 60); }
+    else switchView('overview');
+  }));
+
+  // 5. Hero Inline Search / AI Mode (stays on Overview!)
+  let searchMode = 'search';
+  let searchQuery = '';
   const searchBox = document.getElementById('searchBox');
   const searchCard = document.getElementById('searchCard');
   const aiPromoStrip = document.getElementById('aiPromoStrip');
   const aiQuickRow = document.getElementById('aiQuickRow');
   const hubAiOutput = document.getElementById('hubAiOutput');
-
-  function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function renderMd(md) {
-    const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
-    let html = '', inUl = false;
-    const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
-    lines.forEach(raw => {
-      const ln = raw.trim();
-      if (!ln) { if (inUl) { html += '</ul>'; inUl = false; } return; }
-      const ul = ln.match(/^[-*•]\s+(.*)$/);
-      if (ul) { if (!inUl) { html += '<ul>'; inUl = true; } html += `<li>${inline(ul[1])}</li>`; return; }
-      if (inUl) { html += '</ul>'; inUl = false; }
-      html += `<p>${inline(ln.replace(/^#{1,4}\s+/, ''))}</p>`;
-    });
-    if (inUl) html += '</ul>';
-    return html;
-  }
 
   function setSearchMode(m) {
     searchMode = m;
@@ -786,118 +989,254 @@ const HUB_I18N = {
     document.getElementById('searchGoIco').innerHTML = isAi
       ? '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
       : '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>';
-    document.querySelectorAll('[data-sub-nav]').forEach(b => b.classList.toggle('active', b.dataset.subNav === (isAi ? 'ai' : 'overview')));
-    if (!isAi) { hubAiOutput.style.display = 'none'; }
+    if (!isAi) hubAiOutput.style.display = 'none';
   }
 
-  async function runHubAi(promptTxt) {
+  async function callProxyAi(messages, effort, langRule, signal) {
+    const ownerTok = (localStorage.getItem(OWNER_KEY) || '').trim();
+    const headers = { 'Content-Type': 'application/json' };
+    if (ownerTok) headers['X-Owner-Token'] = ownerTok;
+    const budget = effort === 'high' ? 4096 : (effort === 'med' ? 1024 : 0);
+    const res = await fetch(DEFAULT_PROXY, {
+      method: 'POST', headers, signal,
+      body: JSON.stringify({
+        mode: 'tutor', effort: effort || 'low',
+        body: {
+          systemInstruction: { parts: [{ text: `You are a board-certified Infectious Diseases and Microbiology tutor. Give direct, accurate clinical answers using bullet points where helpful. Omit chatbot openers, closers, and emojis. ${langRule}` }] },
+          contents: messages,
+          generationConfig: { temperature: 0.2, thinkingConfig: { thinkingBudget: budget } }
+        }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.text) throw new Error(data.error || 'AI busy');
+    return data.text;
+  }
+
+  async function runInlineAi(promptTxt) {
     const q = (promptTxt || searchBox.value || '').trim();
     if (!q) return;
     setSearchMode('ai');
     hubAiOutput.style.display = 'block';
     hubAiOutput.innerHTML = '<span style="color:var(--muted);">Thinking...</span>';
-    const ownerTok = (localStorage.getItem(OWNER_KEY) || '').trim();
-    const headers = { 'Content-Type': 'application/json' };
-    if (ownerTok) headers['X-Owner-Token'] = ownerTok;
     try {
-      const res = await fetch(DEFAULT_PROXY, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          mode: 'tutor',
-          effort: 'low',
-          body: {
-            systemInstruction: { parts: [{ text: 'You are an IUHW medical school tutor in Infectious Diseases and Microbiology. Give a direct, concise, accurate clinical answer in the same language as the student question. Use bullet points where helpful. Omit chatbot openers and closers.' }] },
-            contents: [{ role: 'user', parts: [{ text: q }] }],
-            generationConfig: { temperature: 0.2, thinkingConfig: { thinkingBudget: 0 } }
-          }
-        })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.text) throw new Error(data.error || 'AI busy');
-      hubAiOutput.innerHTML = renderMd(data.text);
+      const txt = await callProxyAi([{ role: 'user', parts: [{ text: q }] }], 'low', 'Reply in the same language as the student question.');
+      hubAiOutput.innerHTML = renderMd(txt);
     } catch (e) {
       hubAiOutput.innerHTML = `<span style="color:var(--error);">Error: ${esc(e.message)}</span>`;
     }
   }
 
-  function renderYearsAndQuizzes() {
+  document.getElementById('modeSearchBtn').addEventListener('click', () => setSearchMode('search'));
+  document.getElementById('modeAiBtn').addEventListener('click', () => { setSearchMode('ai'); searchBox.focus(); });
+  aiPromoStrip.addEventListener('click', () => { setSearchMode('ai'); searchBox.focus(); });
+  document.getElementById('searchGoBtn').addEventListener('click', () => { if (searchMode === 'ai') runInlineAi(); else renderSessionsAndDonut(); });
+  searchBox.addEventListener('input', e => {
+    if (/^https?:\/\//i.test(e.target.value.trim())) { e.target.value = ''; searchQuery = ''; renderSessionsAndDonut(); return; }
+    searchQuery = e.target.value;
+    if (searchMode === 'search') renderSessionsAndDonut();
+  });
+  searchBox.addEventListener('keydown', e => { if (e.key === 'Enter' && searchMode === 'ai') { e.preventDefault(); runInlineAi(); } });
+  document.querySelectorAll('[data-hub-ai]').forEach(btn => btn.addEventListener('click', () => { searchBox.value = btn.dataset.hubAi; runInlineAi(btn.dataset.hubAi); }));
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === '/') { e.preventDefault(); searchBox.removeAttribute('readonly'); searchBox.focus(); } });
+
+  // 6. Dedicated Full-Page AI Tutor Chat (Item 8 + Item 13 Voice Input)
+  let aiPageHistory = [];
+  let aiPageAbort = null;
+  async function sendAiPageMsg(text) {
+    const txt = (text || '').trim();
+    if (!txt) return;
+    const wrap = document.getElementById('aiPageMsgs');
+    const uDiv = document.createElement('div'); uDiv.className = 'ai-bubble-user'; uDiv.textContent = txt; wrap.appendChild(uDiv);
+    const bDiv = document.createElement('div'); bDiv.className = 'ai-bubble-bot'; bDiv.textContent = 'Thinking...'; wrap.appendChild(bDiv);
+    wrap.scrollTop = wrap.scrollHeight;
+    if (aiPageAbort) aiPageAbort.abort();
+    aiPageAbort = new AbortController();
+    document.getElementById('aiPageStopBtn').style.display = 'inline-flex';
+    document.getElementById('aiPageSendBtn').style.display = 'none';
+    const eff = document.getElementById('aiPageEffort').value;
+    const lc = aiPageLangSel.value;
+    const lRule = lc === 'auto' ? 'Reply in the same language as the student message.' : `Reply strictly in ${HUB_I18N[lc]?.label || lc}.`;
+    try {
+      const next = aiPageHistory.concat([{ role: 'user', parts: [{ text: txt }] }]).slice(-10);
+      const reply = await callProxyAi(next, eff, lRule, aiPageAbort.signal);
+      aiPageHistory.push({ role: 'user', parts: [{ text: txt }] }, { role: 'model', parts: [{ text: reply }] });
+      bDiv.innerHTML = renderMd(reply);
+    } catch (e) {
+      bDiv.innerHTML = e.name === 'AbortError' ? '<span style="color:var(--muted);font-style:italic;">Stopped.</span>' : `<span style="color:var(--error);">Error: ${esc(e.message)}</span>`;
+    } finally {
+      aiPageAbort = null;
+      document.getElementById('aiPageStopBtn').style.display = 'none';
+      document.getElementById('aiPageSendBtn').style.display = 'inline-flex';
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+  }
+  document.getElementById('aiPageForm').addEventListener('submit', e => {
+    e.preventDefault(); const inp = document.getElementById('aiPageInput'); const v = inp.value; inp.value = ''; sendAiPageMsg(v);
+  });
+  document.getElementById('aiPageInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('aiPageForm').requestSubmit(); } });
+  document.getElementById('aiPageStopBtn').addEventListener('click', () => { if (aiPageAbort) aiPageAbort.abort(); });
+  document.getElementById('aiPageClearBtn').addEventListener('click', () => {
+    aiPageHistory = [];
+    document.getElementById('aiPageMsgs').innerHTML = '<div class="ai-bubble-bot">Conversation cleared. Ask any medical question.</div>';
+  });
+
+  // 6-Language Voice Input (Web Speech API + MediaRecorder Gemini Audio Fallback!)
+  const SPEECH_LOCALE = { en:'en-US', vi:'vi-VN', ja:'ja-JP', ko:'ko-KR', 'zh-CN':'zh-CN', lo:'lo-LA' };
+  let pageMediaRec = null, pageSpeechRec = null;
+  async function startPageVoiceFallback(btn, inputEl, langCode) {
+    if (pageMediaRec && pageMediaRec.state === 'recording') { pageMediaRec.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks = [];
+      const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+      pageMediaRec = new MediaRecorder(stream, { mimeType: mime });
+      btn.classList.add('recording');
+      pageMediaRec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      pageMediaRec.onstop = async () => {
+        btn.classList.remove('recording');
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(chunks, { type: mime });
+        const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+        inputEl.value = 'Transcribing voice...';
+        try {
+          const ownerTok = (localStorage.getItem(OWNER_KEY) || '').trim();
+          const headers = { 'Content-Type': 'application/json' };
+          if (ownerTok) headers['X-Owner-Token'] = ownerTok;
+          const r = await fetch(DEFAULT_PROXY, {
+            method: 'POST', headers,
+            body: JSON.stringify({
+              mode: 'translate', effort: 'low',
+              body: { contents: [{ parts: [{ inlineData: { mimeType: mime, data: b64 } }, { text: `Transcribe this spoken audio accurately in its spoken language (English, Vietnamese, Japanese, Korean, Chinese, or Lao). Return ONLY the exact transcribed text.` }] }] }
+            })
+          });
+          const d = await r.json();
+          inputEl.value = (d.text || '').trim();
+          if (inputEl.value) sendAiPageMsg(inputEl.value);
+          inputEl.value = '';
+        } catch(_) { inputEl.value = ''; }
+      };
+      pageMediaRec.start();
+    } catch(_) { btn.classList.remove('recording'); }
+  }
+  document.getElementById('aiPageMicBtn').addEventListener('click', () => {
+    const btn = document.getElementById('aiPageMicBtn');
+    const inp = document.getElementById('aiPageInput');
+    const lc = aiPageLangSel.value === 'auto' ? curLang : aiPageLangSel.value;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || lc === 'lo') { startPageVoiceFallback(btn, inp, lc); return; }
+    if (pageSpeechRec) { try { pageSpeechRec.stop(); } catch(_) {} return; }
+    const rec = new SR(); pageSpeechRec = rec;
+    rec.lang = SPEECH_LOCALE[lc] || 'en-US'; rec.interimResults = true; rec.continuous = false;
+    btn.classList.add('recording');
+    let fin = '';
+    rec.onresult = ev => { let intr = ''; for (let i = ev.resultIndex; i < ev.results.length; i++) { if (ev.results[i].isFinal) fin += ev.results[i][0].transcript; else intr += ev.results[i][0].transcript; } inp.value = (fin || intr).trim(); };
+    rec.onerror = ev => { btn.classList.remove('recording'); pageSpeechRec = null; if (ev.error === 'language-not-supported' || ev.error === 'service-not-allowed') startPageVoiceFallback(btn, inp, lc); };
+    rec.onend = () => { btn.classList.remove('recording'); pageSpeechRec = null; const v = inp.value.trim(); if (v) { inp.value = ''; sendAiPageMsg(v); } };
+    try { rec.start(); } catch(_) { btn.classList.remove('recording'); pageSpeechRec = null; startPageVoiceFallback(btn, inp, lc); }
+  });
+
+  // 7. Session History Persistence + 3-Segment Donut (Items 2, 3, 4, 6)
+  let showAllOv = false, showAllQb = false;
+  function loadSessions() {
+    try { const arr = JSON.parse(localStorage.getItem(SESSIONS_KEY) || '[]'); return Array.isArray(arr) ? arr : []; } catch(_) { return []; }
+  }
+  function saveSessions(arr) {
+    try { localStorage.setItem(SESSIONS_KEY, JSON.stringify(arr)); } catch(_) {}
+  }
+
+  function renderSessionRows(mountEl, seeAllBtn, showAll, sessions, globalAns, globalHints) {
+    const t = HUB_I18N[curLang] || HUB_I18N.en;
+    const qStr = (activeView === 'overview' && searchMode === 'search') ? searchQuery.trim().toLowerCase() : '';
+    const filtered = qStr ? sessions.filter(s => (s.title || '').toLowerCase().includes(qStr)) : sessions;
+
+    if (!filtered.length) {
+      seeAllBtn.style.display = 'none';
+      mountEl.innerHTML = `
+        <div style="display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:6px 0;">
+          <div style="font-size:0.84rem; color:var(--muted);">${esc(t.noSessMsg)}</div>
+          <button type="button" class="btn-outline" data-open-sb="1">${esc(t.createSess)}</button>
+        </div>`;
+      mountEl.querySelectorAll('[data-open-sb]').forEach(b => b.addEventListener('click', openSessionBuilder));
+      return;
+    }
+
+    seeAllBtn.style.display = filtered.length > 5 ? 'inline-block' : 'none';
+    seeAllBtn.textContent = showAll ? t.showLess : `${t.seeAll} (${filtered.length})`;
+    const visible = showAll ? filtered : filtered.slice(0, 5);
+
+    mountEl.innerHTML = `<div class="sess-list">` + visible.map(s => {
+      const qIds = Array.isArray(s.qIds) ? s.qIds : [];
+      const tot = qIds.length || s.count || 0;
+      let done = 0, cPure = 0, cHint = 0, wrong = 0;
+      qIds.forEach(qid => {
+        const a = globalAns[qid];
+        if (a && a.checked) {
+          done++;
+          if (a.correct) { if (a.usedHint || globalHints[qid]) cHint++; else cPure++; }
+          else wrong++;
+        }
+      });
+      const pPure = tot ? (cPure / tot) * 100 : 0;
+      const pHint = tot ? (cHint / tot) * 100 : 0;
+      const pWrong = tot ? (wrong / tot) * 100 : 0;
+      const modeLbl = s.quizMode === 'exam' ? 'Exam mode' : 'Study mode';
+      return `
+        <div class="sess-row">
+          <div class="sess-top">
+            <div class="sess-title"><strong>${modeLbl}:</strong> ${esc(s.title)}</div>
+            <button type="button" class="sess-del" data-del-sess="${esc(s.id)}" title="Delete session">&times;</button>
+          </div>
+          <div class="sess-bottom">
+            <div class="sess-bar">
+              <div style="width:${pPure}%; background:var(--accent-teal);"></div>
+              <div style="width:${pHint}%; background:var(--warning);"></div>
+              <div style="width:${pWrong}%; background:var(--error);"></div>
+            </div>
+            <span class="sess-cnt">${done}/${tot}</span>
+            <a class="sess-resume" href="./infectious-diseases-quiz.html?v=${QUIZ_VER}#session/${encodeURIComponent(s.id)}">${esc(t.resume)}</a>
+          </div>
+        </div>`;
+    }).join('') + `</div>`;
+
+    mountEl.querySelectorAll('[data-del-sess]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.delSess;
+        saveSessions(loadSessions().filter(x => x.id !== id));
+        renderSessionsAndDonut();
+      });
+    });
+  }
+
+  function renderSessionsAndDonut() {
     const t = HUB_I18N[curLang] || HUB_I18N.en;
     document.getElementById('aiPromoTitle').textContent = t.promoTitle;
     document.getElementById('aiPromoSub').textContent = t.promoSub;
-    document.getElementById('analysisTitle').textContent = t.analysis;
 
-    const strip = document.getElementById('yearStrip');
-    strip.innerHTML = YEARS.map(y => {
-      const cnt = y.id === null ? QUIZZES.length : QUIZZES.filter(q => q.year === y.id).length;
-      return `<button type="button" class="year-pill ${activeYear === y.id ? 'active' : ''}" data-yr="${y.id === null ? 'all' : y.id}">${y.label} <span class="year-cnt">${cnt}</span></button>`;
-    }).join('');
-    strip.querySelectorAll('.year-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeYear = btn.dataset.yr === 'all' ? null : Number(btn.dataset.yr);
-        renderYearsAndQuizzes();
-      });
-    });
-
+    const sessions = loadSessions();
+    let globalAns = {}, globalHints = {};
     let liveDone = 0, liveCorrectPure = 0, liveCorrectHint = 0, liveWrong = 0;
     try {
       const saved = JSON.parse(localStorage.getItem('iuhw_id_quiz_progress_v3') || '{}');
-      const hintsMap = saved.hintsUsed || {};
-      Object.entries(saved.answers || {}).forEach(([qid, a]) => {
+      globalAns = saved.answers || {};
+      globalHints = saved.hintsUsed || {};
+      Object.entries(globalAns).forEach(([qid, a]) => {
         if (a && a.checked) {
           liveDone++;
-          if (a.correct) {
-            if (a.usedHint || hintsMap[qid]) liveCorrectHint++;
-            else liveCorrectPure++;
-          } else {
-            liveWrong++;
-          }
+          if (a.correct) { if (a.usedHint || globalHints[qid]) liveCorrectHint++; else liveCorrectPure++; }
+          else liveWrong++;
         }
       });
     } catch(_) {}
 
-    const qStr = searchMode === 'search' ? query.trim().toLowerCase() : '';
-    const list = QUIZZES.filter(item => {
-      const title = item.id === 'infectious-diseases' ? t.idTitle : item.title;
-      const desc = item.id === 'infectious-diseases' ? t.idDesc : item.desc;
-      if (!qStr && activeYear !== null && item.year !== activeYear) return false;
-      if (!qStr) return true;
-      return (title + ' ' + item.subject + ' ' + desc + ' ' + item.year + '年').toLowerCase().includes(qStr);
-    });
+    // Dynamic Heading (Item 3: Start studying vs Continue your study)
+    const headPrefix = sessions.length > 0 ? t.continueStudy : t.startStudy;
+    document.getElementById('dashHeading').innerHTML = `${esc(headPrefix)} <span class="accent-link">Medical Exams</span>`;
 
-    const grid = document.getElementById('quizGrid');
-    if (!list.length) {
-      grid.innerHTML = `<div class="empty">${esc(t.empty)}</div>`;
-    } else {
-      grid.innerHTML = list.map(q => {
-        const title = q.id === 'infectious-diseases' ? t.idTitle : q.title;
-        const desc = q.id === 'infectious-diseases' ? t.idDesc : q.desc;
-        const pct = Math.round((liveDone / q.questions) * 100);
-        return `
-          <a class="quiz-card" href="${esc(q.url)}">
-            <div class="quiz-top">
-              <h3 class="quiz-title">${esc(title)}</h3>
-              <div style="display:flex;gap:6px;">
-                <span class="badge badge-year">${q.year}年</span>
-                <span class="badge">${esc(q.subject)}</span>
-              </div>
-            </div>
-            <p class="quiz-desc">${esc(desc)}</p>
-            <div style="display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);">
-              <div style="flex:1;height:5px;border-radius:999px;background:var(--surface);overflow:hidden;">
-                <div style="height:100%;width:${pct}%;background:var(--primary);border-radius:999px;"></div>
-              </div>
-              <span>${liveDone}/${q.questions} (${pct}%)</span>
-            </div>
-            <div class="quiz-footer">
-              <span>${esc(q.meta)}</span>
-              <span class="quiz-cta">${esc(t.startQuiz)} &rarr;</span>
-            </div>
-          </a>`;
-      }).join('');
-    }
+    renderSessionRows(document.getElementById('ovSessionMount'), document.getElementById('ovSeeAllBtn'), showAllOv, sessions, globalAns, globalHints);
+    renderSessionRows(document.getElementById('qbSessionMount'), document.getElementById('qbSeeAllBtn'), showAllQb, sessions, globalAns, globalHints);
 
-    // AMBOSS 3-Segment SVG Donut Analysis Ring (Correct / Correct using hints / Incorrect)
+    // 3-Segment Study Analysis Donut
     const pctPure = liveDone ? Math.round((liveCorrectPure / liveDone) * 100) : 0;
     const pctHint = liveDone ? Math.round((liveCorrectHint / liveDone) * 100) : 0;
     const pctWrong = liveDone ? Math.max(0, 100 - pctPure - pctHint) : 0;
@@ -910,120 +1249,30 @@ const HUB_I18N = {
     document.getElementById('donutMount').innerHTML = `
       <svg class="donut-svg" viewBox="0 0 160 160" aria-label="Study analysis donut">
         <circle cx="80" cy="80" r="62" fill="none" stroke="var(--surface-hover)" stroke-width="15"/>
-        ${arcWrong > 0 ? `<circle cx="80" cy="80" r="62" fill="none" stroke="#dc3545" stroke-width="15" stroke-dasharray="${arcWrong} ${C}" stroke-dashoffset="${-(arcPure + arcHint)}" transform="rotate(-90 80 80)"/>` : ''}
-        ${arcHint > 0 ? `<circle cx="80" cy="80" r="62" fill="none" stroke="#f5b841" stroke-width="15" stroke-dasharray="${arcHint} ${C}" stroke-dashoffset="${-arcPure}" transform="rotate(-90 80 80)"/>` : ''}
-        ${arcPure > 0 ? `<circle cx="80" cy="80" r="62" fill="none" stroke="var(--primary)" stroke-width="15" stroke-dasharray="${arcPure} ${C}" stroke-dashoffset="0" transform="rotate(-90 80 80)"/>` : ''}
+        ${arcWrong > 0 ? `<circle cx="80" cy="80" r="62" fill="none" stroke="var(--error)" stroke-width="15" stroke-dasharray="${arcWrong} ${C}" stroke-dashoffset="${-(arcPure + arcHint)}" transform="rotate(-90 80 80)"/>` : ''}
+        ${arcHint > 0 ? `<circle cx="80" cy="80" r="62" fill="none" stroke="var(--warning)" stroke-width="15" stroke-dasharray="${arcHint} ${C}" stroke-dashoffset="${-arcPure}" transform="rotate(-90 80 80)"/>` : ''}
+        ${arcPure > 0 ? `<circle cx="80" cy="80" r="62" fill="none" stroke="var(--accent-teal)" stroke-width="15" stroke-dasharray="${arcPure} ${C}" stroke-dashoffset="0" transform="rotate(-90 80 80)"/>` : ''}
         <text x="80" y="72" text-anchor="middle" fill="var(--fg)" font-family="var(--font-sans)" font-size="25" font-weight="800">${liveDone ? pctCombined + '%' : '—'}</text>
         <text x="80" y="91" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="600">Correct +</text>
         <text x="80" y="105" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="600">Using hints</text>
       </svg>
       <div class="analysis-legend">
         <div class="analysis-sub">Overall you answered ${liveDone} ${qWord(liveDone)}:</div>
-        <div class="legend-row"><span class="legend-dot" style="background:var(--primary);"></span><span><strong>${pctPure}% correctly</strong> <span style="color:var(--muted);">(${liveCorrectPure} ${qWord(liveCorrectPure)})</span></span></div>
-        <div class="legend-row"><span class="legend-dot" style="background:#f5b841;"></span><span><strong>${pctHint}% correctly using hints</strong> <span style="color:var(--muted);">(${liveCorrectHint} ${qWord(liveCorrectHint)})</span></span></div>
-        <div class="legend-row"><span class="legend-dot" style="background:#dc3545;"></span><span><strong>${pctWrong}% incorrectly</strong> <span style="color:var(--muted);">(${liveWrong} ${qWord(liveWrong)})</span></span></div>
+        <div class="legend-row"><span class="legend-dot" style="background:var(--accent-teal);"></span><span><strong>${pctPure}% correctly</strong> <span style="color:var(--muted);">(${liveCorrectPure} ${qWord(liveCorrectPure)})</span></span></div>
+        <div class="legend-row"><span class="legend-dot" style="background:var(--warning);"></span><span><strong>${pctHint}% correctly using hints</strong> <span style="color:var(--muted);">(${liveCorrectHint} ${qWord(liveCorrectHint)})</span></span></div>
+        <div class="legend-row"><span class="legend-dot" style="background:var(--error);"></span><span><strong>${pctWrong}% incorrectly</strong> <span style="color:var(--muted);">(${liveWrong} ${qWord(liveWrong)})</span></span></div>
       </div>
-      <button type="button" class="analysis-cta" id="openSessionBuilderBtn" style="border:none; cursor:pointer;">Create a question session</button>`;
-    const sbBtn = document.getElementById('openSessionBuilderBtn');
-    if (sbBtn) sbBtn.addEventListener('click', openSessionBuilder);
+      <button type="button" class="btn-primary-full" id="donutCreateSessBtn">${esc(t.createSess)}</button>`;
+    document.getElementById('donutCreateSessBtn').addEventListener('click', () => { switchView('qbank'); openSessionBuilder(); });
   }
 
-  // Events
-  document.getElementById('modeSearchBtn').addEventListener('click', () => setSearchMode('search'));
-  document.getElementById('modeAiBtn').addEventListener('click', () => { setSearchMode('ai'); searchBox.focus(); });
-  aiPromoStrip.addEventListener('click', () => { setSearchMode('ai'); searchBox.focus(); });
-  document.getElementById('searchGoBtn').addEventListener('click', () => { if (searchMode === 'ai') runHubAi(); else renderYearsAndQuizzes(); });
-  searchBox.addEventListener('input', e => {
-    if (/^https?:\/\//i.test(e.target.value.trim())) { e.target.value = ''; query = ''; renderYearsAndQuizzes(); return; }
-    query = e.target.value;
-    if (searchMode === 'search') renderYearsAndQuizzes();
-  });
-  searchBox.addEventListener('keydown', e => { if (e.key === 'Enter' && searchMode === 'ai') { e.preventDefault(); runHubAi(); } });
-  document.querySelectorAll('[data-hub-ai]').forEach(btn => btn.addEventListener('click', () => { searchBox.value = btn.dataset.hubAi; runHubAi(btn.dataset.hubAi); }));
-  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === '/') { e.preventDefault(); searchBox.removeAttribute('readonly'); searchBox.focus(); } });
-  document.querySelectorAll('[data-sub-nav]').forEach(b => b.addEventListener('click', () => {
-    const v = b.dataset.subNav;
-    if (v === 'ai') { setSearchMode('ai'); searchBox.focus(); }
-    else if (v === 'qbank') { window.location.href = QUIZZES[0].url; }
-    else if (v === 'analysis') { document.getElementById('analysisPanel').scrollIntoView({ behavior: 'smooth' }); }
-    else { setSearchMode('search'); }
-  }));
-  document.querySelectorAll('[data-top-tab]').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.topTab === 'qbank') window.location.href = QUIZZES[0].url;
-  }));
-  langSel.addEventListener('change', () => {
-    curLang = langSel.value;
-    try { localStorage.setItem(LANG_KEY, curLang); } catch(_) {}
-    setSearchMode(searchMode);
-    renderYearsAndQuizzes();
-  });
+  document.getElementById('ovSeeAllBtn').addEventListener('click', () => { showAllOv = !showAllOv; renderSessionsAndDonut(); });
+  document.getElementById('qbSeeAllBtn').addEventListener('click', () => { showAllQb = !showAllQb; renderSessionsAndDonut(); });
+  document.getElementById('qbCreateBtn').addEventListener('click', openSessionBuilder);
 
-  // Modal
-  const aiModal = document.getElementById('aiModal');
-  document.getElementById('aiKeyBtn').addEventListener('click', () => {
-    document.getElementById('ownerPassInput').value = localStorage.getItem(OWNER_KEY) || '';
-    document.getElementById('aiKeyInput').value = localStorage.getItem(API_KEY) || '';
-    aiModal.classList.add('open');
-  });
-  document.getElementById('closeAiModalBtn').addEventListener('click', () => aiModal.classList.remove('open'));
-  aiModal.addEventListener('click', () => aiModal.classList.remove('open'));
-  document.getElementById('clearAiKeyBtn').addEventListener('click', () => {
-    try { localStorage.removeItem(OWNER_KEY); localStorage.removeItem(API_KEY); } catch(_) {}
-    document.getElementById('ownerPassInput').value = '';
-    document.getElementById('aiKeyInput').value = '';
-    document.getElementById('aiKeyTestMsg').textContent = 'Cleared.';
-  });
-  document.getElementById('saveAiKeyBtn').addEventListener('click', () => {
-    const o = document.getElementById('ownerPassInput').value.trim();
-    const k = document.getElementById('aiKeyInput').value.trim();
-    try {
-      if (o) localStorage.setItem(OWNER_KEY, o); else localStorage.removeItem(OWNER_KEY);
-      if (k) localStorage.setItem(API_KEY, k); else localStorage.removeItem(API_KEY);
-    } catch(_) {}
-    aiModal.classList.remove('open');
-  });
-
-  // AMBOSS Create a Question Session Builder
-  const SB_BLOCKS = [
-    { id:'L01', dom:'overview', t:'L01 · Approach to Patients with ID' },
-    { id:'L02', dom:'overview', t:'L02 · History of Infectious Diseases' },
-    { id:'L03', dom:'overview', t:'L03 · Pathophysiology & Transmission' },
-    { id:'L04', dom:'bacterial', t:'L04 · Overview of Bacteria' },
-    { id:'L05', dom:'bacterial', t:'L05 · Major Gram-Positive Bacteria' },
-    { id:'L06', dom:'bacterial', t:'L06 · Major Gram-Negative Bacteria' },
-    { id:'L13', dom:'bacterial', t:'L13 · Tuberculosis' },
-    { id:'L15', dom:'bacterial', t:'L15 · Atypical Pathogens (Mycoplasma/Chlamydia/Legionella)' },
-    { id:'L16', dom:'bacterial', t:'L16 · Diagnostic Methods of Bacteria' },
-    { id:'L36', dom:'bacterial', t:'L36 · Rickettsia & Rickettsial Infections' },
-    { id:'L37', dom:'bacterial', t:'L37 · NTM & Leprosy' },
-    { id:'L07', dom:'parasitic', t:'L07 · Protozoan Infections' },
-    { id:'L08', dom:'parasitic', t:'L08 · Helminthic Infections' },
-    { id:'L24', dom:'parasitic', t:'L24 · Diagnostic Parasitology' },
-    { id:'L11', dom:'viral', t:'L11 · Overview of Viruses' },
-    { id:'L14', dom:'viral', t:'L14 · Retroviruses (HIV & HTLV-1)' },
-    { id:'L30', dom:'viral', t:'L30 · Respiratory Viral Infections' },
-    { id:'L31', dom:'viral', t:'L31 · Epidemic Viral Infections (Measles/Rubella/VZV/Mumps)' },
-    { id:'L35', dom:'viral', t:'L35 · Viral Hepatitis (HAV/HBV/HCV)' },
-    { id:'L44', dom:'viral', t:'L44 · COVID-19' },
-    { id:'L34', dom:'fungal', t:'L34 · Characteristics of Fungi' },
-    { id:'L39', dom:'fungal', t:'L39 · Fungal Infections' },
-    { id:'L09', dom:'syndrome', t:'L09 · Infectious Diarrhoea' },
-    { id:'L12', dom:'syndrome', t:'L12 · Sexually Transmitted Infections' },
-    { id:'L19', dom:'syndrome', t:'L19 · Pneumonia' },
-    { id:'L20', dom:'syndrome', t:'L20 · CNS Infections' },
-    { id:'L23', dom:'syndrome', t:'L23 · Practical Clinical Cases' },
-    { id:'L28', dom:'syndrome', t:'L28 · Urinary Tract Infections' },
-    { id:'L33', dom:'syndrome', t:'L33 · Bloodstream Infections' },
-    { id:'L38', dom:'syndrome', t:'L38 · Intraabdominal Infections' },
-    { id:'L40', dom:'syndrome', t:'L40 · Skin & Soft Tissue Infections' },
-    { id:'L17', dom:'stewardship', t:'L17 · Antimicrobial Agents & Stewardship' },
-    { id:'L18', dom:'stewardship', t:'L18 · Vaccines' },
-    { id:'L27', dom:'stewardship', t:'L27 · Travel Medicine' },
-    { id:'L29', dom:'stewardship', t:'L29 · Healthcare-Associated Infections (HAI)' },
-    { id:'L32', dom:'stewardship', t:'L32 · Antimicrobial Resistance' },
-    { id:'L41', dom:'stewardship', t:'L41 · Antiviral Therapy' }
-  ];
+  // 8. Question Bank Session Builder (Custom Count + Persistent History)
   const sbModal = document.getElementById('sessionBuilderModal');
+  const sbCustomLimit = document.getElementById('sbCustomLimit');
   let sbSelectedBlocks = new Set(SB_BLOCKS.map(b => b.id));
   let sbStatus = 'all';
   let sbHammers = new Set([1,2,3,4,5]);
@@ -1061,13 +1310,12 @@ const HUB_I18N = {
     return all;
   }
 
-  function updateSbCount() {
-    const countEl = document.getElementById('sbMatchCount');
-    if (!sbAllBankCache) { countEl.textContent = '...'; return; }
+  function getMatchingPool() {
+    if (!sbAllBankCache) return [];
     let saved = { answers: {}, flags: {} };
     try { saved = JSON.parse(localStorage.getItem('iuhw_id_quiz_progress_v3') || '{}'); } catch(_) {}
     const ans = saved.answers || {}, flg = saved.flags || {};
-    const matched = sbAllBankCache.filter(q => {
+    return sbAllBankCache.filter(q => {
       if (!sbSelectedBlocks.has(q._blockId)) return false;
       if (!sbHammers.has(calcHammers(q))) return false;
       const r = ans[q.id];
@@ -1078,6 +1326,12 @@ const HUB_I18N = {
       if (sbStatus === 'img' && !q.imgKey) return false;
       return true;
     });
+  }
+
+  function updateSbCount() {
+    const countEl = document.getElementById('sbMatchCount');
+    if (!sbAllBankCache) { countEl.textContent = '...'; return; }
+    const matched = getMatchingPool();
     countEl.textContent = String(matched.length);
     const startBtn = document.getElementById('sbStartBtn');
     const effN = sbLimit > 0 ? Math.min(sbLimit, matched.length) : matched.length;
@@ -1109,6 +1363,9 @@ const HUB_I18N = {
   }
 
   async function openSessionBuilder() {
+    const now = new Date();
+    const defTitle = `Custom session · ${now.toLocaleDateString('en-US', { month:'short', day:'numeric' })}, ${now.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' })}`;
+    document.getElementById('sbTitleInput').value = defTitle;
     sbModal.classList.add('open');
     renderSbLectures();
     await ensureSbBank();
@@ -1127,8 +1384,7 @@ const HUB_I18N = {
     });
   });
   document.getElementById('sbMicroAll').addEventListener('change', e => {
-    if (e.target.checked) sbSelectedBlocks = new Set(SB_BLOCKS.map(b => b.id));
-    else sbSelectedBlocks.clear();
+    sbSelectedBlocks = e.target.checked ? new Set(SB_BLOCKS.map(b => b.id)) : new Set();
     renderSbLectures(); updateSbCount();
   });
   document.getElementById('sbToggleAllBtn').addEventListener('click', () => {
@@ -1137,55 +1393,99 @@ const HUB_I18N = {
     document.getElementById('sbMicroAll').checked = !allOn;
     renderSbLectures(); updateSbCount();
   });
-  document.querySelectorAll('[data-sb-status]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      sbStatus = btn.dataset.sbStatus;
-      document.querySelectorAll('[data-sb-status]').forEach(b => b.classList.toggle('on', b === btn));
-      updateSbCount();
-    });
+  document.querySelectorAll('[data-sb-status]').forEach(btn => btn.addEventListener('click', () => {
+    sbStatus = btn.dataset.sbStatus;
+    document.querySelectorAll('[data-sb-status]').forEach(b => b.classList.toggle('on', b === btn));
+    updateSbCount();
+  }));
+  document.querySelectorAll('[data-sb-h]').forEach(btn => btn.addEventListener('click', () => {
+    const h = Number(btn.dataset.sbH);
+    if (sbHammers.has(h) && sbHammers.size > 1) sbHammers.delete(h); else sbHammers.add(h);
+    btn.classList.toggle('on', sbHammers.has(h));
+    updateSbCount();
+  }));
+  document.querySelectorAll('[data-sb-lim]').forEach(btn => btn.addEventListener('click', () => {
+    sbLimit = Number(btn.dataset.sbLim);
+    sbCustomLimit.value = sbLimit > 0 ? String(sbLimit) : '';
+    document.querySelectorAll('[data-sb-lim]').forEach(b => b.classList.toggle('on', b === btn));
+    updateSbCount();
+  }));
+  sbCustomLimit.addEventListener('input', () => {
+    const v = parseInt(sbCustomLimit.value, 10);
+    sbLimit = (!isNaN(v) && v > 0) ? v : 0;
+    document.querySelectorAll('[data-sb-lim]').forEach(b => b.classList.toggle('on', Number(b.dataset.sbLim) === sbLimit));
+    updateSbCount();
   });
-  document.querySelectorAll('[data-sb-h]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const h = Number(btn.dataset.sbH);
-      if (sbHammers.has(h) && sbHammers.size > 1) sbHammers.delete(h);
-      else sbHammers.add(h);
-      btn.classList.toggle('on', sbHammers.has(h));
-      updateSbCount();
-    });
-  });
-  document.querySelectorAll('[data-sb-lim]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      sbLimit = Number(btn.dataset.sbLim);
-      document.querySelectorAll('[data-sb-lim]').forEach(b => b.classList.toggle('on', b === btn));
-      updateSbCount();
-    });
-  });
-  document.querySelectorAll('[data-sb-mode]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      sbMode = btn.dataset.sbMode;
-      document.querySelectorAll('[data-sb-mode]').forEach(b => b.classList.toggle('on', b === btn));
-    });
-  });
+  document.querySelectorAll('[data-sb-mode]').forEach(btn => btn.addEventListener('click', () => {
+    sbMode = btn.dataset.sbMode;
+    document.querySelectorAll('[data-sb-mode]').forEach(b => b.classList.toggle('on', b === btn));
+  }));
+
   document.getElementById('sbStartBtn').addEventListener('click', () => {
-    const cfg = {
-      blocks: [...sbSelectedBlocks],
-      status: sbStatus,
-      hammers: [...sbHammers],
-      limit: sbLimit,
+    let pool = getMatchingPool();
+    if (!pool.length) return;
+    if (document.getElementById('sbShuffleChk').checked) {
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    }
+    if (sbLimit > 0 && pool.length > sbLimit) pool = pool.slice(0, sbLimit);
+    const sid = 'sess_' + Date.now().toString(36);
+    const title = (document.getElementById('sbTitleInput').value || '').trim() || `Custom session (${pool.length} Qs)`;
+    const sessionObj = {
+      id: sid,
+      title,
+      createdAt: Date.now(),
       quizMode: sbMode,
-      shuffle: document.getElementById('sbShuffleChk').checked,
-      createdAt: Date.now()
+      status: sbStatus,
+      blocks: [...sbSelectedBlocks],
+      hammers: [...sbHammers],
+      qIds: pool.map(q => q.id),
+      count: pool.length,
+      currentIdx: 0
     };
-    try { localStorage.setItem('iuhw_custom_session_v1', JSON.stringify(cfg)); } catch(_) {}
-    window.location.href = './infectious-diseases-quiz.html?v=17#custom';
+    const allSess = loadSessions();
+    allSess.unshift(sessionObj);
+    saveSessions(allSess);
+    window.location.href = `./infectious-diseases-quiz.html?v=${QUIZ_VER}#session/${encodeURIComponent(sid)}`;
   });
 
-  function clearAutofill() { if (/^https?:\/\//i.test(searchBox.value.trim())) { searchBox.value = ''; query = ''; renderYearsAndQuizzes(); } }
-  window.addEventListener('pageshow', clearAutofill);
+  // 9. AI Access Modal & Language Switcher
+  const aiModal = document.getElementById('aiModal');
+  document.getElementById('aiKeyBtn').addEventListener('click', () => {
+    document.getElementById('ownerPassInput').value = localStorage.getItem(OWNER_KEY) || '';
+    document.getElementById('aiKeyInput').value = localStorage.getItem(API_KEY) || '';
+    aiModal.classList.add('open');
+  });
+  document.getElementById('closeAiModalBtn').addEventListener('click', () => aiModal.classList.remove('open'));
+  aiModal.addEventListener('click', () => aiModal.classList.remove('open'));
+  document.getElementById('clearAiKeyBtn').addEventListener('click', () => {
+    try { localStorage.removeItem(OWNER_KEY); localStorage.removeItem(API_KEY); } catch(_) {}
+    document.getElementById('ownerPassInput').value = '';
+    document.getElementById('aiKeyInput').value = '';
+    document.getElementById('aiKeyTestMsg').textContent = 'Cleared.';
+  });
+  document.getElementById('saveAiKeyBtn').addEventListener('click', () => {
+    const o = document.getElementById('ownerPassInput').value.trim();
+    const k = document.getElementById('aiKeyInput').value.trim();
+    try {
+      if (o) localStorage.setItem(OWNER_KEY, o); else localStorage.removeItem(OWNER_KEY);
+      if (k) localStorage.setItem(API_KEY, k); else localStorage.removeItem(API_KEY);
+    } catch(_) {}
+    aiModal.classList.remove('open');
+  });
+
+  langSel.addEventListener('change', () => {
+    curLang = langSel.value;
+    try { localStorage.setItem(LANG_KEY, curLang); } catch(_) {}
+    setSearchMode(searchMode);
+    renderSessionsAndDonut();
+  });
+
+  function clearAutofill() { if (/^https?:\/\//i.test(searchBox.value.trim())) { searchBox.value = ''; searchQuery = ''; renderSessionsAndDonut(); } }
+  window.addEventListener('pageshow', () => { clearAutofill(); renderSessionsAndDonut(); });
   setTimeout(clearAutofill, 150);
 
   setSearchMode('search');
-  renderYearsAndQuizzes();
+  renderSessionsAndDonut();
 })();
 </script>
 </body>

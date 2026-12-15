@@ -10,11 +10,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 (function(){
   try {
-    var pref = localStorage.getItem('iuhw_id_quiz_theme') || 'system';
+    var pref = localStorage.getItem('med_quiz_theme_v1') || localStorage.getItem('iuhw_id_quiz_theme') || localStorage.getItem('iuhw_quiz_hub_theme') || 'system';
     if (pref !== 'light' && pref !== 'dark' && pref !== 'system') pref = 'system';
+    localStorage.setItem('med_quiz_theme_v1', pref);
     var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     var resolved = (pref === 'system') ? (dark ? 'dark' : 'light') : pref;
     document.documentElement.setAttribute('data-theme', resolved);
@@ -28,50 +30,52 @@
 <style>
   :root, html[data-theme="light"] {
     color-scheme: light;
-    --nav-bg: #0b4f55;
-    --background: #f5f8f9 !important;
+    --background: #ffffff !important;
     --card: #ffffff !important;
-    --sidebar: #ffffff !important;
-    --content: #f1f5f6 !important;
-    --foreground: #141c24 !important;
-    --muted-foreground: #62707d !important;
-    --placeholder: #90a0ad !important;
-    --border: #dce5e7 !important;
-    --primary: #0b7a82 !important;
-    --primary-strong: #086067 !important;
-    --primary-foreground: #ffffff !important;
+    --sidebar: #fafafa !important;
+    --content: #f4f4f5 !important;
+    --foreground: #09090b !important;
+    --muted-foreground: #71717a !important;
+    --placeholder: #a1a1aa !important;
+    --border: #e4e4e7 !important;
+    --primary: #18181b !important;
+    --primary-strong: #09090b !important;
+    --primary-foreground: #fafafa !important;
     --success: #0d8a6a !important;
-    --warning: #c27803 !important;
-    --error: #d64045 !important;
+    --warning: #d99306 !important;
+    --error: #dc2626 !important;
     --chart-1: #0284c7 !important;
-    --chart-2: #0b7a82 !important;
-    --chart-3: #7c5cff !important;
-    --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px -8px rgba(11, 79, 85, 0.08);
+    --chart-2: #0d8a6a !important;
+    --chart-3: #6d28d9 !important;
+    --nav-glass: rgba(255, 255, 255, 0.82);
+    --nav-shadow: 0 4px 20px -6px rgba(9, 9, 11, 0.08);
+    --card-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
     --ease: cubic-bezier(0.23, 1, 0.32, 1);
     --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   html[data-theme="dark"] {
     color-scheme: dark;
-    --nav-bg: #08383d;
-    --background: #0a1014 !important;
-    --card: #11191f !important;
-    --sidebar: #0d1419 !important;
-    --content: #17232b !important;
-    --foreground: #eef3f6 !important;
-    --muted-foreground: #8496a3 !important;
-    --placeholder: #5c6e7a !important;
-    --border: #20303a !important;
-    --primary: #22b8c3 !important;
-    --primary-strong: #38d0db !important;
-    --primary-foreground: #032124 !important;
-    --success: #2dd4a7 !important;
-    --warning: #f59e0b !important;
+    --background: #000000 !important;
+    --card: #09090b !important;
+    --sidebar: #09090b !important;
+    --content: #18181b !important;
+    --foreground: #fafafa !important;
+    --muted-foreground: #a1a1aa !important;
+    --placeholder: #71717a !important;
+    --border: #27272a !important;
+    --primary: #fafafa !important;
+    --primary-strong: #e4e4e7 !important;
+    --primary-foreground: #09090b !important;
+    --success: #34d399 !important;
+    --warning: #f5b841 !important;
     --error: #f87171 !important;
     --chart-1: #38bdf8 !important;
-    --chart-2: #22b8c3 !important;
-    --chart-3: #9b82ff !important;
-    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 10px 26px -12px rgba(0, 0, 0, 0.55);
+    --chart-2: #2dd4bf !important;
+    --chart-3: #a78bfa !important;
+    --nav-glass: rgba(9, 9, 11, 0.74);
+    --nav-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.7);
+    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
     --ease: cubic-bezier(0.23, 1, 0.32, 1);
     --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -112,38 +116,21 @@
     letter-spacing: -0.025em;
     line-height: 1.25;
   }
-  /* AMBOSS Deep-Teal Top Header */
+  /* Zinc/Neutral Matching Background Header with Frosted Glass Blur */
   header.opaque-header {
-    background-color: var(--nav-bg) !important;
-    color: #ffffff !important;
-    border-bottom: 1px solid rgba(255,255,255,0.10) !important;
+    background-color: var(--nav-glass) !important;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    color: var(--foreground) !important;
+    border-bottom: 1px solid var(--border) !important;
+    box-shadow: var(--nav-shadow);
   }
-  header.opaque-header .title-gradient { color: #ffffff !important; }
-  header.opaque-header p { color: rgba(255,255,255,0.74) !important; }
-  header.opaque-header #homeHubLink,
-  header.opaque-header #mobileMenuBtn,
-  header.opaque-header #progressBtn,
-  header.opaque-header #blueprintBtn,
-  header.opaque-header #resetBtn,
-  header.opaque-header #qbankSearchBtn {
-    background: rgba(255,255,255,0.10) !important;
-    border-color: rgba(255,255,255,0.18) !important;
-    color: #ffffff !important;
-  }
-  header.opaque-header #homeHubLink:hover,
-  header.opaque-header #progressBtn:hover,
-  header.opaque-header #blueprintBtn:hover,
-  header.opaque-header #qbankSearchBtn:hover {
-    background: rgba(255,255,255,0.18) !important;
-  }
-  header.opaque-header .theme-seg {
-    background: rgba(0,0,0,0.22) !important;
-    border-color: rgba(255,255,255,0.14) !important;
-  }
-  header.opaque-header .theme-btn { color: rgba(255,255,255,0.72) !important; }
-  header.opaque-header .theme-btn.theme-active { background: rgba(255,255,255,0.22) !important; color: #ffffff !important; }
-  header.opaque-header .bio-crest { background: rgba(255,255,255,0.15) !important; color: #ffffff !important; border: 1px solid rgba(255,255,255,0.22); }
-  header.opaque-header .tabular-nums { background: rgba(0,0,0,0.22) !important; border-color: rgba(255,255,255,0.14) !important; color: #ffffff !important; }
+  .pdf-reader-card { border: 1px solid var(--border); border-radius: 12px; background: var(--card); overflow: hidden; }
+  .pdf-reader-bar { padding: 8px 12px; background: var(--content); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; }
+  .pdf-reader-canvas-wrap { background: #18181b; display: flex; justify-content: center; overflow: auto; max-height: 540px; padding: 10px; }
+  .pdf-reader-canvas-wrap canvas { max-width: 100%; height: auto !important; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.35); background: #fff; }
+  .pdf-pg-pill { padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; cursor: pointer; }
+  .pdf-pg-pill.active, .pdf-pg-pill:hover { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
 
   /* AMBOSS 5-Hammer Difficulty Indicator */
   .hammer-group { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border-radius: 999px; background: var(--content); border: 1px solid var(--border); }
@@ -417,7 +404,7 @@
         <input id="blockSearch" type="search" placeholder="Search study block or topic..." class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
         <div class="grid grid-cols-2 gap-1.5 text-xs">
           <button data-preset="PRED_ALL" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Predicted High-Yield</button>
-          <button data-preset="PAST_ALL" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Past Exams (試験)</button>
+          <button data-preset="PAST_ALL" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">References</button>
           <button data-preset="IMG_ALL" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Image &amp; Stain Qs</button>
           <button data-preset="STAR_ALL" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">High-Yield Core</button>
           <button data-preset="MOCK_50" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">50Q Timed Mock</button>
@@ -458,7 +445,7 @@
           <div id="filterChips" class="flex items-center gap-1.5 overflow-x-auto pill-scroll pb-0.5 text-xs">
             <button data-filter="all" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">All</button>
             <button data-filter="pred" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">Predicted</button>
-            <button data-filter="past" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">Past Exam (試験)</button>
+            <button data-filter="past" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">References</button>
             <button data-filter="img" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">With Image</button>
             <button data-filter="starred" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">High-Yield</button>
             <button data-filter="unanswered" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">Unanswered</button>
@@ -558,18 +545,13 @@
             <div id="qCoreTakeawayBox" class="hidden rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 space-y-2">
               <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">Core Concept &amp; Clinical Reasoning</div>
               <div id="qCoreTakeaway" class="text-xs text-[var(--foreground)] leading-relaxed"></div>
-              <div id="qMainClipWrap" class="hidden pt-2 border-t border-[var(--border)] space-y-1.5">
-                <div class="flex items-center justify-between gap-2 text-[11px]">
-                  <span id="qMainClipLabel" class="font-semibold text-[var(--primary)] truncate"></span>
-                  <span class="text-[var(--muted-foreground)] shrink-0">Click excerpt to zoom</span>
-                </div>
-                <img id="qMainClipImg" src="" alt="Relevant まとめ.pdf excerpt" class="w-full max-h-[340px] object-contain rounded border border-[var(--border)] bg-white cursor-zoom-in shadow-sm" />
-              </div>
+              <div id="qPdfReadersWrap" class="hidden pt-2 border-t border-[var(--border)] space-y-2.5"></div>
+              <div id="qMainClipWrap" class="hidden"></div>
             </div>
             <div id="qExpBody" class="whitespace-pre-line text-[var(--foreground)]"></div>
             <div id="qOptionBreakdownWrap" class="hidden space-y-1.5 pt-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Option-by-Option Breakdown &amp; まとめ Excerpts</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Option-by-Option Breakdown &amp; References</span>
               </div>
               <div id="qOptionBreakdown" class="space-y-1.5"></div>
             </div>
@@ -784,39 +766,12 @@
 
 <script>
 const QUIZ_BANKS = [];
+
 const QUIZ_IMAGES = {"gram_saureus":"./qimgs/gram_saureus.jpg","cat_coag_saureus":"./qimgs/cat_coag_saureus.jpg","gram_spneu":"./qimgs/gram_spneu.jpg","optochin_spneu":"./qimgs/optochin_spneu.jpg","gram_hinf":"./qimgs/gram_hinf.jpg","xv_hinf":"./qimgs/xv_hinf.jpg","gram_mcat":"./qimgs/gram_mcat.jpg","gram_paerug":"./qimgs/gram_paerug.jpg","green_paerug":"./qimgs/green_paerug.jpg","oxidase_paerug":"./qimgs/oxidase_paerug.jpg","dfu_green_pus":"./qimgs/dfu_green_pus.jpg","gram_cdiff":"./qimgs/gram_cdiff.jpg","colon_cdiff":"./qimgs/colon_cdiff.jpg","gram_ecoli_urine":"./qimgs/gram_ecoli_urine.jpg","mac_ecoli_pink":"./qimgs/mac_ecoli_pink.jpg","tsi_sim_ecoli":"./qimgs/tsi_sim_ecoli.jpg","gram_sepiderm":"./qimgs/gram_sepiderm.jpg","gram_spyogenes":"./qimgs/gram_spyogenes.jpg","baci_spyogenes":"./qimgs/baci_spyogenes.jpg","tcbs_vcholerae":"./qimgs/tcbs_vcholerae.jpg","gram_nmening_csf":"./qimgs/gram_nmening_csf.jpg","spores_ctetani":"./qimgs/spores_ctetani.jpg","zn_stain_tb":"./qimgs/zn_stain_tb.jpg","zn_case_tb":"./qimgs/zn_case_tb.jpg","gram_listeria_csf":"./qimgs/gram_listeria_csf.jpg","india_ink_crypto":"./qimgs/india_ink_crypto.jpg","kleb_capsule":"./qimgs/kleb_capsule.jpg","gram_enteroc":"./qimgs/gram_enteroc.jpg","chlam_inclusions":"./qimgs/chlam_inclusions.jpg","pf_vs_pv_film":"./qimgs/pf_vs_pv_film.jpg","giardia_micro":"./qimgs/giardia_micro.jpg","ascaris_eggs":"./qimgs/ascaris_eggs.jpg","paragonimus_egg":"./qimgs/paragonimus_egg.jpg","smansoni_egg":"./qimgs/smansoni_egg.jpg","shaem_egg":"./qimgs/shaem_egg.jpg","anisakis_endo":"./qimgs/anisakis_endo.jpg","wbancrofti_film":"./qimgs/wbancrofti_film.jpg","esbl_caz_cva":"./qimgs/esbl_caz_cva.jpg","disk_diffusion":"./qimgs/disk_diffusion.jpg","mic_mbc_plate":"./qimgs/mic_mbc_plate.jpg","conj_plasmid":"./qimgs/conj_plasmid.jpg","clabsi_4routes":"./qimgs/clabsi_4routes.jpg","pek_vs_space":"./qimgs/pek_vs_space.jpg","asp_micro":"./qimgs/asp_micro.jpg","candida_micro":"./qimgs/candida_micro.jpg","pcp_gms":"./qimgs/pcp_gms.jpg","fungal_wall":"./qimgs/fungal_wall.jpg","c38_polymicrobial":"./qimgs/c38_polymicrobial.jpg","c38_campy":"./qimgs/c38_campy.jpg","c38_enteroc":"./qimgs/c38_enteroc.jpg","c39_asperg_hyphae":"./qimgs/c39_asperg_hyphae.jpg","c39_rhizopus_tissue":"./qimgs/c39_rhizopus_tissue.jpg","c39_crypto_ink":"./qimgs/c39_crypto_ink.jpg","c39_candida_esoph":"./qimgs/c39_candida_esoph.jpg","c40_impetigo":"./qimgs/c40_impetigo.jpg","c40_erysipelas":"./qimgs/c40_erysipelas.jpg","c40_necfasc":"./qimgs/c40_necfasc.jpg","c40_pasteurella":"./qimgs/c40_pasteurella.jpg"};
 window.__DATA_MODE = 'split';
 window.DOMAIN_META = {"domains":{"fungal":44,"overview":55,"bacterial":211,"stewardship":128,"viral":154,"syndrome":204,"parasitic":80},"totalQuestions":876};
 const MATOME_CLIP_LABELS = {};
-const MATOME_CLIPS = new Proxy({}, {
-  get: function(_, k) { return (typeof k === 'string' && MATOME_CLIP_LABELS[k]) ? ('./clips/' + k + '.jpg') : undefined; }
-});
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+const MATOME_CLIPS = {};
 
 // ==================== APPLICATION ENGINE ====================
 (function () {
@@ -909,17 +864,19 @@ const MATOME_CLIPS = new Proxy({}, {
   }
   registerBlocks(QUIZ_BANKS.flat());
 
-  let clipLabelsLoaded = false;
-  async function ensureClipLabels() {
-    if (clipLabelsLoaded) return;
-    clipLabelsLoaded = true;
+  let pdfManifest = null;
+  const pdfDocCache = {};
+  async function ensurePdfManifest() {
+    if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./clips/labels.json');
-      if (res.ok) {
-        const data = await res.json();
-        Object.assign(MATOME_CLIP_LABELS, data);
-      }
+      const res = await fetch('./pdfs/manifest.json');
+      if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
+    if (!pdfManifest) pdfManifest = {};
+    return pdfManifest;
+  }
+  async function ensureClipLabels() {
+    await ensurePdfManifest();
   }
 
   async function loadDomain(domId) {
@@ -1438,7 +1395,7 @@ const MATOME_CLIPS = new Proxy({}, {
         <div class="text-xs text-[var(--muted-foreground)]">7 Domains · ${BLOCKS.length} Lectures</div>
       </div>
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
-        <div class="text-xs text-[var(--muted-foreground)]">Past Exam + In-Class</div>
+        <div class="text-xs text-[var(--muted-foreground)]">References</div>
         <div class="text-lg font-bold font-mono" style="color:var(--chart-1)">${pastTotal}</div>
         <div class="text-xs text-[var(--muted-foreground)]">1期·4期·6期·8期·8期再·9期</div>
       </div>
@@ -1498,8 +1455,8 @@ const MATOME_CLIPS = new Proxy({}, {
       $('activeStarredSummary').textContent = 'Visual identification practice: Gram stains, acid-fast, India ink, malaria blood films, helminths, fungi & skin lesions.';
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'PAST_ALL') {
-      $('activeTitle').textContent = 'All Past Exam & In-Class Questions (1期 – 9期)';
-      $('activeStarredSummary').textContent = 'Reconstructed past exam and in-class quiz items verified against lecture slides.';
+      $('activeTitle').textContent = 'All References (1期 – 9期)';
+      $('activeStarredSummary').textContent = 'Verified reference questions aligned with lecture slides.';
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'STAR_ALL') {
       $('activeTitle').textContent = 'All ★ Starred High-Yield Slide Questions';
@@ -1559,31 +1516,179 @@ const MATOME_CLIPS = new Proxy({}, {
     $('hlClearBtn').classList.toggle('hidden', phrases.length === 0);
   }
 
-  function renderMainClip(q) {
-    const wrap = $('qMainClipWrap');
-    const key = q.matomeClip;
-    if (!key) {
-      wrap.classList.add('hidden');
-      $('qMainClipImg').src = '';
-      return;
+  function parsePdfRefs(q) {
+    const manifest = pdfManifest || {};
+    const ordered = new Map();
+    const sources = [];
+    if (q.studyRef) sources.push(String(q.studyRef));
+    if (Array.isArray(q.optionDetails)) {
+      q.optionDetails.forEach(d => { if (d && d.ref) sources.push(String(d.ref)); });
     }
-    if (typeof MATOME_CLIPS === 'undefined' || !MATOME_CLIPS[key]) {
-      if (window.__MATOME_LOADING) {
-        wrap.classList.remove('hidden');
-        $('qMainClipImg').src = '';
-        $('qMainClipImg').classList.add('hidden');
-        $('qMainClipLabel').textContent = '⏳ Loading HD まとめ excerpt in background...';
-      } else {
-        wrap.classList.add('hidden');
-        $('qMainClipImg').src = '';
+    const pdfRe = /(?:^|[^\d])(\d{1,2})\s*[-–—]\s*[^·\n]+?\.pdf/gi;
+    sources.forEach(str => {
+      const matches = [];
+      let m;
+      pdfRe.lastIndex = 0;
+      while ((m = pdfRe.exec(str)) !== null) {
+        matches.push({ num: parseInt(m[1], 10), end: m.index + m[0].length, start: m.index });
       }
+      matches.forEach((hit, idx) => {
+        const lecId = 'L' + String(hit.num).padStart(2, '0');
+        if (!manifest[lecId]) return;
+        const segEnd = (idx + 1 < matches.length) ? matches[idx + 1].start : str.length;
+        const seg = str.slice(hit.end, segEnd);
+        const pages = [];
+        const pRe = /\bpp?\.\s*([\d,\s\-–—]+)/gi;
+        let pm;
+        while ((pm = pRe.exec(seg)) !== null) {
+          const rawList = pm[1].split(',');
+          rawList.forEach(tok => {
+            const range = tok.trim().match(/^(\d+)\s*[-–—]\s*(\d+)$/);
+            if (range) {
+              const a = parseInt(range[1], 10);
+              const b = Math.min(parseInt(range[2], 10), a + 12);
+              for (let p = a; p <= b; p++) if (p > 0) pages.push(p);
+            } else {
+              const single = tok.trim().match(/^(\d+)/);
+              if (single && parseInt(single[1], 10) > 0) pages.push(parseInt(single[1], 10));
+            }
+          });
+        }
+        if (!ordered.has(lecId)) ordered.set(lecId, new Set());
+        const set = ordered.get(lecId);
+        if (pages.length) pages.forEach(p => set.add(p));
+        else if (set.size === 0) set.add(1);
+      });
+    });
+    if (ordered.size === 0 && q._blockId && manifest[q._blockId]) {
+      ordered.set(q._blockId, new Set([1]));
+    }
+    return Array.from(ordered.entries()).map(([lecId, pSet]) => ({
+      lecId,
+      info: manifest[lecId],
+      pages: Array.from(pSet).sort((a, b) => a - b)
+    }));
+  }
+
+  async function loadPdfDocCached(lecId, url) {
+    if (pdfDocCache[lecId]) return pdfDocCache[lecId];
+    if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js not loaded');
+    if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    const task = pdfjsLib.getDocument(url);
+    const doc = await task.promise;
+    pdfDocCache[lecId] = doc;
+    return doc;
+  }
+
+  let pdfRenderSeq = 0;
+  async function renderMainPdfReaders(q) {
+    const wrap = $('qPdfReadersWrap');
+    const oldClipWrap = $('qMainClipWrap');
+    if (oldClipWrap) oldClipWrap.classList.add('hidden');
+    if (!wrap) return;
+    const seq = ++pdfRenderSeq;
+    await ensurePdfManifest();
+    if (seq !== pdfRenderSeq) return;
+    const refs = parsePdfRefs(q);
+    if (!refs.length) {
+      wrap.classList.add('hidden');
+      wrap.innerHTML = '';
       return;
     }
     wrap.classList.remove('hidden');
-    $('qMainClipImg').classList.remove('hidden');
-    $('qMainClipImg').src = MATOME_CLIPS[key];
-    const lbl = (typeof MATOME_CLIP_LABELS !== 'undefined' && MATOME_CLIP_LABELS[key]) ? MATOME_CLIP_LABELS[key] : (q.studyRef || 'まとめ.pdf Excerpt');
-    $('qMainClipLabel').textContent = lbl;
+    wrap.innerHTML = refs.map((r, idx) => {
+      const firstPage = r.pages[0] || 1;
+      const pills = r.pages.map(p => `<button type="button" class="pdf-pg-pill ${p === firstPage ? 'active' : ''}" data-pg="${p}">p. ${p}</button>`).join('');
+      return `
+        <div class="pdf-reader-card" data-lec="${r.lecId}" data-reader-idx="${idx}">
+          <div class="pdf-reader-bar">
+            <span class="font-semibold text-[var(--foreground)] truncate flex-1 min-w-[160px]" title="${escapeHtml(r.info.title)}">${escapeHtml(r.info.title)}</span>
+            <div class="flex items-center gap-1 flex-wrap">${pills}</div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" class="pdf-prev px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)]">‹</button>
+              <span class="pdf-page-ind font-mono text-[11px] text-[var(--muted-foreground)] px-1">p. ${firstPage}</span>
+              <button type="button" class="pdf-next px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)]">›</button>
+              <a class="pdf-open-link px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold text-[var(--primary)] hover:border-[var(--primary)]" href="${r.info.file}#page=${firstPage}" target="_blank" rel="noopener">Open PDF ↗</a>
+            </div>
+          </div>
+          <div class="pdf-reader-body">
+            <div class="pdf-status text-xs text-[var(--muted-foreground)] py-8">Loading ${escapeHtml(r.info.title)} (p. ${firstPage})...</div>
+            <canvas class="pdf-canvas hidden"></canvas>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    refs.forEach((r, idx) => {
+      const card = wrap.querySelector(`.pdf-reader-card[data-reader-idx="${idx}"]`);
+      if (!card) return;
+      const canvas = card.querySelector('.pdf-canvas');
+      const statusEl = card.querySelector('.pdf-status');
+      const indEl = card.querySelector('.pdf-page-ind');
+      const openLink = card.querySelector('.pdf-open-link');
+      let curPage = r.pages[0] || 1;
+      let totalPages = 0;
+      let docRef = null;
+      let renderTask = null;
+
+      async function drawPage(pg) {
+        if (!docRef) return;
+        const clamped = Math.max(1, Math.min(pg, docRef.numPages));
+        curPage = clamped;
+        indEl.textContent = `p. ${clamped} / ${docRef.numPages}`;
+        openLink.href = `${r.info.file}#page=${clamped}`;
+        card.querySelectorAll('.pdf-pg-pill').forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.dataset.pg, 10) === clamped);
+        });
+        try {
+          if (renderTask) { try { renderTask.cancel(); } catch (_) {} }
+          const page = await docRef.getPage(clamped);
+          if (seq !== pdfRenderSeq) return;
+          const bodyW = Math.max(320, Math.min(820, (card.querySelector('.pdf-reader-body').clientWidth || 720) - 24));
+          const baseVp = page.getViewport({ scale: 1 });
+          const cssScale = bodyW / baseVp.width;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const vp = page.getViewport({ scale: cssScale * dpr });
+          canvas.width = Math.floor(vp.width);
+          canvas.height = Math.floor(vp.height);
+          canvas.style.width = Math.floor(baseVp.width * cssScale) + 'px';
+          canvas.style.height = Math.floor(baseVp.height * cssScale) + 'px';
+          const ctx = canvas.getContext('2d');
+          renderTask = page.render({ canvasContext: ctx, viewport: vp });
+          await renderTask.promise;
+          if (seq !== pdfRenderSeq) return;
+          statusEl.classList.add('hidden');
+          canvas.classList.remove('hidden');
+        } catch (err) {
+          if (err && err.name === 'RenderingCancelledException') return;
+          statusEl.textContent = 'Could not render page ' + clamped + '. Use "Open PDF ↗" above.';
+          statusEl.classList.remove('hidden');
+          canvas.classList.add('hidden');
+        }
+      }
+
+      card.querySelector('.pdf-prev').addEventListener('click', () => { if (curPage > 1) drawPage(curPage - 1); });
+      card.querySelector('.pdf-next').addEventListener('click', () => { if (totalPages && curPage < totalPages) drawPage(curPage + 1); });
+      card.querySelectorAll('.pdf-pg-pill').forEach(btn => {
+        btn.addEventListener('click', () => drawPage(parseInt(btn.dataset.pg, 10)));
+      });
+
+      loadPdfDocCached(r.lecId, r.info.file).then(doc => {
+        if (seq !== pdfRenderSeq) return;
+        docRef = doc;
+        totalPages = doc.numPages;
+        drawPage(curPage);
+      }).catch(() => {
+        if (seq !== pdfRenderSeq) return;
+        statusEl.innerHTML = `Could not load embedded PDF. <a href="${r.info.file}#page=${curPage}" target="_blank" rel="noopener" class="underline text-[var(--primary)]">Open PDF directly ↗</a>`;
+      });
+    });
+  }
+
+  function renderMainClip(q) {
+    renderMainPdfReaders(q);
   }
 
   function renderQuestion() {
@@ -1748,45 +1853,10 @@ const MATOME_CLIPS = new Proxy({}, {
               <div class="opt-why-text text-xs text-[var(--foreground)] leading-relaxed pl-6">${escapeHtml(det.why || '')}</div>
               <div class="text-[11px] text-[var(--muted-foreground)] pl-6 pt-0.5 flex flex-wrap items-center justify-between gap-1.5">
                 ${det.ref ? `<span class="flex items-start gap-1"><span><strong class="text-[var(--foreground)]">Ref:</strong> ${escapeHtml(det.ref)}</span></span>` : '<span></span>'}
-                ${(det.clip && ((typeof MATOME_CLIPS !== 'undefined' && MATOME_CLIPS[det.clip]) || window.__MATOME_LOADING)) ? `<button type="button" class="opt-clip-toggle px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[10.5px] font-semibold text-[var(--primary)] hover:border-[var(--primary)] shrink-0" data-clip="${escapeHtml(det.clip)}">View Excerpt</button>` : ''}
               </div>
-              <div class="opt-clip-box hidden pl-6 pt-1.5"></div>
             </div>
           `;
         }).join('');
-        obList.querySelectorAll('.opt-clip-toggle').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const box = btn.closest('.rounded-lg').querySelector('.opt-clip-box');
-            const ck = btn.dataset.clip;
-            if (!box.classList.contains('hidden')) {
-              box.classList.add('hidden');
-              btn.textContent = 'View Excerpt';
-              return;
-            }
-            const src = (typeof MATOME_CLIPS !== 'undefined') ? MATOME_CLIPS[ck] : null;
-            if (!src) {
-              box.dataset.pendingClip = ck;
-              box.innerHTML = `<div class="rounded border border-[var(--border)] bg-[var(--content)] p-2 text-[11px] text-[var(--muted-foreground)]">Loading HD excerpt...</div>`;
-              box.classList.remove('hidden');
-              btn.textContent = 'Hide Excerpt';
-              return;
-            }
-            delete box.dataset.pendingClip;
-            const lbl = (typeof MATOME_CLIP_LABELS !== 'undefined' && MATOME_CLIP_LABELS[ck]) ? MATOME_CLIP_LABELS[ck] : 'まとめ.pdf Excerpt';
-            box.innerHTML = `
-              <div class="rounded border border-[var(--border)] bg-[var(--content)] p-1.5 space-y-1">
-                <div class="flex items-center justify-between gap-2 text-[10.5px] text-[var(--muted-foreground)]">
-                  <span class="truncate font-medium">${escapeHtml(lbl)}</span>
-                  <span class="shrink-0 text-[var(--primary)] font-semibold">Click to zoom</span>
-                </div>
-                <img src="${src}" loading="lazy" alt="Option まとめ excerpt" class="opt-clip-img w-full max-h-60 object-contain rounded bg-white cursor-zoom-in border border-[var(--border)]" />
-              </div>
-            `;
-            box.querySelector('.opt-clip-img').addEventListener('click', () => openLightbox(src, lbl));
-            box.classList.remove('hidden');
-            btn.textContent = 'Hide Excerpt';
-          });
-        });
       } else {
         obWrap.classList.add('hidden');
         $('qExpBody').textContent = q.explanation;
@@ -2239,8 +2309,8 @@ const MATOME_CLIPS = new Proxy({}, {
     }).catch(() => updateSaveIndicator());
   }
 
-  // Theme Switcher (Light / Dark / System Auto)
-  const THEME_KEY = 'iuhw_id_quiz_theme';
+  // Unified Global Theme Switcher (Light / Dark / System Auto) synced across Homepage + Question Bank
+  const THEME_KEY = 'med_quiz_theme_v1';
   const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   function applyTheme(pref, showMsg) {
     if (pref !== 'light' && pref !== 'dark' && pref !== 'system') pref = 'system';
@@ -2248,7 +2318,11 @@ const MATOME_CLIPS = new Proxy({}, {
     const resolved = isDark ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', resolved);
     document.documentElement.setAttribute('data-theme-pref', pref);
-    try { localStorage.setItem(THEME_KEY, pref); } catch (e) {}
+    try {
+      localStorage.setItem(THEME_KEY, pref);
+      localStorage.setItem('iuhw_id_quiz_theme', pref);
+      localStorage.setItem('iuhw_quiz_hub_theme', pref);
+    } catch (e) {}
     document.querySelectorAll('#themeSwitcher [data-theme-set]').forEach(btn => {
       const active = btn.getAttribute('data-theme-set') === pref;
       btn.classList.toggle('theme-active', active);
@@ -2264,6 +2338,11 @@ const MATOME_CLIPS = new Proxy({}, {
   document.querySelectorAll('#themeSwitcher [data-theme-set]').forEach(btn => {
     btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-set'), true));
   });
+  window.addEventListener('storage', (ev) => {
+    if (ev.key === THEME_KEY || ev.key === 'iuhw_quiz_hub_theme') {
+      if (ev.newValue) applyTheme(ev.newValue, false);
+    }
+  });
   if (darkMq) {
     const onSystemThemeChange = () => {
       const cur = document.documentElement.getAttribute('data-theme-pref') || 'system';
@@ -2274,37 +2353,28 @@ const MATOME_CLIPS = new Proxy({}, {
   }
   applyTheme(document.documentElement.getAttribute('data-theme-pref') || 'system', false);
 
-  // Hook for async background-loaded HD clip packs (GitHub Pages instant-load mode)
-  window.__onMatomeClipsUpdate = function () {
-    const q = state.queue[state.currentIdx];
-    if (q && !$('qExplanation').classList.contains('hidden')) {
-      renderMainClip(q);
-      document.querySelectorAll('#qOptionBreakdown .opt-clip-box[data-pending-clip]').forEach(box => {
-        const ck = box.dataset.pendingClip;
-        const src = (typeof MATOME_CLIPS !== 'undefined') ? MATOME_CLIPS[ck] : null;
-        if (!src) return;
-        delete box.dataset.pendingClip;
-        const lbl = (typeof MATOME_CLIP_LABELS !== 'undefined' && MATOME_CLIP_LABELS[ck]) ? MATOME_CLIP_LABELS[ck] : 'まとめ.pdf Excerpt';
-        box.innerHTML = `
-          <div class="rounded border border-[var(--border)] bg-[var(--content)] p-1.5 space-y-1">
-            <div class="flex items-center justify-between gap-2 text-[10.5px] text-[var(--muted-foreground)]">
-              <span class="truncate font-medium">${escapeHtml(lbl)}</span>
-              <span class="shrink-0 text-[var(--primary)] font-semibold">Click to zoom 🔍</span>
-            </div>
-            <img src="${src}" alt="Option まとめ excerpt" class="opt-clip-img w-full max-h-60 object-contain rounded bg-white cursor-zoom-in border border-[var(--border)]" />
-          </div>
-        `;
-        box.querySelector('.opt-clip-img').addEventListener('click', () => openLightbox(src, lbl));
-      });
-    }
-  };
+  window.__onMatomeClipsUpdate = function () {};
 
-  // ==================== URL HASH ROUTING (#domain/index) ====================
+  // ==================== URL HASH ROUTING (#domain/index & #session/<id>) ====================
+  function persistActiveSessionIdx() {
+    if (state.activeMode !== 'SAVED_SESSION' || !state.activeSessionId) return;
+    try {
+      const list = JSON.parse(localStorage.getItem('iuhw_sessions_v1') || '[]');
+      const idx = list.findIndex(s => s && s.id === state.activeSessionId);
+      if (idx >= 0) {
+        list[idx].currentIdx = state.currentIdx || 0;
+        list[idx].updatedAt = Date.now();
+        localStorage.setItem('iuhw_sessions_v1', JSON.stringify(list));
+      }
+    } catch (_) {}
+  }
+
   function syncUrlHash(push = false) {
     try {
-      const routeKey = state.activeMode === 'domain' ? state.activeDomainId : state.activeMode;
       const num = (state.currentIdx || 0) + 1;
-      const targetHash = `#${routeKey}/${num}`;
+      const targetHash = (state.activeMode === 'SAVED_SESSION' && state.activeSessionId)
+        ? `#session/${state.activeSessionId}/${num}`
+        : `#${state.activeMode === 'domain' ? state.activeDomainId : state.activeMode}/${num}`;
       if (window.location.hash !== targetHash) {
         if (push && history.pushState) history.pushState(null, '', targetHash);
         else if (history.replaceState) history.replaceState(null, '', targetHash);
@@ -2318,6 +2388,30 @@ const MATOME_CLIPS = new Proxy({}, {
     const parts = raw.split('/');
     const key = parts[0];
     const num = parts[1] ? parseInt(parts[1], 10) : 1;
+
+    // Resume a persistent Question Session created from Homepage or Question Bank tab
+    if (key === 'session' && parts[1]) {
+      const sid = parts[1];
+      const qNum = parts[2] ? parseInt(parts[2], 10) : NaN;
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem('iuhw_sessions_v1') || '[]'); } catch (_) {}
+      const sess = list.find(s => s && s.id === sid);
+      if (!sess || !Array.isArray(sess.qIds) || !sess.qIds.length) return false;
+      await loadAllDomains();
+      const qMap = new Map(ALL_QUESTIONS.map(q => [q.id, q]));
+      const pool = sess.qIds.map(id => qMap.get(id)).filter(Boolean);
+      if (!pool.length) return false;
+      state.activeMode = 'SAVED_SESSION';
+      state.activeSessionId = sid;
+      state.quizMode = sess.quizMode === 'exam' ? 'exam' : 'study';
+      state.queue = pool;
+      const savedIdx = typeof sess.currentIdx === 'number' ? sess.currentIdx : 0;
+      state.currentIdx = (!isNaN(qNum) && qNum >= 1 && qNum <= pool.length) ? (qNum - 1) : Math.min(Math.max(0, savedIdx), pool.length - 1);
+      renderAll();
+      if ($('activeTitle')) $('activeTitle').textContent = sess.title || `Custom Session (${pool.length} Qs)`;
+      if ($('activeStarredSummary')) $('activeStarredSummary').textContent = `${sess.quizMode === 'exam' ? 'Exam mode' : 'Study mode'} · ${pool.length} questions · Saved in Session History`;
+      return true;
+    }
 
     // Launch custom session created from AMBOSS Session Builder on homepage
     if (key === 'custom') {
@@ -2395,69 +2489,69 @@ const MATOME_CLIPS = new Proxy({}, {
   ];
   const QUIZ_UI_I18N = {
     en: {
-      sub: 'Clinical Question Bank · High-Yield & Past Exams (1期–9期)',
+      sub: 'Clinical Question Bank · High-Yield & References',
       prev: '← Prev', next: 'Next →', check: 'Check Answer', retry: 'Retry Q', shuffle: 'Shuffle',
       modeStudy: 'Mode: Study', modeExam: 'Mode: Exam',
       flag: 'Flag', flagged: 'Flagged', hlOn: 'Highlight: ON', hlOff: 'Highlight: OFF', clearHl: 'Clear HL', unstrike: 'Unstrike',
       saveLoad: 'Save / Load', reset: 'Reset', searchPh: 'Search study block or topic...', navTitle: 'Question Navigator',
-      presets: { PRED_ALL: 'Predicted High-Yield', PAST_ALL: 'Past Exams (試験)', IMG_ALL: 'Image & Stain Qs', STAR_ALL: 'High-Yield Core', MOCK_50: '50Q Timed Mock', REVIEW_QUEUE: 'Wrong / Flagged' },
-      filters: { all: 'All', pred: 'Predicted', past: 'Past Exam (試験)', img: 'With Image', starred: 'High-Yield', unanswered: 'Unanswered', missed: 'Missed / Flagged' },
-      coreTitle: 'Core Concept & Clinical Reasoning', optTitle: 'Option-by-Option Breakdown & まとめ Excerpts',
+      presets: { PRED_ALL: 'Predicted High-Yield', PAST_ALL: 'References', IMG_ALL: 'Image & Stain Qs', STAR_ALL: 'High-Yield Core', MOCK_50: '50Q Timed Mock', REVIEW_QUEUE: 'Wrong / Flagged' },
+      filters: { all: 'All', pred: 'Predicted', past: 'References', img: 'With Image', starred: 'High-Yield', unanswered: 'Unanswered', missed: 'Missed / Flagged' },
+      coreTitle: 'Core Concept & Clinical Reasoning', optTitle: 'Option-by-Option Breakdown & References',
       viewExcerpt: 'View Excerpt', hideExcerpt: 'Hide Excerpt', clickZoom: 'Click excerpt to zoom', refLbl: 'Ref:'
     },
     vi: {
-      sub: 'Ngân hàng câu hỏi lâm sàng · Trọng tâm & Đề thi các năm (1期–9期)',
+      sub: 'Ngân hàng câu hỏi lâm sàng · Trọng tâm & Tài liệu tham khảo',
       prev: '← Câu trước', next: 'Câu sau →', check: 'Kiểm tra đáp án', retry: 'Làm lại', shuffle: 'Trộn câu',
       modeStudy: 'Chế độ: Ôn tập', modeExam: 'Chế độ: Thi thử',
       flag: 'Đánh dấu', flagged: 'Đã đánh dấu', hlOn: 'Highlight: BẬT', hlOff: 'Highlight: TẮT', clearHl: 'Xóa HL', unstrike: 'Bỏ gạch',
       saveLoad: 'Lưu / Tải', reset: 'Đặt lại', searchPh: 'Tìm block hoặc chủ đề...', navTitle: 'Danh sách câu hỏi',
-      presets: { PRED_ALL: 'Câu hỏi trọng tâm', PAST_ALL: 'Đề thi cũ (試験)', IMG_ALL: 'Câu có hình ảnh', STAR_ALL: 'Slide đánh dấu sao', MOCK_50: 'Thi thử 50 câu', REVIEW_QUEUE: 'Câu sai / Đánh dấu' },
-      filters: { all: 'Tất cả', pred: 'Trọng tâm', past: 'Đề thi cũ', img: 'Có ảnh', starred: 'Cốt lõi', unanswered: 'Chưa làm', missed: 'Sai / Đánh dấu' },
-      coreTitle: 'Kiến thức cốt lõi & Lập luận lâm sàng', optTitle: 'Giải thích từng đáp án & Trích đoạn まとめ',
+      presets: { PRED_ALL: 'Câu hỏi trọng tâm', PAST_ALL: 'References', IMG_ALL: 'Câu có hình ảnh', STAR_ALL: 'Slide đánh dấu sao', MOCK_50: 'Thi thử 50 câu', REVIEW_QUEUE: 'Câu sai / Đánh dấu' },
+      filters: { all: 'Tất cả', pred: 'Trọng tâm', past: 'References', img: 'Có ảnh', starred: 'Cốt lõi', unanswered: 'Chưa làm', missed: 'Sai / Đánh dấu' },
+      coreTitle: 'Kiến thức cốt lõi & Lập luận lâm sàng', optTitle: 'Giải thích từng đáp án & Tài liệu tham khảo',
       viewExcerpt: 'Xem trích đoạn', hideExcerpt: 'Ẩn trích đoạn', clickZoom: 'Bấm để phóng to', refLbl: 'Nguồn:'
     },
     ja: {
-      sub: '臨床問題バンク · 重要ポイント＆過去問 (1期–9期)',
+      sub: '臨床問題バンク · 重要ポイント＆参考文献',
       prev: '← 前の問題', next: '次の問題 →', check: '解答を確認', retry: 'やり直す', shuffle: 'シャッフル',
       modeStudy: 'モード: 学習', modeExam: 'モード: 試験',
       flag: 'フラグ', flagged: 'フラグ済', hlOn: 'マーカー: ON', hlOff: 'マーカー: OFF', clearHl: '消去', unstrike: '取消線解除',
       saveLoad: '保存 / 読込', reset: 'リセット', searchPh: 'ブロックやトピックを検索...', navTitle: '問題ナビゲーター',
-      presets: { PRED_ALL: '予想・高頻度問題', PAST_ALL: '過去問 (試験)', IMG_ALL: '画像・染色問題', STAR_ALL: '重要コア問題', MOCK_50: '50問模擬試験', REVIEW_QUEUE: '誤答・フラグ' },
-      filters: { all: 'すべて', pred: '予想', past: '過去問', img: '画像あり', starred: '重要', unanswered: '未解答', missed: '誤答・フラグ' },
-      coreTitle: '重要ポイント・臨床推論', optTitle: '選択肢ごとの解説・まとめ抜粋',
+      presets: { PRED_ALL: '予想・高頻度問題', PAST_ALL: 'References', IMG_ALL: '画像・染色問題', STAR_ALL: '重要コア問題', MOCK_50: '50問模擬試験', REVIEW_QUEUE: '誤答・フラグ' },
+      filters: { all: 'すべて', pred: '予想', past: 'References', img: '画像あり', starred: '重要', unanswered: '未解答', missed: '誤答・フラグ' },
+      coreTitle: '重要ポイント・臨床推論', optTitle: '選択肢ごとの解説・参照',
       viewExcerpt: '抜粋を表示', hideExcerpt: '抜粋を隠す', clickZoom: 'クリックで拡大', refLbl: '参照:'
     },
     ko: {
-      sub: '임상 문제은행 · 핵심 출제 및 기출문제 (1期–9期)',
+      sub: '임상 문제은행 · 핵심 출제 및 참고자료',
       prev: '← 이전', next: '다음 →', check: '정답 확인', retry: '다시 풀기', shuffle: '섞기',
       modeStudy: '모드: 학습', modeExam: '모드: 시험',
       flag: '플래그', flagged: '플래그됨', hlOn: '형광펜: ON', hlOff: '형광펜: OFF', clearHl: '지우기', unstrike: '취소선 해제',
       saveLoad: '저장 / 불러오기', reset: '초기화', searchPh: '블록 또는 주제 검색...', navTitle: '문항 네비게이터',
-      presets: { PRED_ALL: '핵심 예상 문제', PAST_ALL: '기출문제 (試験)', IMG_ALL: '이미지·염색 문제', STAR_ALL: '고빈도 핵심', MOCK_50: '50문항 모의고사', REVIEW_QUEUE: '오답 / 플래그' },
-      filters: { all: '전체', pred: '예상', past: '기출', img: '이미지', starred: '핵심', unanswered: '미풀이', missed: '오답 / 플래그' },
-      coreTitle: '핵심 개념 및 임상 추론', optTitle: '선택지별 해설 및 요약 발췌',
+      presets: { PRED_ALL: '핵심 예상 문제', PAST_ALL: 'References', IMG_ALL: '이미지·염색 문제', STAR_ALL: '고빈도 핵심', MOCK_50: '50문항 모의고사', REVIEW_QUEUE: '오답 / 플래그' },
+      filters: { all: '전체', pred: '예상', past: 'References', img: '이미지', starred: '핵심', unanswered: '미풀이', missed: '오답 / 플래그' },
+      coreTitle: '핵심 개념 및 임상 추론', optTitle: '선택지별 해설 및 참고자료',
       viewExcerpt: '발췌 보기', hideExcerpt: '발췌 숨기기', clickZoom: '클릭하여 확대', refLbl: '참고:'
     },
     'zh-CN': {
-      sub: '临床医学题库 · 高频考点与历年真题 (1期–9期)',
+      sub: '临床医学题库 · 高频考点与参考资料',
       prev: '← 上一题', next: '下一题 →', check: '核对答案', retry: '重做此题', shuffle: '随机顺序',
       modeStudy: '模式: 学习', modeExam: '模式: 考试',
       flag: '标记', flagged: '已标记', hlOn: '高亮: 开', hlOff: '高亮: 关', clearHl: '清除高亮', unstrike: '取消划线',
       saveLoad: '保存 / 读取', reset: '重置', searchPh: '搜索模块或主题...', navTitle: '题目导航',
-      presets: { PRED_ALL: '高频预测题', PAST_ALL: '历年真题 (試験)', IMG_ALL: '图像与染色题', STAR_ALL: '核心重点', MOCK_50: '50题模拟考', REVIEW_QUEUE: '错题 / 标记' },
-      filters: { all: '全部', pred: '预测', past: '真题', img: '含图片', starred: '重点', unanswered: '未作答', missed: '错题 / 标记' },
-      coreTitle: '核心概念与临床推理', optTitle: '逐项解析与总结截图',
+      presets: { PRED_ALL: '高频预测题', PAST_ALL: 'References', IMG_ALL: '图像与染色题', STAR_ALL: '核心重点', MOCK_50: '50题模拟考', REVIEW_QUEUE: '错题 / 标记' },
+      filters: { all: '全部', pred: '预测', past: 'References', img: '含图片', starred: '重点', unanswered: '未作答', missed: '错题 / 标记' },
+      coreTitle: '核心概念与临床推理', optTitle: '逐项解析与参考文献',
       viewExcerpt: '查看截图', hideExcerpt: '隐藏截图', clickZoom: '点击放大', refLbl: '参考:'
     },
     lo: {
-      sub: 'ຄັງຄຳຖາມການແພດ · ຈຸດສຳຄັນ ແລະ ຂໍ້ສອບເກົ່າ (1期–9期)',
+      sub: 'ຄັງຄຳຖາມການແພດ · ຈຸດສຳຄັນ ແລະ ເອກະສານອ້າງອີງ',
       prev: '← ຂໍ້ກ່ອນ', next: 'ຂໍ້ຕໍ່ໄປ →', check: 'ກວດຄຳຕອບ', retry: 'ເຮັດໃໝ່', shuffle: 'ສຸ່ມຄຳຖາມ',
       modeStudy: 'ໂໝດ: ຮຽນ', modeExam: 'ໂໝດ: ສອບເສັງ',
       flag: 'ໝາຍໄວ້', flagged: 'ໝາຍໄວ້ແລ້ວ', hlOn: 'ໄຮໄລ້: ເປີດ', hlOff: 'ໄຮໄລ້: ປິດ', clearHl: 'ລຶບໄຮໄລ້', unstrike: 'ຍົກເລີກຂີດ',
       saveLoad: 'ບັນທຶກ / ໂຫຼດ', reset: 'ຣີເຊັດ', searchPh: 'ຄົ້ນຫາຫົວຂໍ້...', navTitle: 'ລາຍການຄຳຖາມ',
-      presets: { PRED_ALL: 'ຄຳຖາມສຳຄັນ', PAST_ALL: 'ຂໍ້ສອບເກົ່າ (試験)', IMG_ALL: 'ຄຳຖາມມີຮູບ', STAR_ALL: 'ເນື້ອໃນຫຼັກ', MOCK_50: 'ສອບເສັງ 50 ຂໍ້', REVIEW_QUEUE: 'ຂໍ້ຜິດ / ໝາຍໄວ້' },
-      filters: { all: 'ທັງໝົດ', pred: 'ສຳຄັນ', past: 'ຂໍ້ສອບເກົ່າ', img: 'ມີຮູບ', starred: 'ຫຼັກ', unanswered: 'ຍັງບໍ່ເຮັດ', missed: 'ຜິດ / ໝາຍໄວ້' },
-      coreTitle: 'ແນວຄວາມຄິດຫຼັກ ແລະ ການວິນິດໄສ', optTitle: 'ຄຳອະທິບາຍແຕ່ລະຕົວເລືອກ',
+      presets: { PRED_ALL: 'ຄຳຖາມສຳຄັນ', PAST_ALL: 'References', IMG_ALL: 'ຄຳຖາມມີຮູບ', STAR_ALL: 'ເນື້ອໃນຫຼັກ', MOCK_50: 'ສອບເສັງ 50 ຂໍ້', REVIEW_QUEUE: 'ຂໍ້ຜິດ / ໝາຍໄວ້' },
+      filters: { all: 'ທັງໝົດ', pred: 'ສຳຄັນ', past: 'References', img: 'ມີຮູບ', starred: 'ຫຼັກ', unanswered: 'ຍັງບໍ່ເຮັດ', missed: 'ຜິດ / ໝາຍໄວ້' },
+      coreTitle: 'ແນວຄວາມຄິດຫຼັກ ແລະ ການວິນິດໄສ', optTitle: 'ຄຳອະທິບາຍແຕ່ລະຕົວເລືອກ ແລະ ອ້າງອີງ',
       viewExcerpt: 'ເບິ່ງຮູບສະຫຼຸບ', hideExcerpt: 'ເຊື່ອງຮູບ', clickZoom: 'ກົດເພື່ອຂະຫຍາຍ', refLbl: 'ອ້າງອີງ:'
     }
   };
@@ -3384,28 +3478,108 @@ const MATOME_CLIPS = new Proxy({}, {
       window.speechSynthesis.speak(utt);
     }
 
-    // Voice Input (Microphone STT)
+    // Voice Input (Dual-Engine: Web Speech API + MediaRecorder -> Gemini Audio Transcription for all 6 i18n languages)
     let activeRecog = null;
+    let activeMediaRec = null;
+    let activeMediaStream = null;
     const SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    async function startMediaRecorderStt(langCode) {
+      const micBtn = $('aiMicBtn');
+      const inputEl = $('aiChatInput');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        showToast('Microphone recording is not supported in this browser.');
+        return;
+      }
+      try {
+        activeMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        showToast('Microphone permission denied. Allow mic access in browser settings.');
+        return;
+      }
+      const chunks = [];
+      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+        : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4');
+      activeMediaRec = new MediaRecorder(activeMediaStream, { mimeType: mime });
+      activeMediaRec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      activeMediaRec.onstop = async () => {
+        micBtn.classList.remove('recording');
+        try { activeMediaStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        activeMediaStream = null;
+        activeMediaRec = null;
+        const blob = new Blob(chunks, { type: mime });
+        if (blob.size < 300) return;
+        inputEl.placeholder = 'Transcribing voice...';
+        try {
+          const b64 = await new Promise((resolve, reject) => {
+            const fr = new FileReader();
+            fr.onload = () => resolve(String(fr.result || '').split(',')[1] || '');
+            fr.onerror = reject;
+            fr.readAsDataURL(blob);
+          });
+          const langNames = { en: 'English', vi: 'Vietnamese', ja: 'Japanese', ko: 'Korean', 'zh-CN': 'Simplified Chinese', lo: 'Lao' };
+          const hdrs = { 'Content-Type': 'application/json' };
+          const ownerTok = localStorage.getItem('iuhw_owner_token') || '';
+          if (ownerTok) hdrs['X-Owner-Token'] = ownerTok;
+          const res = await fetch(DEFAULT_AI_PROXY_URL, {
+            method: 'POST',
+            headers: hdrs,
+            body: JSON.stringify({
+              mode: 'translate',
+              contents: [{
+                role: 'user',
+                parts: [
+                  { text: `Transcribe this medical question audio accurately in ${langNames[langCode] || 'the spoken language'} (supported: English, Vietnamese, Japanese, Korean, Chinese, Lao). Return ONLY the exact transcribed text, nothing else.` },
+                  { inlineData: { mimeType: mime.split(';')[0], data: b64 } }
+                ]
+              }],
+              generationConfig: { temperature: 0 }
+            })
+          });
+          const data = await res.json();
+          const transcript = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+          if (transcript) {
+            inputEl.value = transcript;
+            sendAiChat(transcript);
+            inputEl.value = '';
+          } else {
+            showToast('Could not transcribe audio. Try speaking closer to the mic.');
+          }
+        } catch (err) {
+          showToast('Voice transcription failed: ' + (err.message || err));
+        } finally {
+          inputEl.placeholder = (CHAT_I18N[getActiveChatUiLang()] || CHAT_I18N.en).placeholder;
+        }
+      };
+      micBtn.classList.add('recording');
+      showToast('Listening... click mic again to send');
+      activeMediaRec.start();
+    }
+
     if ($('aiMicBtn')) {
       $('aiMicBtn').addEventListener('click', () => {
-        if (!SpeechRecCtor) {
-          showToast('Voice input requires Chrome, Edge, or Safari');
+        if (activeMediaRec && activeMediaRec.state === 'recording') {
+          try { activeMediaRec.stop(); } catch (_) {}
           return;
         }
         if (activeRecog) {
-          try { activeRecog.stop(); } catch(e) {}
+          try { activeRecog.stop(); } catch (e) {}
           return;
         }
         stopSpeaking();
+        const lc = getActiveChatUiLang();
+        // Lao (lo) or browsers without Web Speech API go straight to MediaRecorder + Gemini Audio STT
+        if (!SpeechRecCtor || lc === 'lo') {
+          startMediaRecorderStt(lc);
+          return;
+        }
         const rec = new SpeechRecCtor();
         activeRecog = rec;
-        const lc = getActiveChatUiLang();
         rec.lang = SPEECH_LOCALE[lc] || 'en-US';
         rec.interimResults = true;
         rec.continuous = false;
         $('aiMicBtn').classList.add('recording');
         let finalTranscript = '';
+        let fallbackTriggered = false;
         rec.onresult = ev => {
           let interim = '';
           for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -3416,20 +3590,32 @@ const MATOME_CLIPS = new Proxy({}, {
           $('aiChatInput').value = (finalTranscript || interim).trim();
         };
         rec.onerror = ev => {
-          if (ev.error !== 'aborted' && ev.error !== 'no-speech') showToast('Mic error: ' + ev.error);
+          if (ev.error === 'language-not-supported' || ev.error === 'service-not-allowed' || ev.error === 'network') {
+            fallbackTriggered = true;
+            try { rec.abort(); } catch (_) {}
+            $('aiMicBtn').classList.remove('recording');
+            activeRecog = null;
+            startMediaRecorderStt(lc);
+          } else if (ev.error === 'not-allowed') {
+            showToast('Microphone permission denied. Allow mic access in browser settings.');
+          } else if (ev.error !== 'aborted' && ev.error !== 'no-speech') {
+            showToast('Mic error: ' + ev.error);
+          }
         };
         rec.onend = () => {
           $('aiMicBtn').classList.remove('recording');
           activeRecog = null;
+          if (fallbackTriggered) return;
           const spoken = ($('aiChatInput').value || '').trim();
           if (spoken) {
             $('aiChatInput').value = '';
             sendAiChat(spoken);
           }
         };
-        try { rec.start(); } catch(e) {
+        try { rec.start(); } catch (e) {
           $('aiMicBtn').classList.remove('recording');
           activeRecog = null;
+          startMediaRecorderStt(lc);
         }
       });
     }
@@ -3878,6 +4064,7 @@ const MATOME_CLIPS = new Proxy({}, {
   const _origRenderQuestion = renderQuestion;
   renderQuestion = function () {
     _origRenderQuestion();
+    persistActiveSessionIdx();
     syncUrlHash(false);
     applyQuizUiI18n(qLang);
     applyExpUiI18n(expLang);
