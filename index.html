@@ -862,7 +862,7 @@
       <div class="sb-head">
         <div>
           <h2>Create a Question Bank Session</h2>
-          <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Filter by year/cohort, discipline, lecture, status, hammer difficulty, and custom question count</div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Filter by year/cohort, discipline, study block, status, hammer difficulty, and custom question count</div>
         </div>
       </div>
       <div class="sb-body">
@@ -899,7 +899,7 @@
                           <div class="sb-tree-head">
                             <span style="display:inline-flex; align-items:center; gap:7px; min-width:0;">
                               <input id="sbIdCourseChk" type="checkbox" checked style="accent-color:var(--accent-teal); cursor:pointer;" />
-                              <button type="button" class="sb-tree-toggle" data-tree-toggle="sbIdCourseBody"><span>▾</span><span style="color:var(--fg);">Infectious Diseases (感染症 · L01–L44)</span></button>
+                              <button type="button" class="sb-tree-toggle" data-tree-toggle="sbIdCourseBody"><span>▾</span><span style="color:var(--fg);">Infectious Diseases (感染症 · 7 Blocks)</span></button>
                             </span>
                             <span id="sbIdCourseCount" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700; flex-shrink:0;">906 Qs</span>
                           </div>
@@ -1047,7 +1047,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v34';
+const QUIZ_VER = 'v35';
 
 const HUB_I18N = {
   en: {
@@ -2519,65 +2519,25 @@ const SB_BLOCKS = [
     });
   });
 
-  function renderBlocksTreeInto(listEl, collapsedSet) {
+  function renderBlocksTreeInto(listEl) {
     if (!listEl) return;
     const countsByBlk = {};
     if (sbAllBankCache) sbAllBankCache.forEach(q => { countsByBlk[q._blockId] = (countsByBlk[q._blockId] || 0) + 1; });
-    const blkMetaMap = new Map(SB_BLOCKS.map(b => [b.id, b]));
 
     listEl.innerHTML = SB_DOMAIN_GROUPS.map(dom => {
       const domSelCnt = dom.blocks.filter(id => sbSelectedBlocks.has(id)).length;
-      const domAll = domSelCnt === dom.blocks.length;
+      const domChecked = domSelCnt > 0;
       const domTotalQs = dom.blocks.reduce((s, id) => s + (countsByBlk[id] || 0), 0);
-      const isCollapsed = collapsedSet.has(dom.id);
-      const lecRows = dom.blocks.map(bid => {
-        const b = blkMetaMap.get(bid);
-        if (!b) return '';
-        return `
-          <label class="sb-chk-row">
-            <span style="display:inline-flex; align-items:center; gap:7px; min-width:0;">
-              <input type="checkbox" data-sb-lec="${b.id}" ${sbSelectedBlocks.has(b.id) ? 'checked' : ''} />
-              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(b.t)}</span>
-            </span>
-            <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted); flex-shrink:0;">${countsByBlk[b.id] || ''}</span>
-          </label>`;
-      }).join('');
 
       return `
-        <div class="sb-dom-group" data-sb-dom-wrap="${dom.id}">
-          <div class="sb-dom-head" data-sb-dom-toggle="${dom.id}">
-            <span style="display:inline-flex; align-items:center; gap:7px; min-width:0;">
-              <input type="checkbox" data-sb-dom-chk="${dom.id}" ${domAll ? 'checked' : ''} style="accent-color:var(--accent-teal); cursor:pointer;" />
-              <span class="sb-dom-arrow" style="color:var(--muted); font-size:0.72rem; width:10px;">${isCollapsed ? '▸' : '▾'}</span>
-              <span style="font-size:0.76rem; font-weight:700; color:var(--fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(dom.title)}</span>
-            </span>
-            <span style="font-family:var(--font-mono); font-size:0.68rem; color:var(--muted); flex-shrink:0;">${domSelCnt}/${dom.blocks.length}${domTotalQs ? ` · ${domTotalQs}Q` : ''}</span>
-          </div>
-          <div class="sb-dom-body ${isCollapsed ? 'collapsed' : ''}" data-sb-dom-body="${dom.id}">
-            ${lecRows}
-          </div>
-        </div>`;
+        <label class="sb-chk-row" style="padding:7px 9px;">
+          <span style="display:inline-flex; align-items:center; gap:8px; min-width:0;">
+            <input type="checkbox" data-sb-dom-chk="${dom.id}" ${domChecked ? 'checked' : ''} style="accent-color:var(--accent-teal); cursor:pointer;" />
+            <span style="font-size:0.78rem; font-weight:600; color:var(--fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(dom.title)}</span>
+          </span>
+          <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted); flex-shrink:0;">${domTotalQs ? `${domTotalQs} Qs` : ''}</span>
+        </label>`;
     }).join('');
-
-    SB_DOMAIN_GROUPS.forEach(dom => {
-      const chk = listEl.querySelector(`[data-sb-dom-chk="${dom.id}"]`);
-      if (!chk) return;
-      const cnt = dom.blocks.filter(id => sbSelectedBlocks.has(id)).length;
-      chk.indeterminate = cnt > 0 && cnt < dom.blocks.length;
-    });
-
-    listEl.querySelectorAll('[data-sb-dom-toggle]').forEach(head => {
-      head.addEventListener('click', e => {
-        if (e.target.tagName === 'INPUT') return;
-        const domId = head.dataset.sbDomToggle;
-        if (collapsedSet.has(domId)) collapsedSet.delete(domId);
-        else collapsedSet.add(domId);
-        const body = listEl.querySelector(`[data-sb-dom-body="${domId}"]`);
-        const arrow = head.querySelector('.sb-dom-arrow');
-        if (body) body.classList.toggle('collapsed', collapsedSet.has(domId));
-        if (arrow) arrow.textContent = collapsedSet.has(domId) ? '▸' : '▾';
-      });
-    });
 
     listEl.querySelectorAll('[data-sb-dom-chk]').forEach(chk => {
       chk.addEventListener('change', () => {
@@ -2589,22 +2549,11 @@ const SB_BLOCKS = [
         syncHierarchyCheckboxes();
       });
     });
-
-    listEl.querySelectorAll('[data-sb-lec]').forEach(chk => {
-      chk.addEventListener('change', () => {
-        if (chk.checked) sbSelectedBlocks.add(chk.dataset.sbLec);
-        else sbSelectedBlocks.delete(chk.dataset.sbLec);
-        renderSbLectures();
-        updateSbCount();
-        syncHierarchyCheckboxes();
-      });
-    });
   }
 
-  const sbCohortCollapsedDomains = new Set(['overview','bacterial','parasitic','viral','fungal','syndrome','stewardship']);
   function renderSbLectures() {
-    renderBlocksTreeInto(document.getElementById('sbLectureList'), sbCollapsedDomains);
-    renderBlocksTreeInto(document.getElementById('sbCohortLectureList'), sbCohortCollapsedDomains);
+    renderBlocksTreeInto(document.getElementById('sbLectureList'));
+    renderBlocksTreeInto(document.getElementById('sbCohortLectureList'));
     syncHierarchyCheckboxes();
   }
 
