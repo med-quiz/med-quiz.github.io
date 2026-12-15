@@ -890,6 +890,18 @@
   </div>
 </div>
 
+<!-- EXIT SESSION CONFIRMATION MODAL -->
+<div id="exitSessionModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="exitSessionModalTitle">
+  <div class="max-w-sm w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-xl space-y-3" onclick="event.stopPropagation()">
+    <h3 id="exitSessionModalTitle" class="text-base font-bold text-[var(--foreground)]">Exit this session?</h3>
+    <p id="exitSessionModalMsg" class="text-xs leading-relaxed text-[var(--muted-foreground)]">Are you sure you want to exit this question session? Your progress and current question position are automatically saved.</p>
+    <div class="flex items-center justify-end gap-2 pt-1">
+      <button id="exitSessionCancelBtn" type="button" class="px-3.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--foreground)] hover:opacity-90">Stay</button>
+      <button id="exitSessionConfirmBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[var(--foreground)] text-[var(--background)] text-xs font-semibold hover:opacity-90">Exit Session</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const QUIZ_BANKS = [];
 
@@ -4518,6 +4530,46 @@ STRICT RULES:
     if (qLang !== 'en') applyQuestionTranslation();
     if (expLang !== 'en' && !$('qExplanation').classList.contains('hidden')) applyExplanationTranslation();
   };
+
+  // Exit Session Confirmation Modal
+  const EXIT_MODAL_I18N = {
+    en: { title: 'Exit this session?', msg: 'Are you sure you want to exit this question session? Your progress and latest question position are automatically saved.', stay: 'Stay', exit: 'Exit Session' },
+    vi: { title: 'Thoát phiên luyện đề?', msg: 'Bạn có chắc chắn muốn thoát phiên luyện đề này không? Tiến độ và câu hỏi đang mở của bạn đã được tự động lưu lại.', stay: 'Ở lại', exit: 'Thoát phiên' },
+    ja: { title: 'セッションを終了しますか？', msg: 'この問題セッションを終了してホームに戻りますか？進捗と現在の問題位置は自動保存されます。', stay: '続ける', exit: '終了する' },
+    ko: { title: '세션을 나가시겠습니까?', msg: '이 문제 세션을 나가시겠습니까? 진행 상황과 현재 문제 위치는 자동으로 저장됩니다.', stay: '머무르기', exit: '세션 나가기' },
+    'zh-CN': { title: '退出此练习会话？', msg: '确定要退出当前练习会话吗？你的答题进度与当前题号已自动保存。', stay: '留下', exit: '退出会话' },
+    lo: { title: 'ອອກຈາກຊຸດຝຶກຫັດນີ້ບໍ?', msg: 'ທ່ານແນ່ໃຈບໍວ່າຕ້ອງການອອກຈາກຊຸດຝຶກຫັດນີ້? ຄວາມຄືບໜ້າຂອງທ່ານຖືກບັນທຶກໄວ້ອັດຕະໂນມັດແລ້ວ.', stay: 'ຢູ່ຕໍ່', exit: 'ອອກ' }
+  };
+  const exitLinkEl = $('exitSessionLink');
+  const exitModalEl = $('exitSessionModal');
+  const exitCancelBtn = $('exitSessionCancelBtn');
+  const exitConfirmBtn = $('exitSessionConfirmBtn');
+  let pendingExitHref = '/';
+  function closeExitSessionModal() {
+    if (exitModalEl) exitModalEl.classList.add('hidden');
+  }
+  if (exitLinkEl && exitModalEl) {
+    exitLinkEl.addEventListener('click', (e) => {
+      e.preventDefault();
+      pendingExitHref = exitLinkEl.getAttribute('href') || '/';
+      const t = EXIT_MODAL_I18N[siteUiLang] || EXIT_MODAL_I18N.en;
+      if ($('exitSessionModalTitle')) $('exitSessionModalTitle').textContent = t.title;
+      if ($('exitSessionModalMsg')) $('exitSessionModalMsg').textContent = t.msg;
+      if (exitCancelBtn) exitCancelBtn.textContent = t.stay;
+      if (exitConfirmBtn) exitConfirmBtn.textContent = t.exit;
+      exitModalEl.classList.remove('hidden');
+    });
+    exitModalEl.addEventListener('click', closeExitSessionModal);
+    if (exitCancelBtn) exitCancelBtn.addEventListener('click', closeExitSessionModal);
+    if (exitConfirmBtn) exitConfirmBtn.addEventListener('click', () => {
+      persistActiveSessionIdx();
+      closeExitSessionModal();
+      window.location.href = pendingExitHref;
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !exitModalEl.classList.contains('hidden')) closeExitSessionModal();
+    });
+  }
 
   // Initial fast boot: start PDF manifest in background (non-blocking!) & load ONLY active session/domain!
   (async function bootFast() {
