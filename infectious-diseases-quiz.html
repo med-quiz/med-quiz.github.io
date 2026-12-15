@@ -442,7 +442,7 @@
           <span title="Accuracy">Acc <strong id="statAcc" class="text-[var(--success)]">—</strong></span>
           <span title="Flagged" class="inline-flex items-center gap-1"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg><strong id="statFlag" class="text-[var(--warning)]">0</strong></span>
         </div>
-        <button id="qbankSearchBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:opacity-90 flex items-center gap-1.5" title="Search all 876 questions (Ctrl+K)">
+        <button id="qbankSearchBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:opacity-90 flex items-center gap-1.5" title="Search all 906 questions (Ctrl+K)">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="theme-lbl">Search</span>
         </button>
         <button id="progressBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)] flex items-center gap-1.5" title="Save, export, or restore progress">
@@ -775,7 +775,7 @@
   <div class="max-w-2xl w-full bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
     <div class="p-3 border-b border-[var(--border)] flex items-center gap-2 bg-[var(--content)]">
       <svg class="ico text-[var(--muted-foreground)]" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="qSearchInput" type="search" autocomplete="off" placeholder="Search all 876 questions by pathogen, drug, keyword, or ID (e.g. MRSA, TB, L37)..." class="flex-1 bg-transparent text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none" />
+      <input id="qSearchInput" type="search" autocomplete="off" placeholder="Search all 906 questions by pathogen, drug, keyword, or ID (e.g. MRSA, TB, L42, L43)..." class="flex-1 bg-transparent text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none" />
       <span id="qSearchCount" class="text-[11px] font-mono text-[var(--muted-foreground)] shrink-0"></span>
       <button id="closeQSearchModal" type="button" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-semibold">Esc</button>
     </div>
@@ -995,7 +995,7 @@ const MATOME_CLIPS = {};
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json');
+      const res = await fetch('./pdfs/manifest.json?v=v36');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1011,7 +1011,7 @@ const MATOME_CLIPS = {};
       LOADED_DOMAINS[domId] = true;
       return;
     }
-    const cacheKey = `med_quiz_dom_v1_${domId}`;
+    const cacheKey = `med_quiz_dom_v36_${domId}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -1021,7 +1021,7 @@ const MATOME_CLIPS = {};
       }
     } catch (_) {}
     try {
-      const res = await fetch(`./data/${domId}.json`);
+      const res = await fetch(`./data/${domId}.json?v=v36`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const rawTxt = await res.text();
       const blocksArr = JSON.parse(rawTxt);
@@ -3564,7 +3564,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json`);
+        const res = await fetch(`./rag/${domId}.json?v=v36`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
