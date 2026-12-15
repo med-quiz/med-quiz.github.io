@@ -1021,7 +1021,7 @@
 </main>
 
 <footer id="footerText">
-  MED-QUIZ · Medical Quiz Hub · 100% Free Hybrid RAG · Zinc Design System
+  MED-QUIZ · Medical Quiz Hub · 100% Free · For medical education &amp; exam self-study only (not clinical medical advice)
 </footer>
 
 <div id="hubToast" role="status" aria-live="polite"></div>
@@ -1064,7 +1064,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v46';
+const QUIZ_VER = 'v47';
 
 const HUB_I18N = {
   en: {
@@ -1501,8 +1501,8 @@ const SB_BLOCKS = [
 
   function renderRagSourcesHtml(sources) {
     if (!Array.isArray(sources) || !sources.length) return '';
-    return `<div class="ai-rag-sources"><span class="ai-rag-lbl">まとめ Sources:</span>` +
-      sources.map(s => `<a class="ai-rag-chip" href="./pdfs/${encodeURIComponent(s.b)}.pdf#page=${s.p || 1}" target="_blank" rel="noopener" title="${esc(s.l || '')}">${esc(s.b)} まとめ · p.${s.p || 1} ↗</a>`).join('') +
+    return `<div class="ai-rag-sources"><span class="ai-rag-lbl">Study Notes:</span>` +
+      sources.map(s => `<span class="ai-rag-chip" title="${esc(s.l || '')}">${esc(s.b)} · p.${s.p || 1}</span>`).join('') +
       `</div>`;
   }
 

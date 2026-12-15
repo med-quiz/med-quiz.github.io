@@ -449,6 +449,11 @@
           <span id="saveStatusDot" class="w-2 h-2 rounded-full inline-block" style="background:var(--success)"></span>
           <span id="saveBtnLabel">Save / Load</span>
         </button>
+        <button id="localMatomeBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)] flex items-center gap-1.5" title="Link your local まとめ.pdf folder on your PC (100% private, never uploaded)">
+          <span id="localMatomeDot" class="w-2 h-2 rounded-full inline-block" style="background:var(--muted-foreground)"></span>
+          <span id="localMatomeLbl">Local まとめ</span>
+        </button>
+        <input id="localMatomeFallbackInput" type="file" webkitdirectory multiple accept=".pdf" class="hidden" />
         <button id="blueprintBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)] inline-flex items-center gap-1.5">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg> Blueprint
         </button>
@@ -1004,6 +1009,113 @@ const MATOME_CLIPS = {};
 
   let pdfManifest = null;
   const pdfDocCache = {};
+  const localPdfFileMap = {};
+  let localDirHandle = null;
+
+  function parseLecIdFromFilename(name) {
+    const m = String(name || '').match(/^\s*(\d{1,2})\b/);
+    if (!m) return null;
+    return 'L' + String(parseInt(m[1], 10)).padStart(2, '0');
+  }
+  function updateLocalMatomeBtnUi() {
+    const cnt = Object.keys(localPdfFileMap).length;
+    const dot = $('localMatomeDot');
+    const lbl = $('localMatomeLbl');
+    if (dot) dot.style.background = cnt > 0 ? 'var(--success)' : 'var(--muted-foreground)';
+    if (lbl) lbl.textContent = cnt > 0 ? `Local まとめ (${cnt})` : 'Local まとめ';
+  }
+  async function scanLocalDirHandle(dirHandle) {
+    let added = 0;
+    for await (const entry of dirHandle.values()) {
+      if (entry.kind === 'file' && /\.pdf$/i.test(entry.name) && /まとめ/i.test(entry.name)) {
+        const lid = parseLecIdFromFilename(entry.name);
+        if (lid) {
+          localPdfFileMap[lid] = { kind: 'handle', handle: entry, name: entry.name };
+          delete pdfDocCache[lid];
+          added++;
+        }
+      }
+    }
+    updateLocalMatomeBtnUi();
+    return added;
+  }
+  function openLocalPdfIdb() {
+    return new Promise(res => {
+      try {
+        const req = indexedDB.open('med_quiz_local_pdfs_db', 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('dirs')) req.result.createObjectStore('dirs'); };
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => res(null);
+      } catch (_) { res(null); }
+    });
+  }
+  async function saveLocalDirHandleIdb(h) {
+    const db = await openLocalPdfIdb();
+    if (!db) return;
+    try { db.transaction('dirs', 'readwrite').objectStore('dirs').put(h, 'matome_dir'); } catch (_) {}
+  }
+  async function tryRestoreLocalDirHandle() {
+    const db = await openLocalPdfIdb();
+    if (!db) return;
+    try {
+      const h = await new Promise(res => {
+        const r = db.transaction('dirs', 'readonly').objectStore('dirs').get('matome_dir');
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => res(null);
+      });
+      if (!h) return;
+      localDirHandle = h;
+      if (h.queryPermission && (await h.queryPermission({ mode: 'read' })) === 'granted') {
+        await scanLocalDirHandle(h);
+      }
+    } catch (_) {}
+  }
+  tryRestoreLocalDirHandle();
+
+  if ($('localMatomeBtn')) {
+    $('localMatomeBtn').addEventListener('click', async () => {
+      if (typeof window.showDirectoryPicker === 'function') {
+        try {
+          let h = localDirHandle;
+          if (h && h.requestPermission) {
+            const perm = await h.requestPermission({ mode: 'read' });
+            if (perm !== 'granted') h = null;
+          } else {
+            h = null;
+          }
+          if (!h) {
+            h = await window.showDirectoryPicker({ mode: 'read' });
+            localDirHandle = h;
+            await saveLocalDirHandleIdb(h);
+          }
+          const n = await scanLocalDirHandle(h);
+          showToast(n > 0 ? `Linked ${n} local まとめ.pdf files (private, on your PC only).` : 'No まとめ.pdf files found in selected folder.');
+          const curQ = state.queue[state.currentIdx];
+          if (curQ && !$('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
+        } catch (err) {
+          if (err && err.name !== 'AbortError') showToast('Could not open local folder: ' + (err.message || err));
+        }
+      } else if ($('localMatomeFallbackInput')) {
+        $('localMatomeFallbackInput').click();
+      }
+    });
+  }
+  if ($('localMatomeFallbackInput')) {
+    $('localMatomeFallbackInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      let n = 0;
+      files.forEach(f => {
+        if (/\.pdf$/i.test(f.name) && /まとめ/i.test(f.name)) {
+          const lid = parseLecIdFromFilename(f.name);
+          if (lid) { localPdfFileMap[lid] = { kind: 'file', file: f, name: f.name }; delete pdfDocCache[lid]; n++; }
+        }
+      });
+      updateLocalMatomeBtnUi();
+      showToast(n > 0 ? `Linked ${n} local まとめ.pdf files (private, on your PC only).` : 'No まとめ.pdf files found in selected folder.');
+      const curQ = state.queue[state.currentIdx];
+      if (curQ && !$('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
+    });
+  }
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
@@ -1782,14 +1894,17 @@ const MATOME_CLIPS = {};
     }));
   }
 
-  async function loadPdfDocCached(lecId, url) {
+  async function loadPdfDocCached(lecId) {
     if (pdfDocCache[lecId]) return pdfDocCache[lecId];
     if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js not loaded');
     if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
-    const task = pdfjsLib.getDocument(url);
-    const doc = await task.promise;
+    const localEntry = localPdfFileMap[lecId];
+    if (!localEntry) throw new Error('LOCAL_PDF_NOT_LINKED');
+    const fObj = localEntry.kind === 'handle' ? await localEntry.handle.getFile() : localEntry.file;
+    const buf = await fObj.arrayBuffer();
+    const doc = await pdfjsLib.getDocument({ data: buf }).promise;
     pdfDocCache[lecId] = doc;
     return doc;
   }
@@ -1803,10 +1918,19 @@ const MATOME_CLIPS = {};
     const seq = ++pdfRenderSeq;
     await ensurePdfManifest();
     if (seq !== pdfRenderSeq) return;
-    const refs = parsePdfRefs(q);
+    const allRefs = parsePdfRefs(q);
+    const refs = allRefs.filter(r => !!localPdfFileMap[r.lecId]);
     if (!refs.length) {
-      wrap.classList.add('hidden');
-      wrap.innerHTML = '';
+      if (allRefs.length) {
+        wrap.classList.remove('hidden', 'pdf-grid-1', 'pdf-grid-2', 'pdf-grid-odd');
+        wrap.innerHTML = `<div class="px-3 py-2 rounded-xl border border-dashed border-[var(--border)] bg-[var(--content)] text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-2 flex-wrap">
+          <span><strong>Personal Study Reference:</strong> ${allRefs.map(r => `${escapeHtml(r.info.title)} (${r.pages.map(p => 'p.' + p).join(', ')})`).join(' · ')}</span>
+          <button type="button" onclick="document.getElementById('localMatomeBtn').click()" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-semibold hover:border-[var(--primary)]">Link Local まとめ</button>
+        </div>`;
+      } else {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+      }
       return;
     }
     wrap.classList.remove('hidden', 'pdf-grid-1', 'pdf-grid-2', 'pdf-grid-odd');
@@ -1828,7 +1952,7 @@ const MATOME_CLIPS = {};
               <button type="button" class="pdf-prev px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)]">‹</button>
               <span class="pdf-page-ind font-mono text-[11px] text-[var(--muted-foreground)] px-1">p. ${firstPage}</span>
               <button type="button" class="pdf-next px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)]">›</button>
-              <a class="pdf-open-link px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold text-[var(--primary)] hover:border-[var(--primary)]" href="${r.info.file}#page=${firstPage}" target="_blank" rel="noopener">Open PDF ↗</a>
+              <span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[10px] font-semibold text-[var(--success)]">Local PC PDF</span>
             </div>
           </div>
           <div class="pdf-reader-body">
@@ -1845,7 +1969,6 @@ const MATOME_CLIPS = {};
       const canvas = card.querySelector('.pdf-canvas');
       const statusEl = card.querySelector('.pdf-status');
       const indEl = card.querySelector('.pdf-page-ind');
-      const openLink = card.querySelector('.pdf-open-link');
       let curPage = r.pages[0] || 1;
       let totalPages = 0;
       let docRef = null;
@@ -1856,7 +1979,6 @@ const MATOME_CLIPS = {};
         const clamped = Math.max(1, Math.min(pg, docRef.numPages));
         curPage = clamped;
         indEl.textContent = `p. ${clamped} / ${docRef.numPages}`;
-        openLink.href = `${r.info.file}#page=${clamped}`;
         card.querySelectorAll('.pdf-pg-pill').forEach(btn => {
           btn.classList.toggle('active', parseInt(btn.dataset.pg, 10) === clamped);
         });
@@ -1895,14 +2017,14 @@ const MATOME_CLIPS = {};
         btn.addEventListener('click', () => drawPage(parseInt(btn.dataset.pg, 10)));
       });
 
-      loadPdfDocCached(r.lecId, r.info.file + "?v=v38").then(doc => {
+      loadPdfDocCached(r.lecId).then(doc => {
         if (seq !== pdfRenderSeq) return;
         docRef = doc;
         totalPages = doc.numPages;
         drawPage(curPage);
       }).catch(() => {
         if (seq !== pdfRenderSeq) return;
-        statusEl.innerHTML = `Could not load embedded PDF. <a href="${r.info.file}#page=${curPage}" target="_blank" rel="noopener" class="underline text-[var(--primary)]">Open PDF directly ↗</a>`;
+        statusEl.textContent = 'Could not load local PDF file. Re-link your local まとめ folder above.';
       });
     });
   }
