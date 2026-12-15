@@ -931,6 +931,7 @@ const MATOME_CLIPS = {};
 
 
 
+
 // ==================== APPLICATION ENGINE ====================
 (function () {
   const STORAGE_KEY = 'iuhw_id_quiz_progress_v3';
@@ -4799,7 +4800,10 @@ const MATOME_CLIPS = {};
       if (!q || state.quizMode !== 'study') { showToast('Key Info is available in Study Mode'); return; }
       state.keyInfoOn[q.id] = !state.keyInfoOn[q.id];
       if (state.keyInfoOn[q.id]) {
-        state.hintsUsed[q.id] = true;
+        const alreadySubmitted = !!(state.answers && state.answers[q.id] && state.answers[q.id].checked);
+        if (!alreadySubmitted) {
+          state.hintsUsed[q.id] = true;
+        }
         saveState();
       }
       renderQuestion();
@@ -4892,7 +4896,8 @@ STRICT RULES:
       if (!state.hintsUsed) state.hintsUsed = {};
       if (!state.tipShown) state.tipShown = {};
       state.tipShown[q.id] = !state.tipShown[q.id];
-      if (state.tipShown[q.id]) state.hintsUsed[q.id] = true;
+      const alreadySubmitted = !!(state.answers && state.answers[q.id] && state.answers[q.id].checked);
+      if (state.tipShown[q.id] && !alreadySubmitted) state.hintsUsed[q.id] = true;
       saveState();
       renderHintUi(q);
     });

@@ -1065,7 +1065,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v57';
+const QUIZ_VER = 'v58';
 
 const HUB_I18N = {
   en: {
@@ -2219,7 +2219,7 @@ const SB_BLOCKS = [
         const a = globalAns[qid];
         if (a && a.checked) {
           done++;
-          if (a.correct) { if (a.usedHint || globalHints[qid]) cHint++; else cPure++; }
+          if (a.correct) { const uh = typeof a.usedHint === 'boolean' ? a.usedHint : !!globalHints[qid]; if (uh) cHint++; else cPure++; }
           else wrong++;
         }
       });
@@ -2307,7 +2307,7 @@ const SB_BLOCKS = [
       Object.entries(globalAns).forEach(([qid, a]) => {
         if (a && a.checked) {
           liveDone++;
-          if (a.correct) { if (a.usedHint || globalHints[qid]) liveCorrectHint++; else liveCorrectPure++; }
+          if (a.correct) { const uh = typeof a.usedHint === 'boolean' ? a.usedHint : !!globalHints[qid]; if (uh) liveCorrectHint++; else liveCorrectPure++; }
           else liveWrong++;
         }
       });
@@ -2427,7 +2427,7 @@ const SB_BLOCKS = [
           const a = globalAns[qid];
           if (a && a.checked) {
             done++;
-            if (a.correct) { if (a.usedHint || globalHints[qid]) cHint++; else cPure++; }
+            if (a.correct) { const uh = typeof a.usedHint === 'boolean' ? a.usedHint : !!globalHints[qid]; if (uh) cHint++; else cPure++; }
             else wrong++;
           }
         });
@@ -2527,7 +2527,7 @@ const SB_BLOCKS = [
     Object.entries(globalAns).forEach(([qid, a]) => {
       if (a && a.checked && !loggedQids.has(qid)) {
         records.push({
-          qid, correct: !!a.correct, usedHint: !!(a.usedHint || globalHints[qid]),
+          qid, correct: !!a.correct, usedHint: typeof a.usedHint === 'boolean' ? a.usedHint : !!globalHints[qid],
           hammers: a.hammers || 2, highYield: !!a.highYield,
           timeMs: a.timeMs || 45000, ts: a.ts || Date.now()
         });
