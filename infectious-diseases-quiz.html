@@ -339,7 +339,7 @@
             <span class="text-sm sm:text-base font-bold tracking-tight truncate title-gradient">Infectious Diseases</span>
             <span class="header-badge-sm text-[11px] px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--primary)] font-semibold shrink-0">感染症 · L01–L44</span>
           </div>
-          <p class="text-[11px] text-[var(--muted-foreground)] truncate">Clinical Question Bank · High-Yield &amp; Past Exams (1期–9期)</p>
+          <p class="text-[11px] text-[var(--muted-foreground)] truncate">Clinical Question Bank · High-Yield &amp; References</p>
         </div>
       </div>
 
@@ -2261,8 +2261,8 @@ const MATOME_CLIPS = {};
     $('imgModalCaption').textContent = cap || '';
     $('imgModal').classList.remove('hidden');
   }
-  $('qImage').addEventListener('click', () => openLightbox($('qImage').src, $('qImageCaption').textContent));
-  $('qMainClipImg').addEventListener('click', () => openLightbox($('qMainClipImg').src, $('qMainClipLabel').textContent));
+  if ($('qImage')) $('qImage').addEventListener('click', () => openLightbox($('qImage').src, $('qImageCaption').textContent));
+  if ($('qMainClipImg')) $('qMainClipImg').addEventListener('click', () => openLightbox($('qMainClipImg').src, $('qMainClipLabel').textContent));
   $('closeImgModal').addEventListener('click', () => $('imgModal').classList.add('hidden'));
   $('imgModal').addEventListener('click', () => $('imgModal').classList.add('hidden'));
 
