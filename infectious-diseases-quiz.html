@@ -313,6 +313,63 @@
   .ai-msg-bot ul { list-style-type: disc !important; padding-left: 18px !important; margin: 5px 0 !important; }
   .ai-msg-bot ol { list-style-type: decimal !important; padding-left: 18px !important; margin: 5px 0 !important; }
   .ai-msg-bot li { display: list-item !important; margin: 3px 0 !important; }
+
+  /* AMBOSS Question Session Layout (Images 1-3) */
+  .amb-q-item {
+    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+    padding: 7px 10px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted-foreground); font-size: 12px; cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+  .amb-q-item:hover { background: var(--content); color: var(--foreground); }
+  .amb-q-item.current { background: var(--content); border-color: var(--border); color: var(--foreground); font-weight: 700; }
+  .amb-q-dot { width: 16px; height: 16px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; }
+  .amb-action-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 0 8px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .amb-act-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    border: none; background: transparent; color: var(--muted-foreground);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 5px 8px; border-radius: 7px; cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .amb-act-btn:hover { background: var(--content); color: var(--foreground); }
+  .amb-act-btn.active { background: color-mix(in srgb, var(--warning) 16%, var(--content)); color: var(--warning); }
+  .key-info-mark {
+    background: color-mix(in srgb, #f59e0b 28%, transparent);
+    border-bottom: 2px solid #f59e0b; border-radius: 3px; padding: 0 2px;
+  }
+  .amb-opt-shell {
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card);
+  }
+  .amb-opt-row {
+    border-bottom: 1px solid var(--border); border-left: 3.5px solid transparent;
+    transition: background-color 130ms ease, border-color 130ms ease;
+  }
+  .amb-opt-row:last-child { border-bottom: none; }
+  .amb-opt-row.is-correct { border-left-color: var(--success); background: color-mix(in srgb, var(--success) 10%, var(--card)); }
+  .amb-opt-row.is-wrong { border-left-color: var(--error); background: color-mix(in srgb, var(--error) 8%, var(--card)); }
+  .amb-opt-row.is-distractor { border-left-color: var(--error); }
+  .amb-opt-row.is-selected { background: color-mix(in srgb, var(--primary) 9%, var(--card)); border-left-color: var(--primary); }
+  .amb-opt-exp {
+    padding: 0 16px 12px 46px; font-size: 12.5px; line-height: 1.55; color: var(--foreground);
+  }
+  .amb-sidebar-foot {
+    border-top: 1px solid var(--border); background: var(--card); flex-shrink: 0;
+  }
+  .amb-timer-row {
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .amb-exit-btn {
+    display: flex; align-items: center; justify-content: center; width: 100%;
+    padding: 10px 14px; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--muted-foreground); text-decoration: none;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .amb-exit-btn:hover { background: var(--content); color: var(--foreground); }
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -344,6 +401,7 @@
       </div>
 
       <div class="flex items-center flex-wrap gap-2 text-xs">
+        <select id="siteLangSelect" class="lang-pill-select" title="Global Site UI Language (synced across all pages)"></select>
         <div id="themeSwitcher" class="theme-seg" role="group" aria-label="Color theme">
           <button type="button" class="theme-btn" data-theme-set="light" title="Light Mode"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="theme-lbl">Light</span></button>
           <button type="button" class="theme-btn" data-theme-set="dark" title="Dark Mode"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span class="theme-lbl">Dark</span></button>
@@ -394,25 +452,57 @@
     <!-- SIDEBAR BACKDROP (MOBILE) -->
     <div id="sidebarBackdrop" class="hidden fixed inset-0 z-40 bg-black/55 lg:hidden"></div>
 
-    <!-- LEFT SIDEBAR: 7 DOMAIN BLOCKS (37 LECTURES) + PRESETS -->
+    <!-- LEFT SIDEBAR: TOP-LEFT BLOCK SELECTOR + AMBOSS VERTICAL QUESTION LIST + TIMERS + EXIT SESSION -->
     <aside id="sidebar" class="hidden lg:flex flex-col w-72 xl:w-80 shrink-0 border-r border-[var(--border)] opaque-sidebar fixed lg:static inset-y-0 left-0 z-50 lg:z-auto max-h-screen shadow-2xl lg:shadow-none">
-      <div class="p-3 border-b border-[var(--border)] space-y-2">
-        <div class="flex items-center justify-between lg:hidden">
-          <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Select Block</span>
-          <button id="closeSidebarBtn" class="text-xs px-2 py-0.5 rounded border border-[var(--border)]">✕</button>
+      <div class="p-3 border-b border-[var(--border)] space-y-2 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="sidebarSessionTitle" class="text-xs font-bold text-[var(--foreground)] truncate">Infectious Diseases</div>
+            <div id="sidebarProgressFrac" class="text-[11px] font-mono text-[var(--muted-foreground)]">0/0</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="toggleBlockDrawerBtn" type="button" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[11px] font-bold hover:border-[var(--primary)]" title="Switch study block or preset">
+              Blocks ▾
+            </button>
+            <button id="closeSidebarBtn" class="lg:hidden text-xs px-2 py-0.5 rounded border border-[var(--border)]">✕</button>
+          </div>
         </div>
-        <input id="blockSearch" type="search" placeholder="Search study block or topic..." class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
-        <div class="grid grid-cols-2 gap-1.5 text-xs">
-          <button data-preset="PRED_ALL" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Predicted High-Yield</button>
-          <button data-preset="PAST_ALL" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">References</button>
-          <button data-preset="IMG_ALL" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Image &amp; Stain Qs</button>
-          <button data-preset="STAR_ALL" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">High-Yield Core</button>
-          <button data-preset="MOCK_50" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">50Q Timed Mock</button>
-          <button data-preset="REVIEW_QUEUE" class="preset-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Wrong / Flagged</button>
+
+        <!-- Collapsible Top-Left Block & Preset Selector -->
+        <div id="blockDrawerWrap" class="hidden pt-2 border-t border-[var(--border)] space-y-2">
+          <input id="blockSearch" type="search" placeholder="Search study block or topic..." class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <button data-preset="PRED_ALL" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Predicted High-Yield</button>
+            <button data-preset="PAST_ALL" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">References</button>
+            <button data-preset="IMG_ALL" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Image &amp; Stain Qs</button>
+            <button data-preset="STAR_ALL" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">High-Yield Core</button>
+            <button data-preset="MOCK_50" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">50Q Timed Mock</button>
+            <button data-preset="REVIEW_QUEUE" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Wrong / Flagged</button>
+          </div>
+          <div id="blockList" class="max-h-52 overflow-y-auto pill-scroll space-y-1 pr-0.5"></div>
         </div>
       </div>
 
-      <div id="blockList" class="flex-1 overflow-y-auto pill-scroll p-2 space-y-1"></div>
+      <!-- Vertical Question List (AMBOSS style) -->
+      <div id="qPalette" class="flex-1 overflow-y-auto pill-scroll p-2 space-y-0.5"></div>
+
+      <!-- Bottom Session & Question Timers + EXIT SESSION -->
+      <div class="amb-sidebar-foot">
+        <div class="amb-timer-row">
+          <div class="flex items-center gap-3 font-mono">
+            <div>
+              <div id="sessTimerVal" class="text-xs font-bold text-[var(--foreground)]">0h 00m</div>
+              <div class="text-[9.5px] font-sans font-bold tracking-wider uppercase text-[var(--muted-foreground)]">Session</div>
+            </div>
+            <div>
+              <div id="qTimerVal" class="text-xs font-bold text-[var(--foreground)]">00:00</div>
+              <div class="text-[9.5px] font-sans font-bold tracking-wider uppercase text-[var(--muted-foreground)]">Question</div>
+            </div>
+          </div>
+          <button id="timerPauseBtn" type="button" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[11px] font-bold hover:border-[var(--primary)]" title="Pause / Resume Timer">❚❚</button>
+        </div>
+        <a id="exitSessionLink" href="/" class="amb-exit-btn">Exit Session</a>
+      </div>
     </aside>
 
     <!-- RIGHT MAIN QUIZ AREA -->
@@ -477,27 +567,36 @@
               <span id="qTopicTag" class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
             </div>
             <div class="flex items-center flex-wrap gap-1.5">
-              <select id="qLangSelect" class="lang-pill-select" title="Question & Options Language (independent from Explanation)"></select>
-              <button id="hlToggleBtn" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--warning)]" title="Toggle Highlighter: select text in the prompt to highlight key clues; click highlighted text to remove">
-                Highlight: OFF
-              </button>
-              <button id="hlClearBtn" type="button" class="hidden text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--error)]" title="Clear all highlights on this question">
-                Clear HL
-              </button>
-              <button id="clearElimBtn" type="button" class="hidden text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--primary)]" title="Restore all crossed-out options">
-                Unstrike
-              </button>
-              <button id="hintToggleBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--warning)]" title="Show Attending Tip / Hint (Study Mode only; tracked in Study Analysis)">
-                Attending Tip
-              </button>
-              <button id="flagBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--warning)]">
-                Flag
-              </button>
+              <select id="qLangSelect" class="lang-pill-select" title="Question & Options Language (manual, independent from site UI)"></select>
+              <button id="fontSizeBtn" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold hover:border-[var(--primary)]" title="Cycle text size">AA</button>
             </div>
           </div>
 
           <!-- PROMPT -->
-          <div id="qPrompt" class="text-sm sm:text-[15px] font-semibold leading-relaxed whitespace-pre-line"></div>
+          <div id="qPrompt" class="text-sm sm:text-[15.5px] font-medium leading-relaxed whitespace-pre-line"></div>
+
+          <!-- AMBOSS INLINE ACTION BAR (KEY INFO · ATTENDING TIP · HIGHLIGHT · MARK) -->
+          <div class="amb-action-bar">
+            <div class="flex items-center flex-wrap gap-1">
+              <button id="keyInfoBtn" type="button" class="amb-act-btn" title="Auto-highlight key clinical clues in the stem (counts as Hint)">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="15" y1="12" y2="12"/><line x1="3" x2="18" y1="18" y2="18"/></svg>
+                <span>Key Info</span>
+              </button>
+              <button id="hintToggleBtn" type="button" class="amb-act-btn" title="Smart RAG Attending Tip (counts as Hint)">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+                <span>Attending Tip</span>
+              </button>
+            </div>
+            <div class="flex items-center flex-wrap gap-1">
+              <button id="hlToggleBtn" type="button" class="amb-act-btn" title="Manual Highlighter">Highlight: OFF</button>
+              <button id="hlClearBtn" type="button" class="hidden amb-act-btn">Clear HL</button>
+              <button id="clearElimBtn" type="button" class="hidden amb-act-btn">Unstrike</button>
+              <button id="flagBtn" type="button" class="amb-act-btn">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
+                <span id="flagBtnLbl">Mark</span>
+              </button>
+            </div>
+          </div>
 
           <!-- AMBOSS ATTENDING TIP / HINT BOX (STUDY MODE) -->
           <div id="qHintBox" class="hidden rounded-xl border p-3 text-xs leading-relaxed" style="border-color:color-mix(in srgb, var(--warning) 48%, var(--border)); background:color-mix(in srgb, var(--warning) 10%, var(--card));">
@@ -517,19 +616,20 @@
             </div>
           </div>
 
-          <!-- OPTIONS -->
-          <div id="qOptions" class="space-y-2"></div>
+          <!-- OPTIONS (AMBOSS DIVIDED CARD STYLE) -->
+          <div id="qOptions" class="amb-opt-shell"></div>
 
-          <!-- ACTION ROW -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+          <!-- ACTION ROW (AMBOSS: SHOW ANSWER / SHOW ALL EXPLANATIONS · RESET QUESTION · PREVIOUS / SKIP-NEXT) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
             <div class="flex items-center gap-2">
-              <button id="prevBtn" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold hover:border-[var(--primary)]">← Prev</button>
-              <button id="nextBtn" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold hover:border-[var(--primary)]">Next →</button>
+              <button id="checkBtn" class="amb-act-btn" style="color:var(--foreground); border:1px solid var(--border); background:var(--content);">Show Answer</button>
+              <button id="toggleAllExpBtn" type="button" class="hidden amb-act-btn" style="color:var(--foreground);">Show All Explanations</button>
+              <button id="finishMockBtn" class="hidden px-4 py-1.5 rounded-lg bg-[var(--success)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90">Submit Mock Exam</button>
             </div>
             <div class="flex items-center gap-2">
-              <button id="clearAnsBtn" class="hidden px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--muted-foreground)]">Retry Q</button>
-              <button id="checkBtn" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90">Check Answer</button>
-              <button id="finishMockBtn" class="hidden px-4 py-1.5 rounded-lg bg-[var(--success)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90">Submit Mock Exam</button>
+              <button id="clearAnsBtn" class="hidden amb-act-btn">Reset Question</button>
+              <button id="prevBtn" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold hover:border-[var(--primary)]">&lsaquo; Previous</button>
+              <button id="nextBtn" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90">Skip &rsaquo;</button>
             </div>
           </div>
 
@@ -568,13 +668,9 @@
         <div id="mockResultBody" class="text-xs space-y-1"></div>
       </div>
 
-      <!-- QUESTION PALETTE -->
-      <div class="bio-card rounded-2xl p-3 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-[var(--muted-foreground)]">Question Navigator</span>
-          <span class="text-[var(--muted-foreground)] hidden sm:inline">Shortcuts: <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono">1–5</kbd> select · <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono">Enter</kbd> check/next · <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono">←/→</kbd> move · <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono">F</kbd> flag</span>
-        </div>
-        <div id="qPalette" class="flex flex-wrap gap-1.5"></div>
+      <!-- KEYBOARD SHORTCUTS FOOTER -->
+      <div class="text-[11px] text-[var(--muted-foreground)] text-center hidden sm:block pb-4">
+        Shortcuts: <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono">1–5</kbd> select · <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono">Enter</kbd> check/next · <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono">←/→</kbd> move · <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono">F</kbd> mark
       </div>
     </main>
   </div>
@@ -1747,60 +1843,94 @@ const MATOME_CLIPS = {};
       const isSelected = rec.selected.includes(idx);
       const isCorrectOpt = q.answer.includes(idx);
       const isElim = !showFeedback && elim.includes(idx);
-      let stateClass = isSelected ? 'state-selected' : '';
-      let icon = '';
+      const det = (Array.isArray(q.optionDetails) && q.optionDetails[idx]) ? q.optionDetails[idx] : null;
+      let rowClass = 'amb-opt-row';
+      let badgeHtml = `<span class="opt-letter w-6 h-6 rounded-full border border-[var(--border)] bg-[var(--content)] flex items-center justify-center font-mono font-bold text-[11px] shrink-0">${letters[idx] || (idx + 1)}</span>`;
+      let rightBadge = '';
       if (showFeedback) {
-        if (isSelected && isCorrectOpt) { stateClass = 'state-correct'; icon = '✓'; }
-        else if (isSelected && !isCorrectOpt) { stateClass = 'state-wrong'; icon = '✕'; }
-        else if (!isSelected && isCorrectOpt) { stateClass = 'state-missed'; icon = '✓'; }
-        else { stateClass = ''; }
+        if (isCorrectOpt) {
+          rowClass += ' is-correct';
+          badgeHtml = `<span class="opt-letter w-6 h-6 rounded-full flex items-center justify-center font-mono font-bold text-[11px] shrink-0 text-white" style="background:var(--success);">${letters[idx] || (idx + 1)}</span>`;
+          rightBadge = `<span class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-bold text-white shrink-0" style="background:var(--success);">✓</span>`;
+        } else if (isSelected) {
+          rowClass += ' is-wrong';
+          badgeHtml = `<span class="opt-letter w-6 h-6 rounded-full flex items-center justify-center font-mono font-bold text-[11px] shrink-0 text-white" style="background:var(--error);">${letters[idx] || (idx + 1)}</span>`;
+          rightBadge = `<span class="font-bold text-sm shrink-0" style="color:var(--error);">✕</span>`;
+        } else {
+          rowClass += ' is-distractor';
+          badgeHtml = `<span class="opt-letter w-6 h-6 rounded-full border border-[var(--error)] text-[var(--error)] flex items-center justify-center font-mono font-bold text-[11px] shrink-0">${letters[idx] || (idx + 1)}</span>`;
+          rightBadge = `<span class="font-bold text-sm shrink-0 text-[var(--error)]">—</span>`;
+        }
+      } else if (isSelected) {
+        rowClass += ' is-selected';
+        badgeHtml = `<span class="opt-letter w-6 h-6 rounded-full flex items-center justify-center font-mono font-bold text-[11px] shrink-0" style="background:var(--primary); color:var(--primary-foreground);">${letters[idx] || (idx + 1)}</span>`;
       }
 
       const row = document.createElement('div');
-      row.className = 'flex items-stretch gap-1.5';
+      row.className = rowClass;
+
+      const topBar = document.createElement('div');
+      topBar.className = 'flex items-center gap-2 px-3.5 py-2.5';
 
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.disabled = showFeedback;
-      btn.className = `opt-btn flex-1 text-left px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] flex items-start gap-2.5 text-xs sm:text-sm ${stateClass} ${isElim ? 'opt-eliminated' : ''} ${showFeedback ? 'cursor-default' : 'hover:border-[var(--primary)] cursor-pointer'}`;
-      btn.innerHTML = `
-        <span class="opt-letter w-6 h-6 rounded-md border border-[var(--border)] bg-[var(--card)] flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5">${letters[idx] || (idx + 1)}</span>
-        <span class="opt-text flex-1 leading-snug pt-0.5">${escapeHtml(optText)}</span>
-        ${icon ? `<span class="font-bold text-sm shrink-0" style="color:${icon === '✓' ? 'var(--success)' : 'var(--error)'}">${icon}</span>` : ''}
-      `;
-      btn.addEventListener('click', () => selectOption(idx));
+      btn.className = `opt-btn flex-1 text-left flex items-center gap-3 text-xs sm:text-sm ${isElim ? 'opt-eliminated' : ''} cursor-pointer`;
+      btn.innerHTML = `${badgeHtml}<span class="opt-text flex-1 leading-snug">${escapeHtml(optText)}</span>${rightBadge}`;
+
+      let expDiv = null;
+      if (showFeedback && det && (det.why || det.ref)) {
+        expDiv = document.createElement('div');
+        expDiv.className = 'amb-opt-exp' + (isCorrectOpt || isSelected ? '' : ' hidden');
+        expDiv.innerHTML = `
+          <div class="mb-1">${escapeHtml(det.why || '')}</div>
+          ${det.ref ? `<div class="text-[11px] text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Ref:</strong> ${escapeHtml(det.ref)}</div>` : ''}
+        `;
+        btn.addEventListener('click', () => { expDiv.classList.toggle('hidden'); });
+      } else {
+        btn.addEventListener('click', () => { if (!showFeedback) selectOption(idx); });
+      }
       btn.addEventListener('contextmenu', e => {
         if (showFeedback) return;
         e.preventDefault();
         toggleEliminate(idx);
       });
-      row.appendChild(btn);
+      topBar.appendChild(btn);
 
       if (!showFeedback) {
         const xBtn = document.createElement('button');
         xBtn.type = 'button';
-        xBtn.title = isElim ? 'Restore option' : 'Cross out / eliminate option (or right-click option)';
-        xBtn.className = `px-2 rounded-xl border text-xs font-bold shrink-0 transition-colors ${isElim ? 'border-[var(--error)] text-[var(--error)] bg-[var(--card)]' : 'border-[var(--border)] text-[var(--muted-foreground)] bg-[var(--content)] hover:border-[var(--error)] hover:text-[var(--error)]'}`;
+        xBtn.title = isElim ? 'Restore option' : 'Strike out option';
+        xBtn.className = `px-1.5 py-0.5 rounded text-xs font-bold shrink-0 ${isElim ? 'text-[var(--error)]' : 'text-[var(--muted-foreground)] hover:text-[var(--error)]'}`;
         xBtn.textContent = isElim ? '↺' : '✕';
         xBtn.addEventListener('click', () => toggleEliminate(idx));
-        row.appendChild(xBtn);
+        topBar.appendChild(xBtn);
       }
 
+      row.appendChild(topBar);
+      if (expDiv) row.appendChild(expDiv);
       optWrap.appendChild(row);
     });
+
+    const toggleAllBtn = $('toggleAllExpBtn');
+    if (toggleAllBtn) {
+      toggleAllBtn.classList.toggle('hidden', !showFeedback);
+      toggleAllBtn.dataset.expanded = '0';
+      toggleAllBtn.textContent = 'Show All Explanations';
+    }
 
     $('prevBtn').disabled = state.currentIdx === 0;
     $('prevBtn').style.opacity = state.currentIdx === 0 ? '0.45' : '1';
     $('nextBtn').disabled = state.currentIdx === state.queue.length - 1;
     $('nextBtn').style.opacity = state.currentIdx === state.queue.length - 1 ? '0.45' : '1';
+    $('nextBtn').textContent = showFeedback ? 'Next ›' : 'Skip ›';
 
     const canCheck = !showFeedback && rec.selected.length > 0 && (q.format !== 'multi2' || rec.selected.length === 2);
     $('checkBtn').classList.toggle('hidden', showFeedback || isDeferredMock);
     $('checkBtn').disabled = !canCheck;
     $('checkBtn').style.opacity = canCheck ? '1' : '0.45';
     $('checkBtn').textContent = q.format === 'multi2'
-      ? `Check Answer (${rec.selected.length}/2)`
-      : (q.format === 'multi_all' ? `Check Answer (${rec.selected.length} selected)` : 'Check Answer');
+      ? `Show Answer (${rec.selected.length}/2)`
+      : (q.format === 'multi_all' ? `Show Answer (${rec.selected.length} selected)` : 'Show Answer');
     $('clearAnsBtn').classList.toggle('hidden', !showFeedback || state.activeMode === 'MOCK_50');
 
     const expBox = $('qExplanation');
@@ -1872,38 +2002,47 @@ const MATOME_CLIPS = {};
 
   function renderPalette() {
     const pal = $('qPalette');
+    if (!pal) return;
     pal.innerHTML = '';
+    let doneCount = 0;
     state.queue.forEach((q, i) => {
       const rec = state.answers[q.id];
       const isDeferredMock = state.activeMode === 'MOCK_50' && !state.mockSubmitted;
       const showFb = rec && rec.checked && !isDeferredMock;
-      let bg = 'var(--content)';
-      let col = 'var(--foreground)';
-      let bdr = i === state.currentIdx ? 'var(--primary)' : 'var(--border)';
-      if (showFb) {
-        bg = rec.correct ? 'color-mix(in srgb, var(--success) 20%, transparent)' : 'color-mix(in srgb, var(--error) 20%, transparent)';
-        col = rec.correct ? 'var(--success)' : 'var(--error)';
-      } else if (rec && rec.selected && rec.selected.length) {
-        bg = 'color-mix(in srgb, var(--primary) 18%, transparent)';
-        col = 'var(--primary)';
-      }
+      if (showFb) doneCount++;
+      const isCur = i === state.currentIdx;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'w-7 h-7 rounded-md text-xs font-mono font-bold border relative flex items-center justify-center';
-      btn.style.background = bg;
-      btn.style.color = col;
-      btn.style.borderColor = bdr;
-      if (i === state.currentIdx) btn.style.boxShadow = '0 0 0 1.5px var(--primary)';
-      btn.textContent = String(i + 1);
-      if (state.flags[q.id]) {
-        const dot = document.createElement('span');
-        dot.className = 'w-1.5 h-1.5 rounded-full absolute top-0.5 right-0.5';
-        dot.style.background = 'var(--warning)';
-        btn.appendChild(dot);
+      btn.className = 'amb-q-item' + (isCur ? ' current' : '');
+
+      let dotStyle = 'color:var(--muted-foreground);';
+      let dotChar = isCur ? '●' : '';
+      if (showFb) {
+        if (rec.correct) { dotStyle = 'background:var(--success); color:#fff;'; dotChar = '✓'; }
+        else { dotStyle = 'background:var(--error); color:#fff;'; dotChar = '✕'; }
+      } else if (state.flags[q.id]) {
+        dotStyle = 'color:var(--warning);'; dotChar = '⚑';
       }
+
+      const rawPreview = String(q.prompt || '').replace(/\s+/g, ' ').trim();
+      const showPreview = isCur || showFb;
+      const previewTxt = showPreview ? (rawPreview.length > 26 ? rawPreview.slice(0, 26) + '...' : rawPreview) : '';
+      let hamHtml = '';
+      if (showFb && typeof getQuestionHammers === 'function') {
+        const h = getQuestionHammers(q);
+        hamHtml = `<span class="text-[9px] tracking-tighter shrink-0" style="color:var(--muted-foreground);">${'▪'.repeat(h)}</span>`;
+      }
+      btn.innerHTML = `
+        <span class="amb-q-dot" style="${dotStyle}">${dotChar}</span>
+        <span class="font-mono text-[11px] shrink-0 w-5">${i + 1}</span>
+        <span class="truncate flex-1 text-[11.5px]">${escapeHtml(previewTxt)}</span>
+        ${hamHtml}
+      `;
       btn.addEventListener('click', () => { state.currentIdx = i; saveState(); renderQuestion(); });
       pal.appendChild(btn);
     });
+    if ($('sidebarProgressFrac')) $('sidebarProgressFrac').textContent = `${doneCount}/${state.queue.length}`;
+    if ($('sidebarSessionTitle') && $('activeTitle')) $('sidebarSessionTitle').textContent = $('activeTitle').textContent;
   }
 
   function toggleEliminate(idx) {
@@ -1950,6 +2089,16 @@ const MATOME_CLIPS = {};
     rec.checked = true;
     rec.correct = arraysEqualSorted(rec.selected, q.answer);
     rec.usedHint = !!(state.hintsUsed && state.hintsUsed[q.id]);
+    const elapsedMs = Math.max(2000, (window.__qElapsedSec || 0) * 1000);
+    rec.timeMs = elapsedMs;
+    rec.ts = Date.now();
+    rec.hammers = typeof getQuestionHammers === 'function' ? getQuestionHammers(q) : 2;
+    rec.highYield = !!(q.isStarred || q.isPastExam);
+    try {
+      const log = JSON.parse(localStorage.getItem('iuhw_analysis_log_v1') || '[]');
+      log.push({ qid: q.id, correct: rec.correct, usedHint: rec.usedHint, hammers: rec.hammers, highYield: rec.highYield, timeMs: elapsedMs, ts: rec.ts });
+      localStorage.setItem('iuhw_analysis_log_v1', JSON.stringify(log.slice(-2000)));
+    } catch(_) {}
     saveState();
     renderHeaderStats();
     renderSidebar();
@@ -2571,8 +2720,6 @@ const MATOME_CLIPS = {};
     if ($('saveBtnLabel')) $('saveBtnLabel').textContent = t.saveLoad;
     if ($('resetBtn')) $('resetBtn').textContent = t.reset;
     if ($('blockSearch')) $('blockSearch').placeholder = t.searchPh;
-    const navLbl = $('qPalette') && $('qPalette').previousElementSibling ? $('qPalette').previousElementSibling.querySelector('span') : null;
-    if (navLbl) navLbl.textContent = t.navTitle;
     document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
       const k = btn.dataset.preset;
       if (t.presets && t.presets[k]) btn.textContent = t.presets[k];
@@ -2582,7 +2729,7 @@ const MATOME_CLIPS = {};
       if (t.filters && t.filters[k]) btn.textContent = t.filters[k];
     });
     const q = state.queue[state.currentIdx];
-    if (q && $('flagBtn')) $('flagBtn').textContent = state.flags[q.id] ? t.flagged : t.flag;
+    if (q && $('flagBtnLbl')) $('flagBtnLbl').textContent = state.flags[q.id] ? t.flagged : t.flag;
   }
 
   function applyExpUiI18n(code) {
@@ -2802,7 +2949,6 @@ const MATOME_CLIPS = {};
   if (expLangSel.value !== expLang) expLang = 'en';
   chatLangSel.value = (chatLang === 'auto' || SITE_LANGUAGES.some(l => l.code === chatLang)) ? chatLang : 'auto';
   if (chatLangSel.value !== chatLang) chatLang = 'auto';
-  applyQuizUiI18n(qLang);
   applyExpUiI18n(expLang);
   applyChatUiI18n();
 
@@ -3048,7 +3194,6 @@ const MATOME_CLIPS = {};
 
   async function applyQuestionTranslation() {
     const q = state.queue[state.currentIdx];
-    applyQuizUiI18n(qLang);
     if (!q) return;
     if (qLang === 'en') {
       renderPromptWithHighlights(q);
@@ -3073,7 +3218,7 @@ const MATOME_CLIPS = {};
       }
     } catch(e) {
       if (e.message !== 'NO_KEY') showToast('Translation error: ' + e.message);
-      qLang = 'en'; qLangSel.value = 'en'; applyQuizUiI18n('en');
+      qLang = 'en'; qLangSel.value = 'en';
       renderPromptWithHighlights(q);
       document.querySelectorAll('#qOptions .opt-text').forEach((sp, idx) => {
         if (q.options[idx] !== undefined) sp.textContent = q.options[idx];
@@ -3959,8 +4104,116 @@ const MATOME_CLIPS = {};
     if (e.key === 'Escape' && $('qSearchModal') && !$('qSearchModal').classList.contains('hidden')) closeQbankSearch();
   });
 
-  // AMBOSS Attending Tip / Hint in Study Mode + independent 6-language translation
+  // AMBOSS Smart Key Info Auto-Highlighter + Smart RAG Attending Tip (BOTH count as Hint!) + Global Site UI Language Sync (Item 1 & Item 7)
   if (!state.hintsUsed) state.hintsUsed = {};
+  if (!state.keyInfoOn) state.keyInfoOn = {};
+
+  // Top-left Blocks drawer toggle, Show All Explanations toggle, AA font size toggle, Live Session & Question Timers
+  if ($('toggleBlockDrawerBtn') && $('blockDrawerWrap')) {
+    $('toggleBlockDrawerBtn').addEventListener('click', () => {
+      $('blockDrawerWrap').classList.toggle('hidden');
+    });
+  }
+  if ($('toggleAllExpBtn')) {
+    $('toggleAllExpBtn').addEventListener('click', () => {
+      const btn = $('toggleAllExpBtn');
+      const expNow = btn.dataset.expanded === '1';
+      document.querySelectorAll('#qOptions .amb-opt-exp').forEach(el => el.classList.toggle('hidden', expNow));
+      btn.dataset.expanded = expNow ? '0' : '1';
+      btn.textContent = expNow ? 'Show All Explanations' : 'Hide All Explanations';
+    });
+  }
+  let fontStep = 0;
+  if ($('fontSizeBtn')) {
+    $('fontSizeBtn').addEventListener('click', () => {
+      fontStep = (fontStep + 1) % 3;
+      const sizes = ['15.5px', '17.5px', '19.5px'];
+      if ($('qPrompt')) $('qPrompt').style.fontSize = sizes[fontStep];
+    });
+  }
+
+  let sessSec = 0, qSec = 0, timerPaused = false, lastTimedQid = null;
+  window.__qElapsedSec = 0;
+  function fmtSessTimer(s) { const m = Math.floor(s / 60); const h = Math.floor(m / 60); return `${h}h ${String(m % 60).padStart(2, '0')}m`; }
+  function fmtQTimer(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+  setInterval(() => {
+    if (timerPaused) return;
+    sessSec++; qSec++; window.__qElapsedSec = qSec;
+    if ($('sessTimerVal')) $('sessTimerVal').textContent = fmtSessTimer(sessSec);
+    if ($('qTimerVal')) $('qTimerVal').textContent = fmtQTimer(qSec);
+  }, 1000);
+  if ($('timerPauseBtn')) {
+    $('timerPauseBtn').addEventListener('click', () => {
+      timerPaused = !timerPaused;
+      $('timerPauseBtn').textContent = timerPaused ? '▶' : '❚❚';
+    });
+  }
+
+  // Global Site UI Language Sync (Item 7: strictly decoupled from manual Question & Explanation language!)
+  const SITE_UI_LANG_KEY = 'med_quiz_ui_lang_v1';
+  const siteLangSel = $('siteLangSelect');
+  let siteUiLang = 'en';
+  try { siteUiLang = localStorage.getItem(SITE_UI_LANG_KEY) || 'en'; } catch(_) {}
+  if (!SITE_LANGUAGES.some(l => l.code === siteUiLang)) siteUiLang = 'en';
+  if (siteLangSel) {
+    siteLangSel.innerHTML = siteLangOptsHtml;
+    siteLangSel.value = siteUiLang;
+    siteLangSel.addEventListener('change', () => {
+      siteUiLang = siteLangSel.value;
+      try { localStorage.setItem(SITE_UI_LANG_KEY, siteUiLang); } catch(_) {}
+      applyQuizUiI18n(siteUiLang);
+    });
+  }
+  window.addEventListener('storage', ev => {
+    if (ev.key === SITE_UI_LANG_KEY && ev.newValue && SITE_LANGUAGES.some(l => l.code === ev.newValue)) {
+      siteUiLang = ev.newValue;
+      if (siteLangSel) siteLangSel.value = siteUiLang;
+      applyQuizUiI18n(siteUiLang);
+    }
+  });
+
+  // Smart KEY INFO extraction & highlight (uses clinical patterns + core takeaway terms without leaking the answer!)
+  function applyKeyInfoHighlight(q) {
+    const pEl = $('qPrompt');
+    const btn = $('keyInfoBtn');
+    if (!pEl || !btn || !q) return;
+    const isOn = !!(state.keyInfoOn && state.keyInfoOn[q.id]);
+    btn.classList.toggle('active', isOn);
+    if (!isOn) return;
+    const rawText = pEl.textContent || q.prompt || '';
+    const ansWords = new Set();
+    (q.answer || []).forEach(i => {
+      String((q.options && q.options[i]) || '').toLowerCase().split(/[^a-z0-9]+/).forEach(w => { if (w.length >= 4) ansWords.add(w); });
+    });
+    const clinicalPatterns = [
+      /\b\d{1,3}-year-old\s+(?:man|woman|boy|girl|male|female|infant|neonate|patient)\b/gi,
+      /\b\d+(?:\.\d+)?\s*(?:°[CF]|mmHg|bpm|\/min|mg\/dL|g\/dL|mmol\/L|\/mm3|cells\/µL|weeks?|days?|months?|hours?)\b/gi,
+      /\b(?:Gram-(?:positive|negative)|acid-fast|catalase-(?:positive|negative)|coagulase-(?:positive|negative)|oxidase-(?:positive|negative)|urease-(?:positive|negative)|β-hemolytic|α-hemolytic|encapsulated|anaerobic|aerobic|spirochete|intracellular|obligate|dimorphic|pseudohyphae|budding yeast|septate hyphae|trophozoite|cyst|egg|larva|vector|mosquito|tick|flea|bite|rash|fever|neck stiffness|nuchal rigidity|photophobia|diarrhea|dysentery|jaundice|hemoptysis|cavitary|meningitis|endocarditis|sepsis|septic shock|osteomyelitis|cellulitis|necrotizing|immunocompromised|HIV|CD4|pregnant|neonate|nosocomial|catheter|ventilator|prophylaxis|vaccine|resistance|MRSA|ESBL|VRE|CRE)\b/gi
+    ];
+    let html = escapeHtml(rawText);
+    clinicalPatterns.forEach(re => {
+      html = html.replace(re, m => {
+        const low = m.toLowerCase();
+        for (const aw of ansWords) { if (low.includes(aw)) return m; }
+        return `<mark class="key-info-mark">${m}</mark>`;
+      });
+    });
+    pEl.innerHTML = html;
+  }
+
+  if ($('keyInfoBtn')) {
+    $('keyInfoBtn').addEventListener('click', () => {
+      const q = state.queue[state.currentIdx];
+      if (!q || state.quizMode !== 'study') { showToast('Key Info is available in Study Mode'); return; }
+      state.keyInfoOn[q.id] = !state.keyInfoOn[q.id];
+      if (state.keyInfoOn[q.id]) {
+        state.hintsUsed[q.id] = true;
+        saveState();
+      }
+      renderQuestion();
+    });
+  }
+
   const HINT_LANG_STORAGE = 'iuhw_quiz_hint_lang';
   const hintLangSel = $('hintLangSelect');
   let hintLang = 'en';
@@ -3977,100 +4230,95 @@ const MATOME_CLIPS = {};
     });
   }
 
-  function buildAttendingHint(q) {
+  // Fallback conceptual cue (NEVER shows slide/PDF source filename!)
+  function buildConceptCueFallback(q) {
     if (!q) return '';
-    const refPart = q.studyRef ? `Focus area: ${q.topicTag || q._blockShort} (${q.studyRef}). ` : (q.topicTag ? `Focus area: ${q.topicTag}. ` : '');
-    let clue = (q.coreTakeaway || q.explanation || '').split(/(?<=[.!?])\s+/)[0] || '';
-    (q.answer || []).forEach(idx => {
-      const opt = (q.options && q.options[idx]) ? String(q.options[idx]).trim() : '';
-      if (opt && opt.length >= 4) {
-        const escaped = opt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        clue = clue.replace(new RegExp(escaped, 'gi'), '[target answer]');
-      }
-    });
-    const multiTip = q.format === 'multi2' ? ' Remember to select TWO options.' : (q.format === 'multi_all' ? ' Evaluate each statement independently (multiple may be correct).' : '');
-    return `${refPart}${clue}${multiTip}`.trim();
+    const multiTip = q.format === 'multi2' ? ' Select TWO correct options.' : (q.format === 'multi_all' ? ' Evaluate each option independently.' : '');
+    const topic = q.topicTag ? `Think carefully about the clinical mechanism and diagnostic hallmarks of ${q.topicTag}.` : 'Focus on the hallmark clinical presentation, transmission clues, and first-line diagnostic or therapeutic mechanism.';
+    return `${topic}${multiTip}`;
   }
 
+  const ragTipMemCache = {};
   async function applyHintTranslation(q) {
     const txtEl = $('qHintText');
     if (!txtEl || !q) return;
-    const baseHint = buildAttendingHint(q);
-    if (hintLang === 'en') {
-      txtEl.textContent = baseHint;
-      return;
-    }
-    const targetLang = hintLang;
-    const ck = `iuhw_hint_v1_${q.id}_${targetLang}`;
-    let cached = trMemCache[ck];
-    if (!cached) { try { cached = localStorage.getItem(ck) || ''; if (cached) trMemCache[ck] = cached; } catch(_) {} }
-    if (cached) {
-      txtEl.textContent = cached;
-      return;
-    }
-    if (!hasAiAccess()) { txtEl.textContent = baseHint; return; }
-    txtEl.textContent = `Translating hint to ${getLangName(targetLang)}...`;
+    const targetLang = hintLang || 'en';
+    const ck = `iuhw_rag_tip_v2_${q.id}_${targetLang}`;
+    let cached = ragTipMemCache[ck];
+    if (!cached) { try { cached = sessionStorage.getItem(ck) || ''; if (cached) ragTipMemCache[ck] = cached; } catch(_) {} }
+    if (cached) { txtEl.textContent = cached; return; }
+    if (!hasAiAccess()) { txtEl.textContent = buildConceptCueFallback(q); return; }
+    txtEl.textContent = 'Generating Attending Tip...';
     try {
+      const langName = getLangName(targetLang);
+      const ansTexts = (q.answer || []).map(i => (q.options && q.options[i]) || '').join('; ');
+      const promptTxt = `You are a clinical attending physician giving a brief 1–2 sentence exam hint in ${langName}.
+Question stem: ${q.prompt}
+Core medical concept (for your understanding only): ${q.coreTakeaway || q.explanation || ''}
+STRICT RULES:
+1. Explain WHAT clinical concept, diagnostic clue, or mechanism the student should focus on.
+2. NEVER reveal, name, or spell out the correct answer (${ansTexts}).
+3. NEVER mention any slide number, PDF filename, or lecture source.
+4. Keep it concise (1–2 sentences), direct, and completely spoiler-free.`;
       const r = await callGeminiRobust(getGeminiKey(), {
-        contents: [{ parts: [{ text: `Translate this short medical exam hint accurately into ${getLangName(targetLang)} using standard medical terminology. Keep Latin organism names and [target answer] intact. Return ONLY the translated hint text:\n${baseHint}` }] }],
-        generationConfig: { temperature: 0.1, thinkingConfig: { thinkingBudget: 0 } }
+        contents: [{ parts: [{ text: promptTxt }] }],
+        generationConfig: { temperature: 0.25, thinkingConfig: { thinkingBudget: 0 } }
       }, false, { mode: 'translate', effort: 'low', cacheKey: ck });
-      const outTxt = (r.text || '').trim();
-      if (outTxt) {
-        trMemCache[ck] = outTxt;
-        try { localStorage.setItem(ck, outTxt); } catch(_) {}
-      }
-      if (hintLang === targetLang && state.queue[state.currentIdx] && state.queue[state.currentIdx].id === q.id) {
-        txtEl.textContent = outTxt || baseHint;
+      const outTxt = (r.text || '').trim() || buildConceptCueFallback(q);
+      ragTipMemCache[ck] = outTxt;
+      try { sessionStorage.setItem(ck, outTxt); } catch(_) {}
+      if (state.queue[state.currentIdx] && state.queue[state.currentIdx].id === q.id) {
+        txtEl.textContent = outTxt;
       }
     } catch(_) {
-      if (state.queue[state.currentIdx] && state.queue[state.currentIdx].id === q.id) txtEl.textContent = baseHint;
+      if (state.queue[state.currentIdx] && state.queue[state.currentIdx].id === q.id) txtEl.textContent = buildConceptCueFallback(q);
     }
   }
 
   function renderHintUi(q) {
     const btn = $('hintToggleBtn');
     const box = $('qHintBox');
-    const txtEl = $('qHintText');
     if (!btn || !box || !q) return;
     const isStudy = state.quizMode === 'study' && state.activeMode !== 'MOCK_50';
     btn.classList.toggle('hidden', !isStudy);
-    const used = !!(state.hintsUsed && state.hintsUsed[q.id]);
-    if (isStudy && used) {
+    if ($('keyInfoBtn')) $('keyInfoBtn').classList.toggle('hidden', !isStudy);
+    const tipShown = !!(state.tipShown && state.tipShown[q.id]);
+    if (isStudy && tipShown) {
       box.classList.remove('hidden');
-      btn.style.borderColor = 'var(--warning)';
-      btn.style.color = 'var(--warning)';
-      btn.textContent = 'Tip Shown';
+      btn.classList.add('active');
       applyHintTranslation(q);
     } else {
       box.classList.add('hidden');
-      btn.style.borderColor = '';
-      btn.style.color = '';
-      btn.textContent = 'Attending Tip';
+      btn.classList.remove('active');
     }
   }
+  if (!state.tipShown) state.tipShown = {};
   if ($('hintToggleBtn')) {
     $('hintToggleBtn').addEventListener('click', () => {
       const q = state.queue[state.currentIdx];
       if (!q || state.quizMode !== 'study') return;
       if (!state.hintsUsed) state.hintsUsed = {};
-      state.hintsUsed[q.id] = true;
+      if (!state.tipShown) state.tipShown = {};
+      state.tipShown[q.id] = !state.tipShown[q.id];
+      if (state.tipShown[q.id]) state.hintsUsed[q.id] = true;
       saveState();
       renderHintUi(q);
     });
   }
 
-  // Wrap renderQuestion to keep URL hash, AMBOSS hammers, Attending Tip, AI context badge, i18n chrome & active translations synced independently
+  // Wrap renderQuestion: Global site UI uses siteUiLang (Item 7), NEVER qLang!
   const _origRenderQuestion = renderQuestion;
   renderQuestion = function () {
     _origRenderQuestion();
     persistActiveSessionIdx();
     syncUrlHash(false);
-    applyQuizUiI18n(qLang);
+    applyQuizUiI18n(siteUiLang);
     applyExpUiI18n(expLang);
     const q = state.queue[state.currentIdx];
     if (q) {
+      if (lastTimedQid !== q.id) { lastTimedQid = q.id; qSec = 0; window.__qElapsedSec = 0; if ($('qTimerVal')) $('qTimerVal').textContent = '00:00'; }
       renderHammerBadge(q);
+      applyKeyInfoHighlight(q);
       renderHintUi(q);
       if ($('aiChatCtxBadge')) $('aiChatCtxBadge').textContent = q.id;
     }

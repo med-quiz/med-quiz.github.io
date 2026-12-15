@@ -123,7 +123,7 @@
 
   .top-nav-inner {
     max-width: 1120px; margin: 0 auto; padding: 0 20px; min-height: 54px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    display: flex; align-items: stretch; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
   .brand-group { display: flex; align-items: stretch; gap: 18px; }
   .brand {
@@ -137,22 +137,24 @@
   }
   .brand-title { font-size: 0.94rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
 
-  /* Joined Tabs at top (merges into sub-nav), rounded pill when scrolled */
-  .top-tabs { display: flex; align-items: flex-end; gap: 4px; }
+  /* Seamless Joined Tabs at top (merges flush into sub-nav), rounded pill when scrolled */
+  .top-tabs { display: flex; align-items: flex-end; gap: 4px; padding-top: 8px; }
   .top-tab {
     position: relative; border: 1px solid transparent; border-bottom: none;
     background: transparent; color: var(--muted);
     font-family: inherit; font-size: 0.8rem; font-weight: 600;
-    padding: 9px 14px; border-radius: 9px 9px 0 0; cursor: pointer;
-    margin-bottom: -1px;
+    padding: 9px 15px 10px; border-radius: 9px 9px 0 0; cursor: pointer;
+    margin-bottom: -1px; z-index: 2;
     transition: background-color 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease), border-radius 220ms var(--ease), margin 220ms var(--ease);
   }
   .top-tab:hover { color: var(--fg); }
   .top-tab.active {
     background: var(--surface); color: var(--fg); font-weight: 700;
-    border-color: var(--border);
+    border-color: var(--border); border-bottom: 1px solid var(--surface);
+    z-index: 5;
   }
-  .nav-shell.scrolled .top-tabs { align-items: center; }
+  .nav-shell.scrolled .top-nav-inner { align-items: center; }
+  .nav-shell.scrolled .top-tabs { align-items: center; padding-top: 0; }
   .nav-shell.scrolled .top-tab {
     border-radius: 8px; border-bottom: 1px solid transparent; margin-bottom: 0; padding: 6px 12px;
   }
@@ -160,7 +162,7 @@
     background: var(--surface); border-color: var(--border);
   }
 
-  .header-actions { display: flex; align-items: center; gap: 7px; padding: 6px 0; }
+  .header-actions { display: flex; align-items: center; gap: 7px; padding: 8px 0; }
   .nav-select-wrap {
     display: inline-flex; align-items: center; gap: 5px; height: 31px; padding: 0 8px;
     border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--muted);
@@ -233,18 +235,39 @@
     margin: 0 0 20px; font-size: clamp(1.55rem, 3vw, 2.05rem);
     font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; color: var(--fg);
   }
+  @keyframes typingGlowSpin {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
   .search-card {
+    position: relative;
     background: var(--card); border: 1.5px solid var(--border-strong);
     border-radius: 14px; padding: 14px 16px 12px;
     box-shadow: var(--shadow-sm);
-    transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+    transition: border-color 200ms var(--ease), box-shadow 220ms var(--ease);
     text-align: left;
   }
   .search-card:focus-within { border-color: var(--fg); box-shadow: var(--shadow-md); }
-  .search-card.ai-active {
-    border-color: var(--ai-accent);
-    box-shadow: 0 8px 28px -10px color-mix(in srgb, var(--ai-accent) 28%, transparent);
+  .search-card.ai-active { border-color: var(--fg); }
+  .search-card.typing-glow {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      linear-gradient(110deg, #14b8a6, #38bdf8, #818cf8, #f472b6, #14b8a6) border-box;
+    background-size: 100% 100%, 260% 260%;
+    animation: typingGlowSpin 3.4s linear infinite;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14), 0 12px 30px -10px rgba(20, 184, 166, 0.28);
   }
+  .glow-toggle-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    border-radius: 7px; padding: 4px 8px; font-family: inherit; font-size: 0.7rem; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    transition: color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .glow-toggle-btn.on { color: var(--fg); border-color: var(--border-strong); }
+  .glow-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); }
+  .glow-toggle-btn.on .glow-dot { background: linear-gradient(135deg, #14b8a6, #38bdf8, #f472b6); }
   .search-top-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
   .search-input {
     flex: 1; border: none; background: transparent; color: var(--fg);
@@ -265,32 +288,35 @@
     font-family: inherit; font-size: 0.75rem; font-weight: 700;
     padding: 5px 12px; cursor: pointer; transition: all 140ms var(--ease);
   }
-  .mode-btn.active-search { background: var(--card); color: var(--fg); box-shadow: inset 0 0 0 1px var(--border-strong); }
-  .mode-btn.active-ai { background: var(--ai-soft); color: var(--ai-accent); box-shadow: inset 0 0 0 1px var(--ai-accent); }
+  .mode-btn.active-search, .mode-btn.active-ai {
+    background: var(--card); color: var(--fg); box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
   .search-go-btn {
     width: 34px; height: 34px; border-radius: 999px; border: none;
     background: var(--primary); color: var(--primary-fg);
     display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     transition: transform 120ms var(--ease), opacity 140ms var(--ease);
   }
-  .search-card.ai-active .search-go-btn { background: var(--ai-accent); color: #fff; }
   .search-go-btn:active { transform: scale(0.94); }
 
+  /* Neutral Zinc Shade Promo Strip (no purple) */
   .ai-promo-strip {
     margin: -3px auto 0; max-width: 618px;
-    background: var(--ai-soft); border: 1px solid color-mix(in srgb, var(--ai-accent) 22%, transparent);
+    background: var(--surface); border: 1px solid var(--border);
     border-top: none; border-radius: 0 0 12px 12px; padding: 10px 16px;
-    text-align: left; font-size: 0.76rem; color: var(--ai-accent);
+    text-align: left; font-size: 0.76rem; color: var(--fg-secondary);
     display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
   }
-  .ai-promo-strip strong { display: block; font-size: 0.78rem; }
+  .ai-promo-strip:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+  .ai-promo-strip strong { display: block; font-size: 0.78rem; color: var(--fg); }
   .ai-chips-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
   .ai-quick-chip {
     border: 1px solid var(--border); background: var(--card); color: var(--fg-secondary);
     border-radius: 999px; padding: 6px 13px; font-family: inherit; font-size: 0.75rem; font-weight: 600;
     cursor: pointer; transition: border-color 140ms var(--ease), color 140ms var(--ease), transform 120ms var(--ease);
   }
-  .ai-quick-chip:hover { border-color: var(--ai-accent); color: var(--ai-accent); transform: translateY(-1px); }
+  .ai-quick-chip:hover { border-color: var(--fg); color: var(--fg); transform: translateY(-1px); }
 
   .ai-answer-box {
     margin-top: 16px; text-align: left; background: var(--card);
@@ -364,13 +390,72 @@
   }
   .btn-outline:hover { background: var(--surface); }
 
-  /* Dedicated Full-Page AI Mode Chat View */
-  .ai-page-shell {
-    max-width: 820px; margin: 0 auto;
+  /* Dedicated Full-Page AI Mode Chat View with History Sidebar + Labels (Item 5) */
+  .ai-page-layout {
+    display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 14px;
+    height: calc(100vh - 185px); min-height: 520px;
+  }
+  .ai-sidebar {
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    display: flex; flex-direction: column; height: calc(100vh - 185px); min-height: 480px;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-sm);
+  }
+  .ai-sb-head { padding: 12px; border-bottom: 1px solid var(--border); display: flex; gap: 6px; }
+  .ai-sb-labels { padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 5px; align-items: center; background: var(--surface); }
+  .ai-lbl-pill {
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    border-radius: 999px; padding: 2px 8px; font-size: 0.68rem; font-weight: 600; cursor: pointer;
+  }
+  .ai-lbl-pill.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+  .ai-sb-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .ai-chat-item {
+    border: 1px solid transparent; border-radius: 9px; padding: 8px 10px;
+    cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+    transition: background-color 130ms var(--ease), border-color 130ms var(--ease);
+  }
+  .ai-chat-item:hover { background: var(--surface); }
+  .ai-chat-item.active { background: var(--surface); border-color: var(--border-strong); }
+  .ai-chat-item-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .ai-chat-item-title { font-size: 0.78rem; font-weight: 600; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .ai-chat-item-acts { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+  .ai-mini-btn { border: none; background: transparent; color: var(--muted); font-size: 0.7rem; padding: 2px 4px; border-radius: 4px; cursor: pointer; }
+  .ai-mini-btn:hover { background: var(--surface-hover); color: var(--fg); }
+  .ai-chat-tag { font-size: 0.64rem; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--surface-hover); color: var(--fg-secondary); width: fit-content; }
+
+  .ai-page-shell {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    display: flex; flex-direction: column; height: 100%;
     box-shadow: var(--shadow-sm); overflow: hidden;
   }
+
+  /* Dedicated Session History Sub-Page (Item 6) */
+  .sh-back { display: inline-flex; align-items: center; gap: 5px; border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 0 0 10px; }
+  .sh-back:hover { color: var(--fg); }
+  .sh-date-sep { display: flex; align-items: center; gap: 14px; margin: 22px 0 12px; color: var(--muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .sh-date-sep::before, .sh-date-sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .sh-pager { display: flex; justify-content: center; gap: 6px; margin-top: 22px; }
+  .sh-pg-btn { min-width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .sh-pg-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+  /* Dedicated Study Analysis View (Item 8) */
+  .an-head { margin-bottom: 18px; }
+  .an-head h1 { margin: 0 0 4px; font-size: 1.45rem; font-weight: 800; letter-spacing: -0.03em; }
+  .an-head p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+  .an-top-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; margin-bottom: 28px; }
+  .an-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); margin-bottom: 14px; }
+  .an-seg-btn { border: none; background: transparent; color: var(--muted); padding: 6px 12px; font-family: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+  .an-seg-btn.active { background: var(--card); color: var(--accent-teal); box-shadow: inset 0 0 0 1px var(--accent-teal); }
+  .an-chart-box { position: relative; min-height: 230px; display: flex; flex-direction: column; justify-content: center; }
+  .an-lock-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; background: color-mix(in srgb, var(--card) 78%, transparent); border-radius: 10px; padding: 16px; }
+  .an-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .an-kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow-sm); }
+  .an-kpi-lbl { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .an-kpi-val { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; color: var(--fg); font-family: var(--font-mono); }
+  .an-kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
+  .an-dom-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+  .an-dom-row:last-child { border-bottom: none; }
+  .an-dom-bar { flex: 1; height: 7px; border-radius: 999px; background: var(--surface); overflow: hidden; display: flex; }
+
+  @media (max-width: 900px) { .ai-page-layout, .an-top-grid { grid-template-columns: 1fr; height: auto; } .ai-sidebar { max-height: 240px; } .an-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .ai-page-head {
     padding: 13px 18px; border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -505,9 +590,15 @@
           <span class="kbd-hint">Ctrl+/</span>
         </div>
         <div class="search-bottom-row">
-          <div class="mode-seg" role="tablist">
-            <button id="modeSearchBtn" type="button" class="mode-btn active-search">Search</button>
-            <button id="modeAiBtn" type="button" class="mode-btn">AI Mode</button>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="mode-seg" role="tablist">
+              <button id="modeSearchBtn" type="button" class="mode-btn active-search">Search</button>
+              <button id="modeAiBtn" type="button" class="mode-btn">AI Mode</button>
+            </div>
+            <button id="glowToggleBtn" type="button" class="glow-toggle-btn on" title="Toggle typing glow effect">
+              <span class="glow-dot"></span>
+              <span id="glowToggleLbl">Glow</span>
+            </button>
           </div>
           <button id="searchGoBtn" type="button" class="search-go-btn" title="Run search or ask AI">
             <svg id="searchGoIco" class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -559,58 +650,132 @@
     </div>
   </section>
 
-  <!-- VIEW 2: DEDICATED AI MODE FULL CHAT PAGE -->
+  <!-- VIEW 2: DEDICATED AI MODE FULL CHAT PAGE WITH HISTORY & LABELS (Item 5) -->
   <section id="viewAiPage" class="view-section">
-    <div class="ai-page-shell">
-      <div class="ai-page-head">
-        <div>
-          <div style="font-weight:800; font-size:0.95rem;">MED-QUIZ AI Tutor</div>
-          <div style="font-size:0.72rem; color:var(--muted);">Hybrid RAG across 37 lectures, matome PDFs &amp; medical web references</div>
+    <div class="ai-page-layout">
+      <aside class="ai-sidebar" aria-label="Chat history">
+        <div class="ai-sb-head">
+          <button id="aiNewChatBtn" type="button" class="btn-pri" style="flex:1; padding:7px 10px;">+ New Chat</button>
+          <button id="aiNewLabelBtn" type="button" class="btn-sec" style="padding:7px 9px;" title="Create label">+ Label</button>
         </div>
-        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-          <select id="aiPageEffort" class="lang-select" style="background:var(--card); border:1px solid var(--border); border-radius:7px; padding:4px 8px; height:29px;">
-            <option value="low">Fast (1–2s)</option>
-            <option value="med">Balanced</option>
-            <option value="high">Deep</option>
-          </select>
-          <select id="aiPageLang" class="lang-select" style="background:var(--card); border:1px solid var(--border); border-radius:7px; padding:4px 8px; height:29px;"></select>
-          <button id="aiPageClearBtn" type="button" class="btn-sec" style="padding:4px 10px; font-size:0.74rem;">Clear</button>
+        <div id="aiLabelFilterBar" class="ai-sb-labels"></div>
+        <div id="aiHistoryList" class="ai-sb-list"></div>
+      </aside>
+
+      <div class="ai-page-shell">
+        <div class="ai-page-head">
+          <div>
+            <div id="aiActiveChatTitle" style="font-weight:800; font-size:0.95rem;">MED-QUIZ AI Tutor</div>
+            <div style="font-size:0.72rem; color:var(--muted);">Hybrid RAG across 37 lectures, matome PDFs &amp; medical web references</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <select id="aiPageEffort" class="lang-select" style="background:var(--card); border:1px solid var(--border); border-radius:7px; padding:4px 8px; height:29px;">
+              <option value="low">Fast (1–2s)</option>
+              <option value="med">Balanced</option>
+              <option value="high">Deep</option>
+            </select>
+            <select id="aiPageLang" class="lang-select" style="background:var(--card); border:1px solid var(--border); border-radius:7px; padding:4px 8px; height:29px;"></select>
+            <button id="aiPageClearBtn" type="button" class="btn-sec" style="padding:4px 10px; font-size:0.74rem;">Clear</button>
+          </div>
         </div>
+        <div id="aiPageMsgs" class="ai-page-msgs">
+          <div class="ai-bubble-bot">Ask any microbiology, infectious disease, pharmacology, or clinical exam question in English, Vietnamese, Japanese, Korean, Chinese, or Lao.</div>
+        </div>
+        <form id="aiPageForm" class="ai-page-foot">
+          <button id="aiPageMicBtn" type="button" class="mic-btn" title="Voice input (6 languages)">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          </button>
+          <textarea id="aiPageInput" rows="2" class="ai-page-input" placeholder="Ask MED-QUIZ AI Tutor..."></textarea>
+          <button id="aiPageStopBtn" type="button" class="btn-sec" style="display:none; color:var(--error); border-color:var(--error);">Stop</button>
+          <button id="aiPageSendBtn" type="submit" class="btn-pri" style="height:38px; padding:0 16px;">Send</button>
+        </form>
       </div>
-      <div id="aiPageMsgs" class="ai-page-msgs">
-        <div class="ai-bubble-bot">Ask any microbiology, infectious disease, pharmacology, or clinical exam question in English, Vietnamese, Japanese, Korean, Chinese, or Lao.</div>
-      </div>
-      <form id="aiPageForm" class="ai-page-foot">
-        <button id="aiPageMicBtn" type="button" class="mic-btn" title="Voice input (6 languages)">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-        </button>
-        <textarea id="aiPageInput" rows="2" class="ai-page-input" placeholder="Ask MED-QUIZ AI Tutor..."></textarea>
-        <button id="aiPageStopBtn" type="button" class="btn-sec" style="display:none; color:var(--error); border-color:var(--error);">Stop</button>
-        <button id="aiPageSendBtn" type="submit" class="btn-pri" style="height:38px; padding:0 16px;">Send</button>
-      </form>
     </div>
   </section>
 
-  <!-- VIEW 3: QUESTION BANK TAB (Create a Question Bank Session + Session History) -->
+  <!-- VIEW 3: QUESTION BANK TAB (Create a Question Bank Session + Conditional Session History) -->
   <section id="viewQbank" class="view-section">
-    <h1 style="margin:0 0 18px; font-size:1.55rem; font-weight:800; letter-spacing:-0.03em;">Question Bank</h1>
+    <h1 id="qbHeading" style="margin:0 0 18px; font-size:1.55rem; font-weight:800; letter-spacing:-0.03em;">Question Bank</h1>
     <div class="panel" style="margin-bottom:24px;">
       <div class="panel-body" style="display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:22px;">
-        <h2 style="margin:0; font-size:1.05rem; font-weight:800;">Create a Question Bank Session</h2>
-        <p style="margin:0; font-size:0.84rem; color:var(--muted); max-width:600px;">Create a custom Question Bank session tailored to your study goals. Choose disciplines, individual lectures, references, hammer difficulty, and exact question count.</p>
+        <h2 id="qbCreateTitle" style="margin:0; font-size:1.05rem; font-weight:800;">Create a Question Bank Session</h2>
+        <p id="qbCreateDesc" style="margin:0; font-size:0.84rem; color:var(--muted); max-width:600px;">Create a custom Question Bank session tailored to your study goals. Choose disciplines, individual lectures, references, hammer difficulty, and exact question count.</p>
         <button id="qbCreateBtn" type="button" class="btn-pri" style="padding:10px 18px; font-size:0.82rem; margin-top:4px;">Create a Question Bank Session</button>
       </div>
     </div>
 
-    <div class="dash-header">
-      <h2>Session History</h2>
-      <button id="qbSeeAllBtn" type="button" class="link-btn" style="display:none;">See all &rsaquo;</button>
-    </div>
-    <div class="panel">
-      <div class="panel-head"><span>Latest question sessions</span></div>
-      <div class="panel-body">
-        <div id="qbSessionMount"></div>
+    <div id="qbHistoryWrap" style="display:none;">
+      <div class="dash-header">
+        <h2 id="qbHistHeading">Session History</h2>
+        <button id="qbSeeAllBtn" type="button" class="link-btn">See all &rsaquo;</button>
       </div>
+      <div class="panel">
+        <div class="panel-head"><span id="qbLatestHead">Latest question sessions</span></div>
+        <div class="panel-body">
+          <div id="qbSessionMount"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: SESSION HISTORY SUB-PAGE INSIDE QUESTION BANK TAB (Item 6) -->
+  <section id="viewSessionHistory" class="view-section">
+    <button id="shBackBtn" type="button" class="sh-back">&lsaquo; Back</button>
+    <h1 id="shTitle" style="margin:0 0 4px; font-size:1.55rem; font-weight:800; letter-spacing:-0.03em;">Session History</h1>
+    <div id="shRangeSub" style="font-size:0.95rem; font-weight:700; color:var(--muted); margin-bottom:14px;">(0 out of 0)</div>
+    <div id="shListMount"></div>
+    <div id="shPager" class="sh-pager"></div>
+  </section>
+
+  <!-- VIEW 5: DEDICATED STUDY ANALYSIS PAGE (Item 8) -->
+  <section id="viewAnalysis" class="view-section">
+    <div class="an-head">
+      <h1 id="anPerfTitle">Performance over time</h1>
+      <p id="anPerfSub">A visualization of trends in your learning stats</p>
+    </div>
+
+    <div class="an-top-grid">
+      <div class="panel">
+        <div class="panel-body">
+          <div class="an-seg" role="tablist">
+            <button type="button" class="an-seg-btn active" data-an-metric="pop">Probability of passing</button>
+            <button type="button" class="an-seg-btn" data-an-metric="epc">EPC</button>
+          </div>
+          <div id="anChartMount" class="an-chart-box"></div>
+          <div id="anChartFootnote" style="margin-top:12px; font-size:0.75rem; color:var(--muted); line-height:1.45;">
+            This is your probability of passing over time, calculated from your Equated Percent Correct (EPC), which is adjusted for item difficulty (1–5 hammers) and exam relevance.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-body">
+          <div class="an-seg" role="tablist">
+            <button type="button" class="an-seg-btn active" data-an-scope="all">All attempts</button>
+            <button type="button" class="an-seg-btn" data-an-scope="latest">Latest attempt</button>
+          </div>
+          <div id="anDonutMount" class="donut-wrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-header" style="margin-bottom:12px;">
+      <div>
+        <h2 id="anCompTitle" style="font-size:1.25rem; margin-bottom:2px;">Completion</h2>
+        <div id="anCompSub" style="font-size:0.8rem; color:var(--muted);">An overview of your progress in the Question Bank</div>
+      </div>
+      <select id="anDateRange" class="lang-select" style="background:var(--card); border:1px solid var(--border-strong); border-radius:8px; padding:6px 12px; height:34px; max-width:none;">
+        <option value="all">Date range: All-time</option>
+        <option value="7">Date range: Last 7 days</option>
+        <option value="30">Date range: Last 30 days</option>
+      </select>
+    </div>
+
+    <div id="anKpiMount" class="an-kpi-grid"></div>
+
+    <div class="panel">
+      <div class="panel-head"><span id="anDomTitle">Domain Performance Breakdown</span></div>
+      <div class="panel-body" id="anDomMount"></div>
     </div>
   </section>
 </main>
@@ -752,10 +917,13 @@
 const DEFAULT_PROXY = 'https://med-quiz-ai-proxy.med-quiz-iuhw.workers.dev';
 const SESSIONS_KEY = 'iuhw_sessions_v1';
 const THEME_KEY = 'med_quiz_theme_v1';
-const LANG_KEY = 'iuhw_hub_lang_v1';
+const LANG_KEY = 'med_quiz_ui_lang_v1';
+const AI_CHATS_KEY = 'iuhw_ai_chats_v1';
+const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
+const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v21';
+const QUIZ_VER = 'v22';
 
 const HUB_I18N = {
   en: {
@@ -907,16 +1075,60 @@ const SB_BLOCKS = [
   window.addEventListener('scroll', syncScrollNav, { passive: true });
   syncScrollNav();
 
-  // 3. Language Setup
+  // 3. Global UI Language Setup (synced across ALL pages except Question/Explanation manual lang)
   const langSel = document.getElementById('hubLangSelect');
   const aiPageLangSel = document.getElementById('aiPageLang');
   const langOpts = Object.keys(HUB_I18N).map(k => `<option value="${k}">${HUB_I18N[k].label}</option>`).join('');
   langSel.innerHTML = langOpts;
   aiPageLangSel.innerHTML = `<option value="auto">Auto (match)</option>` + langOpts;
   let curLang = 'en';
-  try { curLang = localStorage.getItem(LANG_KEY) || 'en'; } catch(_) {}
+  try { curLang = localStorage.getItem(LANG_KEY) || localStorage.getItem('iuhw_hub_lang_v1') || 'en'; } catch(_) {}
   if (!HUB_I18N[curLang]) curLang = 'en';
   langSel.value = curLang;
+
+  const NAV_I18N = {
+    en: { learning:'Learning', qbank:'Question Bank', exams:'Medical Exams', overview:'Overview', ai:'AI Mode', analysis:'Analysis', sessHist:'Session History', latest:'Latest question sessions', newChat:'+ New Chat', newLbl:'+ Label', back:'Back', perf:'Performance over time', perfSub:'A visualization of trends in your learning stats', comp:'Completion', compSub:'An overview of your progress in the Question Bank' },
+    vi: { learning:'Học tập', qbank:'Ngân hàng câu hỏi', exams:'Kỳ thi Y khoa', overview:'Tổng quan', ai:'AI Mode', analysis:'Phân tích', sessHist:'Lịch sử phiên học', latest:'Các phiên luyện đề gần nhất', newChat:'+ Đoạn chat mới', newLbl:'+ Nhãn', back:'Quay lại', perf:'Hiệu suất theo thời gian', perfSub:'Biểu đồ xu hướng tiến bộ học tập của bạn', comp:'Mức độ hoàn thành', compSub:'Tổng quan tiến độ làm bài trong Ngân hàng câu hỏi' },
+    ja: { learning:'学習', qbank:'問題バンク', exams:'医学試験', overview:'概要', ai:'AI Mode', analysis:'分析', sessHist:'セッション履歴', latest:'最新の問題セッション', newChat:'+ 新規チャット', newLbl:'+ ラベル', back:'戻る', perf:'時系列パフォーマンス', perfSub:'学習データの推移を可視化', comp:'完了状況', compSub:'問題バンク全体の進捗概要' },
+    ko: { learning:'학습', qbank:'문제은행', exams:'의학 시험', overview:'개요', ai:'AI Mode', analysis:'분석', sessHist:'세션 기록', latest:'최근 문제 세션', newChat:'+ 새 채팅', newLbl:'+ 라벨', back:'뒤로', perf:'시간별 성취도', perfSub:'학습 통계 추이 시각화', comp:'완료 현황', compSub:'문제은행 진행 상황 요약' },
+    'zh-CN': { learning:'学习', qbank:'题库', exams:'医学考试', overview:'概览', ai:'AI Mode', analysis:'学习分析', sessHist:'练习历史', latest:'最近题库会话', newChat:'+ 新建对话', newLbl:'+ 标签', back:'返回', perf:'成绩趋势', perfSub:'学习数据与正确率变化趋势', comp:'完成进度', compSub:'题库整体刷题进度概览' },
+    lo: { learning:'ການຮຽນ', qbank:'ຄັງຄຳຖາມ', exams:'ການສອບເສັງແພດ', overview:'ພາບລວມ', ai:'AI Mode', analysis:'ການວິເຄາະ', sessHist:'ປະຫວັດການຝຶກ', latest:'ຊຸດຄຳຖາມຫຼ້າສຸດ', newChat:'+ ແຊັດໃໝ່', newLbl:'+ ປ້າຍ', back:'ກັບຄືນ', perf:'ຜົນງານຕາມເວລາ', perfSub:'ກຣາຟສະແດງແນວໂນ້ມການຮຽນຂອງທ່ານ', comp:'ຄວາມຄືບໜ້າ', compSub:'ພາບລວມຄວາມຄືບໜ້າໃນຄັງຄຳຖາມ' }
+  };
+  function applyGlobalNavI18n() {
+    const n = NAV_I18N[curLang] || NAV_I18N.en;
+    const t = HUB_I18N[curLang] || HUB_I18N.en;
+    const topL = document.querySelector('[data-top-tab="learning"]'); if (topL) topL.textContent = n.learning;
+    const topQ = document.querySelector('[data-top-tab="qbank"]'); if (topQ) topQ.textContent = n.qbank;
+    const subY = document.querySelector('.sub-year-pill'); if (subY) subY.textContent = n.exams;
+    const sOv = document.querySelector('[data-sub-nav="overview"]'); if (sOv) sOv.textContent = n.overview;
+    const sAi = document.querySelector('[data-sub-nav="ai"]'); if (sAi) sAi.textContent = n.ai;
+    const sAn = document.querySelector('[data-sub-nav="analysis"]'); if (sAn) sAn.textContent = n.analysis;
+    if (document.getElementById('ovSessHead')) document.getElementById('ovSessHead').textContent = n.latest;
+    if (document.getElementById('qbHeading')) document.getElementById('qbHeading').textContent = n.qbank;
+    if (document.getElementById('qbHistHeading')) document.getElementById('qbHistHeading').textContent = n.sessHist;
+    if (document.getElementById('qbLatestHead')) document.getElementById('qbLatestHead').textContent = n.latest;
+    if (document.getElementById('shTitle')) document.getElementById('shTitle').textContent = n.sessHist;
+    if (document.getElementById('shBackBtn')) document.getElementById('shBackBtn').innerHTML = `&lsaquo; ${esc(n.back)}`;
+    if (document.getElementById('aiNewChatBtn')) document.getElementById('aiNewChatBtn').textContent = n.newChat;
+    if (document.getElementById('aiNewLabelBtn')) document.getElementById('aiNewLabelBtn').textContent = n.newLbl;
+    if (document.getElementById('anPerfTitle')) document.getElementById('anPerfTitle').textContent = n.perf;
+    if (document.getElementById('anPerfSub')) document.getElementById('anPerfSub').textContent = n.perfSub;
+    if (document.getElementById('anCompTitle')) document.getElementById('anCompTitle').textContent = n.comp;
+    if (document.getElementById('anCompSub')) document.getElementById('anCompSub').textContent = n.compSub;
+    if (document.getElementById('ovSeeAllBtn')) document.getElementById('ovSeeAllBtn').textContent = t.seeAll;
+    if (document.getElementById('qbSeeAllBtn')) document.getElementById('qbSeeAllBtn').innerHTML = `${esc(t.seeAll)} &rsaquo;`;
+  }
+  window.addEventListener('storage', e => {
+    if (e.key === LANG_KEY && e.newValue && HUB_I18N[e.newValue]) {
+      curLang = e.newValue;
+      langSel.value = curLang;
+      applyGlobalNavI18n();
+      setSearchMode(searchMode);
+      renderSessionsAndDonut();
+      if (activeView === 'analysis') renderAnalysisPage();
+      if (activeView === 'session-history') renderFullSessionHistory();
+    }
+  });
 
   function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function renderMd(md) {
@@ -938,42 +1150,90 @@ const SB_BLOCKS = [
     return html;
   }
 
-  // 4. SPA View Switching (Learning -> Overview | Learning -> AI Mode Full Page | Question Bank Tab)
-  let activeView = 'overview'; // 'overview' | 'ai-page' | 'qbank'
+  // 4. SPA View Switching (Overview | AI Mode | Analysis | Question Bank | Session History Sub-page)
+  let activeView = 'overview'; // 'overview' | 'ai-page' | 'analysis' | 'qbank' | 'session-history'
+  let shReturnView = 'qbank';
   const subNav = document.getElementById('subNav');
-  function switchView(view) {
+  function switchView(view, opts) {
+    const prevView = activeView;
+    // Leaving AI Mode: auto-save current conversation so re-entering starts fresh on New Chat (Item 5)
+    if (prevView === 'ai-page' && view !== 'ai-page') {
+      saveCurrentAiChatToHistory();
+    }
     activeView = view;
     document.getElementById('viewOverview').classList.toggle('active', view === 'overview');
     document.getElementById('viewAiPage').classList.toggle('active', view === 'ai-page');
     document.getElementById('viewQbank').classList.toggle('active', view === 'qbank');
+    document.getElementById('viewSessionHistory').classList.toggle('active', view === 'session-history');
+    document.getElementById('viewAnalysis').classList.toggle('active', view === 'analysis');
+
+    const isQbTab = (view === 'qbank' || view === 'session-history');
     document.querySelectorAll('[data-top-tab]').forEach(b => {
-      const isQb = view === 'qbank';
-      b.classList.toggle('active', isQb ? b.dataset.topTab === 'qbank' : b.dataset.topTab === 'learning');
+      b.classList.toggle('active', isQbTab ? b.dataset.topTab === 'qbank' : b.dataset.topTab === 'learning');
     });
-    subNav.classList.toggle('hidden-sub', view === 'qbank');
+    subNav.classList.toggle('hidden-sub', isQbTab);
     document.querySelectorAll('[data-sub-nav]').forEach(b => {
-      b.classList.toggle('active', (view === 'ai-page' && b.dataset.subNav === 'ai') || (view === 'overview' && b.dataset.subNav === 'overview'));
+      b.classList.toggle('active',
+        (view === 'overview' && b.dataset.subNav === 'overview') ||
+        (view === 'ai-page' && b.dataset.subNav === 'ai') ||
+        (view === 'analysis' && b.dataset.subNav === 'analysis')
+      );
     });
     window.scrollTo({ top: 0, behavior: 'instant' });
-    renderSessionsAndDonut();
+
+    // Returning to Overview resets hero chat box to clean initial state (Item 4)
+    if (view === 'overview') {
+      searchBox.value = '';
+      searchQuery = '';
+      searchCard.classList.remove('typing-glow');
+      hubAiOutput.style.display = 'none';
+      renderSessionsAndDonut();
+    } else if (view === 'ai-page') {
+      if (!(opts && opts.keepActiveChat)) {
+        startNewAiChat();
+      }
+      renderAiSidebar();
+    } else if (view === 'qbank') {
+      renderSessionsAndDonut();
+    } else if (view === 'session-history') {
+      shPage = 1;
+      renderFullSessionHistory();
+    } else if (view === 'analysis') {
+      renderAnalysisPage();
+    }
   }
   document.getElementById('brandHome').addEventListener('click', () => switchView('overview'));
   document.querySelectorAll('[data-top-tab]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.topTab === 'qbank' ? 'qbank' : 'overview')));
   document.querySelectorAll('[data-sub-nav]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.subNav;
     if (v === 'ai') switchView('ai-page');
-    else if (v === 'analysis') { switchView('overview'); setTimeout(() => document.getElementById('analysisPanel').scrollIntoView({ behavior: 'smooth' }), 60); }
+    else if (v === 'analysis') switchView('analysis');
     else switchView('overview');
   }));
 
-  // 5. Hero Inline Search / AI Mode (stays on Overview!)
+  // 5. Hero Search / AI Mode + Typing Glow Toggle + Auto-route to AI Mode sub-tab on submit (Item 4)
   let searchMode = 'search';
   let searchQuery = '';
+  let glowEnabled = true;
+  try { const g = localStorage.getItem(GLOW_KEY); if (g === '0') glowEnabled = false; } catch(_) {}
   const searchBox = document.getElementById('searchBox');
   const searchCard = document.getElementById('searchCard');
   const aiPromoStrip = document.getElementById('aiPromoStrip');
   const aiQuickRow = document.getElementById('aiQuickRow');
   const hubAiOutput = document.getElementById('hubAiOutput');
+  const glowToggleBtn = document.getElementById('glowToggleBtn');
+  function syncGlowUi() {
+    glowToggleBtn.classList.toggle('on', glowEnabled);
+    document.getElementById('glowToggleLbl').textContent = glowEnabled ? 'Glow: ON' : 'Glow: OFF';
+    const hasText = (searchBox.value || '').trim().length > 0;
+    searchCard.classList.toggle('typing-glow', glowEnabled && hasText);
+  }
+  glowToggleBtn.addEventListener('click', () => {
+    glowEnabled = !glowEnabled;
+    try { localStorage.setItem(GLOW_KEY, glowEnabled ? '1' : '0'); } catch(_) {}
+    syncGlowUi();
+  });
+  syncGlowUi();
 
   function setSearchMode(m) {
     searchMode = m;
@@ -989,7 +1249,7 @@ const SB_BLOCKS = [
     document.getElementById('searchGoIco').innerHTML = isAi
       ? '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
       : '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>';
-    if (!isAi) hubAiOutput.style.display = 'none';
+    hubAiOutput.style.display = 'none';
   }
 
   async function callProxyAi(messages, effort, langRule, signal) {
@@ -1013,40 +1273,191 @@ const SB_BLOCKS = [
     return data.text;
   }
 
-  async function runInlineAi(promptTxt) {
+  // Submitting in Hero AI Mode switches cleanly to AI Mode sub-tab and starts a new chat with that prompt (Item 4)
+  function submitHeroToAiMode(promptTxt) {
     const q = (promptTxt || searchBox.value || '').trim();
     if (!q) return;
-    setSearchMode('ai');
-    hubAiOutput.style.display = 'block';
-    hubAiOutput.innerHTML = '<span style="color:var(--muted);">Thinking...</span>';
-    try {
-      const txt = await callProxyAi([{ role: 'user', parts: [{ text: q }] }], 'low', 'Reply in the same language as the student question.');
-      hubAiOutput.innerHTML = renderMd(txt);
-    } catch (e) {
-      hubAiOutput.innerHTML = `<span style="color:var(--error);">Error: ${esc(e.message)}</span>`;
-    }
+    searchBox.value = '';
+    searchQuery = '';
+    searchCard.classList.remove('typing-glow');
+    switchView('ai-page', { keepActiveChat: false });
+    sendAiPageMsg(q);
   }
 
   document.getElementById('modeSearchBtn').addEventListener('click', () => setSearchMode('search'));
   document.getElementById('modeAiBtn').addEventListener('click', () => { setSearchMode('ai'); searchBox.focus(); });
   aiPromoStrip.addEventListener('click', () => { setSearchMode('ai'); searchBox.focus(); });
-  document.getElementById('searchGoBtn').addEventListener('click', () => { if (searchMode === 'ai') runInlineAi(); else renderSessionsAndDonut(); });
+  document.getElementById('searchGoBtn').addEventListener('click', () => {
+    if (searchMode === 'ai') submitHeroToAiMode();
+    else renderSessionsAndDonut();
+  });
   searchBox.addEventListener('input', e => {
-    if (/^https?:\/\//i.test(e.target.value.trim())) { e.target.value = ''; searchQuery = ''; renderSessionsAndDonut(); return; }
+    if (/^https?:\/\//i.test(e.target.value.trim())) { e.target.value = ''; searchQuery = ''; syncGlowUi(); renderSessionsAndDonut(); return; }
     searchQuery = e.target.value;
+    syncGlowUi();
     if (searchMode === 'search') renderSessionsAndDonut();
   });
-  searchBox.addEventListener('keydown', e => { if (e.key === 'Enter' && searchMode === 'ai') { e.preventDefault(); runInlineAi(); } });
-  document.querySelectorAll('[data-hub-ai]').forEach(btn => btn.addEventListener('click', () => { searchBox.value = btn.dataset.hubAi; runInlineAi(btn.dataset.hubAi); }));
+  searchBox.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && searchMode === 'ai') { e.preventDefault(); submitHeroToAiMode(); }
+  });
+  document.querySelectorAll('[data-hub-ai]').forEach(btn => btn.addEventListener('click', () => submitHeroToAiMode(btn.dataset.hubAi)));
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === '/') { e.preventDefault(); searchBox.removeAttribute('readonly'); searchBox.focus(); } });
 
-  // 6. Dedicated Full-Page AI Tutor Chat (Item 8 + Item 13 Voice Input)
+  // 6. Full AI Mode Chat with Persistent Chat History, Rename, Delete & Custom Labels (Item 5)
+  let aiChats = [];
+  let aiLabels = ['General', 'Bacteria', 'Viruses', 'Exam Prep'];
+  let activeAiLabelFilter = 'ALL';
+  let activeAiChatId = null;
   let aiPageHistory = [];
   let aiPageAbort = null;
+
+  function loadAiStore() {
+    try { const c = JSON.parse(localStorage.getItem(AI_CHATS_KEY) || '[]'); if (Array.isArray(c)) aiChats = c; } catch(_) {}
+    try { const l = JSON.parse(localStorage.getItem(AI_LABELS_KEY) || 'null'); if (Array.isArray(l) && l.length) aiLabels = l; } catch(_) {}
+  }
+  function saveAiStore() {
+    try {
+      localStorage.setItem(AI_CHATS_KEY, JSON.stringify(aiChats));
+      localStorage.setItem(AI_LABELS_KEY, JSON.stringify(aiLabels));
+    } catch(_) {}
+  }
+  loadAiStore();
+
+  function saveCurrentAiChatToHistory() {
+    if (!aiPageHistory.length) return;
+    const now = Date.now();
+    if (activeAiChatId) {
+      const idx = aiChats.findIndex(c => c.id === activeAiChatId);
+      if (idx >= 0) {
+        aiChats[idx].messages = aiPageHistory.slice();
+        aiChats[idx].updatedAt = now;
+        saveAiStore();
+        return;
+      }
+    }
+    const firstUser = aiPageHistory.find(m => m.role === 'user');
+    const rawTitle = firstUser && firstUser.parts && firstUser.parts[0] ? firstUser.parts[0].text : 'New Chat';
+    const title = rawTitle.length > 42 ? rawTitle.slice(0, 42) + '...' : rawTitle;
+    const id = 'chat_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    activeAiChatId = id;
+    aiChats.unshift({ id, title, label: activeAiLabelFilter !== 'ALL' ? activeAiLabelFilter : '', messages: aiPageHistory.slice(), createdAt: now, updatedAt: now });
+    saveAiStore();
+  }
+
+  function startNewAiChat() {
+    saveCurrentAiChatToHistory();
+    activeAiChatId = null;
+    aiPageHistory = [];
+    document.getElementById('aiActiveChatTitle').textContent = 'MED-QUIZ AI Tutor · New Chat';
+    document.getElementById('aiPageMsgs').innerHTML = '<div class="ai-bubble-bot">Ask any microbiology, infectious disease, pharmacology, or clinical exam question in English, Vietnamese, Japanese, Korean, Chinese, or Lao.</div>';
+    renderAiSidebar();
+  }
+
+  function openAiChatById(id) {
+    if (activeAiChatId && activeAiChatId !== id) saveCurrentAiChatToHistory();
+    const chat = aiChats.find(c => c.id === id);
+    if (!chat) return;
+    activeAiChatId = chat.id;
+    aiPageHistory = Array.isArray(chat.messages) ? chat.messages.slice() : [];
+    document.getElementById('aiActiveChatTitle').textContent = chat.title || 'MED-QUIZ AI Tutor';
+    const wrap = document.getElementById('aiPageMsgs');
+    wrap.innerHTML = '';
+    if (!aiPageHistory.length) {
+      wrap.innerHTML = '<div class="ai-bubble-bot">Ask any medical question to continue this chat.</div>';
+    } else {
+      aiPageHistory.forEach(m => {
+        const div = document.createElement('div');
+        if (m.role === 'user') { div.className = 'ai-bubble-user'; div.textContent = m.parts?.[0]?.text || ''; }
+        else { div.className = 'ai-bubble-bot'; div.innerHTML = renderMd(m.parts?.[0]?.text || ''); }
+        wrap.appendChild(div);
+      });
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+    renderAiSidebar();
+  }
+
+  function renderAiSidebar() {
+    const lblBar = document.getElementById('aiLabelFilterBar');
+    const listEl = document.getElementById('aiHistoryList');
+    if (!lblBar || !listEl) return;
+    lblBar.innerHTML = [`<button type="button" class="ai-lbl-pill ${activeAiLabelFilter === 'ALL' ? 'active' : ''}" data-lbl-f="ALL">All</button>`]
+      .concat(aiLabels.map(l => `<button type="button" class="ai-lbl-pill ${activeAiLabelFilter === l ? 'active' : ''}" data-lbl-f="${esc(l)}">${esc(l)}</button>`))
+      .join('');
+    lblBar.querySelectorAll('[data-lbl-f]').forEach(btn => btn.addEventListener('click', () => {
+      activeAiLabelFilter = btn.dataset.lblF;
+      renderAiSidebar();
+    }));
+
+    const shown = activeAiLabelFilter === 'ALL' ? aiChats : aiChats.filter(c => c.label === activeAiLabelFilter);
+    if (!shown.length) {
+      listEl.innerHTML = '<div style="font-size:0.74rem; color:var(--muted); padding:10px 6px; text-align:center;">No saved chats yet.</div>';
+      return;
+    }
+    listEl.innerHTML = shown.map(c => `
+      <div class="ai-chat-item ${c.id === activeAiChatId ? 'active' : ''}" data-open-chat="${esc(c.id)}">
+        <div class="ai-chat-item-top">
+          <span class="ai-chat-item-title" title="${esc(c.title)}">${esc(c.title)}</span>
+          <div class="ai-chat-item-acts">
+            <button type="button" class="ai-mini-btn" data-ren-chat="${esc(c.id)}" title="Rename">✎</button>
+            <button type="button" class="ai-mini-btn" data-tag-chat="${esc(c.id)}" title="Assign label">#</button>
+            <button type="button" class="ai-mini-btn" data-del-chat="${esc(c.id)}" title="Delete">&times;</button>
+          </div>
+        </div>
+        ${c.label ? `<span class="ai-chat-tag">${esc(c.label)}</span>` : ''}
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('[data-open-chat]').forEach(el => el.addEventListener('click', e => {
+      if (e.target.closest('button')) return;
+      openAiChatById(el.dataset.openChat);
+    }));
+    listEl.querySelectorAll('[data-ren-chat]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const chat = aiChats.find(c => c.id === btn.dataset.renChat);
+      if (!chat) return;
+      const next = prompt('Rename chat:', chat.title);
+      if (next && next.trim()) {
+        chat.title = next.trim();
+        if (chat.id === activeAiChatId) document.getElementById('aiActiveChatTitle').textContent = chat.title;
+        saveAiStore(); renderAiSidebar();
+      }
+    }));
+    listEl.querySelectorAll('[data-tag-chat]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const chat = aiChats.find(c => c.id === btn.dataset.tagChat);
+      if (!chat) return;
+      const next = prompt(`Assign label (${aiLabels.join(', ')}), or type a new label (blank to clear):`, chat.label || '');
+      if (next === null) return;
+      const clean = next.trim();
+      chat.label = clean;
+      if (clean && !aiLabels.includes(clean)) aiLabels.push(clean);
+      saveAiStore(); renderAiSidebar();
+    }));
+    listEl.querySelectorAll('[data-del-chat]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const id = btn.dataset.delChat;
+      aiChats = aiChats.filter(c => c.id !== id);
+      saveAiStore();
+      if (activeAiChatId === id) { activeAiChatId = null; aiPageHistory = []; startNewAiChat(); }
+      else renderAiSidebar();
+    }));
+  }
+
+  document.getElementById('aiNewChatBtn').addEventListener('click', startNewAiChat);
+  document.getElementById('aiNewLabelBtn').addEventListener('click', () => {
+    const lbl = prompt('Create a new label for organizing chats:');
+    if (lbl && lbl.trim() && !aiLabels.includes(lbl.trim())) {
+      aiLabels.push(lbl.trim());
+      saveAiStore();
+      renderAiSidebar();
+    }
+  });
+
   async function sendAiPageMsg(text) {
     const txt = (text || '').trim();
     if (!txt) return;
     const wrap = document.getElementById('aiPageMsgs');
+    if (aiPageHistory.length === 0) wrap.innerHTML = '';
     const uDiv = document.createElement('div'); uDiv.className = 'ai-bubble-user'; uDiv.textContent = txt; wrap.appendChild(uDiv);
     const bDiv = document.createElement('div'); bDiv.className = 'ai-bubble-bot'; bDiv.textContent = 'Thinking...'; wrap.appendChild(bDiv);
     wrap.scrollTop = wrap.scrollHeight;
@@ -1062,6 +1473,8 @@ const SB_BLOCKS = [
       const reply = await callProxyAi(next, eff, lRule, aiPageAbort.signal);
       aiPageHistory.push({ role: 'user', parts: [{ text: txt }] }, { role: 'model', parts: [{ text: reply }] });
       bDiv.innerHTML = renderMd(reply);
+      saveCurrentAiChatToHistory();
+      renderAiSidebar();
     } catch (e) {
       bDiv.innerHTML = e.name === 'AbortError' ? '<span style="color:var(--muted);font-style:italic;">Stopped.</span>' : `<span style="color:var(--error);">Error: ${esc(e.message)}</span>`;
     } finally {
@@ -1076,10 +1489,7 @@ const SB_BLOCKS = [
   });
   document.getElementById('aiPageInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('aiPageForm').requestSubmit(); } });
   document.getElementById('aiPageStopBtn').addEventListener('click', () => { if (aiPageAbort) aiPageAbort.abort(); });
-  document.getElementById('aiPageClearBtn').addEventListener('click', () => {
-    aiPageHistory = [];
-    document.getElementById('aiPageMsgs').innerHTML = '<div class="ai-bubble-bot">Conversation cleared. Ask any medical question.</div>';
-  });
+  document.getElementById('aiPageClearBtn').addEventListener('click', startNewAiChat);
 
   // 6-Language Voice Input (Web Speech API + MediaRecorder Gemini Audio Fallback!)
   const SPEECH_LOCALE = { en:'en-US', vi:'vi-VN', ja:'ja-JP', ko:'ko-KR', 'zh-CN':'zh-CN', lo:'lo-LA' };
@@ -1161,9 +1571,8 @@ const SB_BLOCKS = [
       return;
     }
 
-    seeAllBtn.style.display = filtered.length > 5 ? 'inline-block' : 'none';
-    seeAllBtn.textContent = showAll ? t.showLess : `${t.seeAll} (${filtered.length})`;
-    const visible = showAll ? filtered : filtered.slice(0, 5);
+    seeAllBtn.style.display = 'inline-block';
+    const visible = filtered.slice(0, 5);
 
     mountEl.innerHTML = `<div class="sess-list">` + visible.map(s => {
       const qIds = Array.isArray(s.qIds) ? s.qIds : [];
@@ -1233,8 +1642,12 @@ const SB_BLOCKS = [
     const headPrefix = sessions.length > 0 ? t.continueStudy : t.startStudy;
     document.getElementById('dashHeading').innerHTML = `${esc(headPrefix)} <span class="accent-link">Medical Exams</span>`;
 
-    renderSessionRows(document.getElementById('ovSessionMount'), document.getElementById('ovSeeAllBtn'), showAllOv, sessions, globalAns, globalHints);
-    renderSessionRows(document.getElementById('qbSessionMount'), document.getElementById('qbSeeAllBtn'), showAllQb, sessions, globalAns, globalHints);
+    // Conditional Question Bank Session History (Item 2: hide completely when 0 sessions)
+    const qbHistWrap = document.getElementById('qbHistoryWrap');
+    if (qbHistWrap) qbHistWrap.style.display = sessions.length > 0 ? 'block' : 'none';
+
+    renderSessionRows(document.getElementById('ovSessionMount'), document.getElementById('ovSeeAllBtn'), false, sessions, globalAns, globalHints);
+    renderSessionRows(document.getElementById('qbSessionMount'), document.getElementById('qbSeeAllBtn'), false, sessions, globalAns, globalHints);
 
     // 3-Segment Study Analysis Donut
     const pctPure = liveDone ? Math.round((liveCorrectPure / liveDone) * 100) : 0;
@@ -1266,9 +1679,320 @@ const SB_BLOCKS = [
     document.getElementById('donutCreateSessBtn').addEventListener('click', () => { switchView('qbank'); openSessionBuilder(); });
   }
 
-  document.getElementById('ovSeeAllBtn').addEventListener('click', () => { showAllOv = !showAllOv; renderSessionsAndDonut(); });
-  document.getElementById('qbSeeAllBtn').addEventListener('click', () => { showAllQb = !showAllQb; renderSessionsAndDonut(); });
+  // Clicking See all from EITHER Overview or Question Bank opens the Session History sub-page inside Question Bank tab (Item 6)
+  document.getElementById('ovSeeAllBtn').addEventListener('click', () => { shReturnView = 'overview'; switchView('session-history'); });
+  document.getElementById('qbSeeAllBtn').addEventListener('click', () => { shReturnView = 'qbank'; switchView('session-history'); });
+  document.getElementById('shBackBtn').addEventListener('click', () => switchView(shReturnView));
   document.getElementById('qbCreateBtn').addEventListener('click', openSessionBuilder);
+
+  let shPage = 1;
+  const SH_PER_PAGE = 10;
+  function renderFullSessionHistory() {
+    const t = HUB_I18N[curLang] || HUB_I18N.en;
+    const sessions = loadSessions();
+    let globalAns = {}, globalHints = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem('iuhw_id_quiz_progress_v3') || '{}');
+      globalAns = saved.answers || {};
+      globalHints = saved.hintsUsed || {};
+    } catch(_) {}
+    const total = sessions.length;
+    const totalPages = Math.max(1, Math.ceil(total / SH_PER_PAGE));
+    if (shPage > totalPages) shPage = totalPages;
+    const start = (shPage - 1) * SH_PER_PAGE;
+    const slice = sessions.slice(start, start + SH_PER_PAGE);
+    const end = start + slice.length;
+    document.getElementById('shRangeSub').textContent = total ? `(${start + 1}-${end} out of ${total})` : '(0 out of 0)';
+
+    const mount = document.getElementById('shListMount');
+    if (!slice.length) {
+      mount.innerHTML = `<div class="panel"><div class="panel-body" style="color:var(--muted); font-size:0.84rem;">${esc(t.noSessMsg)}</div></div>`;
+      document.getElementById('shPager').innerHTML = '';
+      return;
+    }
+
+    // Group by calendar date (e.g., DEC 15, 2026)
+    const groups = new Map();
+    slice.forEach(s => {
+      const d = new Date(s.createdAt || Date.now());
+      const key = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(s);
+    });
+
+    let html = '';
+    groups.forEach((arr, dateLbl) => {
+      html += `<div class="sh-date-sep">${esc(dateLbl)}</div><div class="sess-list">`;
+      arr.forEach(s => {
+        const qIds = Array.isArray(s.qIds) ? s.qIds : [];
+        const tot = qIds.length || s.count || 0;
+        let done = 0, cPure = 0, cHint = 0, wrong = 0;
+        qIds.forEach(qid => {
+          const a = globalAns[qid];
+          if (a && a.checked) {
+            done++;
+            if (a.correct) { if (a.usedHint || globalHints[qid]) cHint++; else cPure++; }
+            else wrong++;
+          }
+        });
+        const pPure = tot ? (cPure / tot) * 100 : 0;
+        const pHint = tot ? (cHint / tot) * 100 : 0;
+        const pWrong = tot ? (wrong / tot) * 100 : 0;
+        const modeLbl = s.quizMode === 'exam' ? 'Exam mode' : 'Study mode';
+        html += `
+          <div class="sess-row">
+            <div class="sess-top">
+              <div class="sess-title"><strong>${modeLbl}:</strong> ${esc(s.title)}</div>
+              <div style="display:flex; gap:4px; align-items:center;">
+                <button type="button" class="sess-del" data-sh-ren="${esc(s.id)}" title="Rename session">✎</button>
+                <button type="button" class="sess-del" data-sh-del="${esc(s.id)}" title="Delete session">&times;</button>
+              </div>
+            </div>
+            <div class="sess-bottom">
+              <div class="sess-bar">
+                <div style="width:${pPure}%; background:var(--accent-teal);"></div>
+                <div style="width:${pHint}%; background:var(--warning);"></div>
+                <div style="width:${pWrong}%; background:var(--error);"></div>
+              </div>
+              <span class="sess-cnt">${done}/${tot}</span>
+              <a class="sess-resume" href="./infectious-diseases-quiz.html?v=${QUIZ_VER}#session/${encodeURIComponent(s.id)}">${esc(t.resume)}</a>
+            </div>
+          </div>`;
+      });
+      html += `</div>`;
+    });
+    mount.innerHTML = html;
+
+    mount.querySelectorAll('[data-sh-del]').forEach(btn => btn.addEventListener('click', () => {
+      saveSessions(loadSessions().filter(x => x.id !== btn.dataset.shDel));
+      renderFullSessionHistory();
+      renderSessionsAndDonut();
+    }));
+    mount.querySelectorAll('[data-sh-ren]').forEach(btn => btn.addEventListener('click', () => {
+      const list = loadSessions();
+      const s = list.find(x => x.id === btn.dataset.shRen);
+      if (!s) return;
+      const next = prompt('Rename session:', s.title);
+      if (next && next.trim()) { s.title = next.trim(); saveSessions(list); renderFullSessionHistory(); }
+    }));
+
+    const pager = document.getElementById('shPager');
+    let pHtml = '';
+    for (let p = 1; p <= totalPages; p++) {
+      pHtml += `<button type="button" class="sh-pg-btn ${p === shPage ? 'active' : ''}" data-sh-pg="${p}">${p}</button>`;
+    }
+    pager.innerHTML = pHtml;
+    pager.querySelectorAll('[data-sh-pg]').forEach(b => b.addEventListener('click', () => {
+      shPage = Number(b.dataset.shPg);
+      renderFullSessionHistory();
+    }));
+  }
+
+  // 7B. Dedicated Study Analysis Page (Item 8 — AMBOSS Performance over time + Completion)
+  let anMetric = 'pop'; // 'pop' | 'epc'
+  let anScope = 'all';  // 'all' | 'latest'
+  document.querySelectorAll('[data-an-metric]').forEach(btn => btn.addEventListener('click', () => {
+    anMetric = btn.dataset.anMetric;
+    document.querySelectorAll('[data-an-metric]').forEach(b => b.classList.toggle('active', b === btn));
+    renderAnalysisPage();
+  }));
+  document.querySelectorAll('[data-an-scope]').forEach(btn => btn.addEventListener('click', () => {
+    anScope = btn.dataset.anScope;
+    document.querySelectorAll('[data-an-scope]').forEach(b => b.classList.toggle('active', b === btn));
+    renderAnalysisPage();
+  }));
+  document.getElementById('anDateRange').addEventListener('change', renderAnalysisPage);
+
+  function fmtDurShort(ms) {
+    const sec = Math.max(0, Math.round((ms || 0) / 1000));
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return `${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+  }
+  function fmtTotalTime(ms) {
+    const min = Math.max(0, Math.round((ms || 0) / 60000));
+    const h = Math.floor(min / 60), m = min % 60;
+    return `${h}h ${String(m).padStart(2,'0')}m`;
+  }
+
+  function renderAnalysisPage() {
+    let saved = {};
+    let attemptLog = [];
+    try { saved = JSON.parse(localStorage.getItem('iuhw_id_quiz_progress_v3') || '{}'); } catch(_) {}
+    try { attemptLog = JSON.parse(localStorage.getItem('iuhw_analysis_log_v1') || '[]'); } catch(_) {}
+    const globalAns = saved.answers || {};
+    const globalHints = saved.hintsUsed || {};
+
+    // Build unified attempt records (use attemptLog if present, backfill from globalAns for older answers)
+    const loggedQids = new Set(attemptLog.map(x => x.qid));
+    const records = attemptLog.slice();
+    Object.entries(globalAns).forEach(([qid, a]) => {
+      if (a && a.checked && !loggedQids.has(qid)) {
+        records.push({
+          qid, correct: !!a.correct, usedHint: !!(a.usedHint || globalHints[qid]),
+          hammers: a.hammers || 2, highYield: !!a.highYield,
+          timeMs: a.timeMs || 45000, ts: a.ts || Date.now()
+        });
+      }
+    });
+    records.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+
+    // Date range filter for Completion
+    const rangeVal = document.getElementById('anDateRange').value;
+    const cutoff = rangeVal === 'all' ? 0 : (Date.now() - Number(rangeVal) * 86400000);
+    const rangedRecs = records.filter(r => (r.ts || 0) >= cutoff);
+
+    // Scope for Donut: 'all' attempts vs 'latest' per unique qid
+    let donutRecs = records;
+    if (anScope === 'latest') {
+      const latestMap = new Map();
+      records.forEach(r => latestMap.set(r.qid, r));
+      donutRecs = Array.from(latestMap.values());
+    }
+    let cPure = 0, cHint = 0, cWrong = 0;
+    donutRecs.forEach(r => {
+      if (r.correct) { if (r.usedHint) cHint++; else cPure++; }
+      else cWrong++;
+    });
+    const dTot = donutRecs.length;
+    const uniqueCount = new Set(records.map(r => r.qid)).size;
+    const pctPure = dTot ? Math.round((cPure / dTot) * 100) : 0;
+    const pctHint = dTot ? Math.round((cHint / dTot) * 100) : 0;
+    const pctWrong = dTot ? Math.max(0, 100 - pctPure - pctHint) : 0;
+    const pctComb = dTot ? Math.round(((cPure + cHint) / dTot) * 100) : 0;
+    const C = 2 * Math.PI * 62;
+    const aPure = dTot ? (cPure / dTot) * C : 0;
+    const aHint = dTot ? (cHint / dTot) * C : 0;
+    const aWrong = dTot ? (cWrong / dTot) * C : 0;
+
+    document.getElementById('anDonutMount').innerHTML = `
+      <svg class="donut-svg" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="62" fill="none" stroke="var(--surface-hover)" stroke-width="15"/>
+        ${aWrong > 0 ? `<circle cx="80" cy="80" r="62" fill="none" stroke="var(--error)" stroke-width="15" stroke-dasharray="${aWrong} ${C}" stroke-dashoffset="${-(aPure + aHint)}" transform="rotate(-90 80 80)"/>` : ''}
+        ${aHint > 0 ? `<circle cx="80" cy="80" r="62" fill="none" stroke="var(--warning)" stroke-width="15" stroke-dasharray="${aHint} ${C}" stroke-dashoffset="${-aPure}" transform="rotate(-90 80 80)"/>` : ''}
+        ${aPure > 0 ? `<circle cx="80" cy="80" r="62" fill="none" stroke="var(--accent-teal)" stroke-width="15" stroke-dasharray="${aPure} ${C}" stroke-dashoffset="0" transform="rotate(-90 80 80)"/>` : ''}
+        <text x="80" y="72" text-anchor="middle" fill="var(--fg)" font-family="var(--font-sans)" font-size="25" font-weight="800">${dTot ? pctComb + '%' : '—'}</text>
+        <text x="80" y="91" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="600">Correct +</text>
+        <text x="80" y="105" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="600">Using hints</text>
+      </svg>
+      <div class="analysis-legend">
+        <div class="analysis-sub">Overall you answered ${dTot} attempt${dTot===1?'':'s'} across ${uniqueCount} unique question${uniqueCount===1?'':'s'}.</div>
+        <div class="legend-row"><span class="legend-dot" style="background:var(--accent-teal);"></span><span><strong>Correct</strong> ${pctPure}% <span style="color:var(--muted);">(${cPure})</span></span></div>
+        <div class="legend-row"><span class="legend-dot" style="background:var(--warning);"></span><span><strong>Correct using hints</strong> ${pctHint}% <span style="color:var(--muted);">(${cHint})</span></span></div>
+        <div class="legend-row"><span class="legend-dot" style="background:var(--error);"></span><span><strong>Incorrect</strong> ${pctWrong}% <span style="color:var(--muted);">(${cWrong})</span></span></div>
+      </div>`;
+
+    // Performance over time (EPC & Probability of passing weighted by hammer difficulty + exam relevance)
+    const H_WEIGHT = { 1: 0.8, 2: 0.95, 3: 1.1, 4: 1.25, 5: 1.4 };
+    const dayMap = new Map();
+    let cumWScore = 0, cumWMax = 0;
+    records.forEach(r => {
+      const w = (H_WEIGHT[r.hammers || 2] || 1.0) * (r.highYield ? 1.15 : 1.0);
+      const pts = r.correct ? (r.usedHint ? 0.75 * w : w) : 0;
+      cumWScore += pts; cumWMax += w;
+      const epc = cumWMax > 0 ? (cumWScore / cumWMax) * 100 : 0;
+      const pop = 100 / (1 + Math.exp(-0.14 * (epc - 60)));
+      const dLbl = new Date(r.ts || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      dayMap.set(dLbl, { label: dLbl, epc: Math.round(epc), pop: Math.round(pop) });
+    });
+    const ptsArr = Array.from(dayMap.values());
+    const unlocked = records.length >= 5;
+    document.getElementById('anChartFootnote').textContent = anMetric === 'pop'
+      ? 'This is your probability of passing over time, calculated from your Equated Percent Correct (EPC), adjusted for item difficulty (1–5 hammers) and exam relevance.'
+      : 'Equated Percent Correct (EPC) estimates the percentage of exam-level questions you would answer correctly today, weighted by item difficulty and hint usage.';
+
+    const W = 520, H = 200, padL = 38, padR = 16, padT = 14, padB = 26;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    let gridSvg = '';
+    [0, 20, 40, 60, 80, 100].forEach(v => {
+      const y = padT + plotH - (v / 100) * plotH;
+      gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+      gridSvg += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">${v}%</text>`;
+    });
+    let lineSvg = '';
+    if (unlocked && ptsArr.length) {
+      const coords = ptsArr.map((p, i) => {
+        const x = ptsArr.length === 1 ? (padL + plotW / 2) : (padL + (i / (ptsArr.length - 1)) * plotW);
+        const val = anMetric === 'pop' ? p.pop : p.epc;
+        const y = padT + plotH - (val / 100) * plotH;
+        return { x, y, val, label: p.label };
+      });
+      if (coords.length > 1) {
+        const dPath = coords.map((c, i) => (i === 0 ? `M${c.x},${c.y}` : `L${c.x},${c.y}`)).join(' ');
+        lineSvg += `<path d="${dPath}" fill="none" stroke="var(--accent-teal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+      coords.forEach(c => {
+        lineSvg += `<circle cx="${c.x}" cy="${c.y}" r="4.5" fill="var(--accent-teal)" stroke="var(--card)" stroke-width="2"><title>${c.label}: ${c.val}%</title></circle>`;
+        lineSvg += `<text x="${c.x}" y="${H - 6}" text-anchor="middle" fill="var(--muted)" font-size="10">${esc(c.label)}</text>`;
+      });
+    }
+    const latestMetricVal = ptsArr.length ? (anMetric === 'pop' ? ptsArr[ptsArr.length - 1].pop : ptsArr[ptsArr.length - 1].epc) : 0;
+    document.getElementById('anChartMount').innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">${gridSvg}${lineSvg}</svg>
+      ${unlocked ? `<div style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:0.78rem; color:var(--fg);"><span class="legend-dot" style="background:var(--accent-teal);"></span><span>Your ${anMetric === 'pop' ? 'Probability of passing' : 'Equated Percent Correct (EPC)'}: <strong>${latestMetricVal}%</strong></span></div>` : `
+        <div class="an-lock-overlay">
+          <div style="font-weight:800; font-size:0.9rem; color:var(--fg);">Complete more questions to unlock this chart (${records.length}/5)</div>
+          <div style="font-size:0.76rem; color:var(--muted);">Answer at least 5 questions to plot your ${anMetric === 'pop' ? 'Probability of passing' : 'EPC'} trend over time.</div>
+        </div>`}`;
+
+    // Completion 4 KPI Cards
+    const rUnique = new Set(rangedRecs.map(r => r.qid)).size;
+    const rCorrect = rangedRecs.filter(r => r.correct).length;
+    const rAcc = rangedRecs.length ? Math.round((rCorrect / rangedRecs.length) * 100) : 0;
+    const rTotalMs = rangedRecs.reduce((s, r) => s + (r.timeMs || 0), 0);
+    const rAvgMs = rangedRecs.length ? Math.round(rTotalMs / rangedRecs.length) : 0;
+
+    document.getElementById('anKpiMount').innerHTML = `
+      <div class="an-kpi">
+        <div class="an-kpi-lbl">Questions Answered</div>
+        <div class="an-kpi-val">${rUnique}<span style="font-size:0.92rem; color:var(--muted); font-weight:600;"> / 876</span></div>
+        <div class="an-kpi-sub">${Math.round((rUnique / 876) * 100)}% of Question Bank completed</div>
+      </div>
+      <div class="an-kpi">
+        <div class="an-kpi-lbl">Answered Correctly</div>
+        <div class="an-kpi-val">${rAcc}%</div>
+        <div class="an-kpi-sub">${rCorrect} of ${rangedRecs.length} attempt${rangedRecs.length===1?'':'s'}</div>
+      </div>
+      <div class="an-kpi">
+        <div class="an-kpi-lbl">Time Per Question</div>
+        <div class="an-kpi-val">${fmtDurShort(rAvgMs)}</div>
+        <div class="an-kpi-sub">Average active thinking time</div>
+      </div>
+      <div class="an-kpi">
+        <div class="an-kpi-lbl">Total Time Spent</div>
+        <div class="an-kpi-val">${fmtTotalTime(rTotalMs)}</div>
+        <div class="an-kpi-sub">Cumulative Question Bank time</div>
+      </div>`;
+
+    // Domain Breakdown
+    const DOM_META = [
+      { id:'overview', name:'Overview of Microbiology', blocks:['L01','L02','L03'] },
+      { id:'bacterial', name:'Bacterial Infections', blocks:['L04','L05','L06','L13','L15','L16','L36','L37'] },
+      { id:'parasitic', name:'Parasitic Infections', blocks:['L07','L08','L24'] },
+      { id:'viral', name:'Viral Infections', blocks:['L11','L14','L30','L31','L35','L44'] },
+      { id:'fungal', name:'Fungal Infections', blocks:['L34','L39'] },
+      { id:'syndrome', name:'Organ-System Clinical Syndromes', blocks:['L09','L12','L19','L20','L23','L28','L33','L38','L40'] },
+      { id:'stewardship', name:'Antimicrobials, Vaccines & HAI', blocks:['L17','L18','L27','L29','L32','L41'] }
+    ];
+    document.getElementById('anDomMount').innerHTML = DOM_META.map(dm => {
+      const bSet = new Set(dm.blocks);
+      const dRecs = rangedRecs.filter(r => bSet.has((r.qid || '').split('-')[0]));
+      const dc = dRecs.filter(r => r.correct && !r.usedHint).length;
+      const dh = dRecs.filter(r => r.correct && r.usedHint).length;
+      const dw = dRecs.filter(r => !r.correct).length;
+      const dt = dRecs.length;
+      const pct = dt ? Math.round(((dc + dh) / dt) * 100) : 0;
+      return `
+        <div class="an-dom-row">
+          <span style="width:220px; font-weight:600; flex-shrink:0;">${esc(dm.name)}</span>
+          <div class="an-dom-bar">
+            <div style="width:${dt ? (dc/dt)*100 : 0}%; background:var(--accent-teal);"></div>
+            <div style="width:${dt ? (dh/dt)*100 : 0}%; background:var(--warning);"></div>
+            <div style="width:${dt ? (dw/dt)*100 : 0}%; background:var(--error);"></div>
+          </div>
+          <span style="width:92px; text-align:right; font-family:var(--font-mono); font-size:0.74rem; color:var(--muted);">${dt ? `${pct}% (${dt} Qs)` : '—'}</span>
+        </div>`;
+    }).join('');
+  }
 
   // 8. Question Bank Session Builder (Custom Count + Persistent History)
   const sbModal = document.getElementById('sessionBuilderModal');
@@ -1475,15 +2199,22 @@ const SB_BLOCKS = [
 
   langSel.addEventListener('change', () => {
     curLang = langSel.value;
-    try { localStorage.setItem(LANG_KEY, curLang); } catch(_) {}
+    try {
+      localStorage.setItem(LANG_KEY, curLang);
+      localStorage.setItem('iuhw_hub_lang_v1', curLang);
+    } catch(_) {}
+    applyGlobalNavI18n();
     setSearchMode(searchMode);
     renderSessionsAndDonut();
+    if (activeView === 'analysis') renderAnalysisPage();
+    if (activeView === 'session-history') renderFullSessionHistory();
   });
 
-  function clearAutofill() { if (/^https?:\/\//i.test(searchBox.value.trim())) { searchBox.value = ''; searchQuery = ''; renderSessionsAndDonut(); } }
-  window.addEventListener('pageshow', () => { clearAutofill(); renderSessionsAndDonut(); });
+  function clearAutofill() { if (/^https?:\/\//i.test(searchBox.value.trim())) { searchBox.value = ''; searchQuery = ''; syncGlowUi(); renderSessionsAndDonut(); } }
+  window.addEventListener('pageshow', () => { clearAutofill(); applyGlobalNavI18n(); renderSessionsAndDonut(); });
   setTimeout(clearAutofill, 150);
 
+  applyGlobalNavI18n();
   setSearchMode('search');
   renderSessionsAndDonut();
 })();
