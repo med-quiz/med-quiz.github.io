@@ -932,6 +932,7 @@ const MATOME_CLIPS = {};
 
 
 
+
 // ==================== APPLICATION ENGINE ====================
 (function () {
   const STORAGE_KEY = 'iuhw_id_quiz_progress_v3';
@@ -2435,6 +2436,9 @@ const MATOME_CLIPS = {};
     renderQuestion();
   }
 
+  const retriedInSession = {};
+  const pageAttemptSessionKey = 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+
   function checkCurrentAnswer() {
     const q = state.queue[state.currentIdx];
     if (!q) return;
@@ -2449,9 +2453,11 @@ const MATOME_CLIPS = {};
       if (!rec.selected.length) return;
       if (q.format === 'multi2' && rec.selected.length !== 2) return;
     }
+    const retryMeta = retriedInSession[q.id] || null;
     rec.checked = true;
     rec.correct = rec.selected.length > 0 && arraysEqualSorted(rec.selected, q.answer);
-    rec.usedHint = !!(state.hintsUsed && state.hintsUsed[q.id]);
+    // AMBOSS Retry Rule: Wrong -> Retry -> Correct counts as "Correct using hints" (yellow); Wrong -> Retry -> Wrong stays 1 Incorrect (red).
+    rec.usedHint = !!(state.hintsUsed && state.hintsUsed[q.id]) || !!(retryMeta && (retryMeta.hadPriorWrong || retryMeta.hadPriorHint));
     const elapsedMs = Math.max(2000, (window.__qElapsedSec || 0) * 1000);
     rec.timeMs = elapsedMs;
     rec.ts = Date.now();
@@ -2459,7 +2465,19 @@ const MATOME_CLIPS = {};
     rec.highYield = !!(q.isStarred || q.isPastExam);
     try {
       const log = JSON.parse(localStorage.getItem('iuhw_analysis_log_v1') || '[]');
-      log.push({ qid: q.id, correct: rec.correct, usedHint: rec.usedHint, hammers: rec.hammers, highYield: rec.highYield, timeMs: elapsedMs, ts: rec.ts });
+      const curSessKey = (typeof activeSessionId === 'string' && activeSessionId) ? activeSessionId : pageAttemptSessionKey;
+      const entry = { qid: q.id, sessionKey: curSessKey, correct: rec.correct, usedHint: rec.usedHint, hammers: rec.hammers, highYield: rec.highYield, timeMs: elapsedMs, ts: rec.ts };
+      let updatedInPlace = false;
+      if (retryMeta) {
+        for (let i = log.length - 1; i >= 0; i--) {
+          if (log[i] && log[i].qid === q.id && (log[i].sessionKey === curSessKey || (!log[i].sessionKey && (rec.ts - (log[i].ts || 0)) < 4 * 3600 * 1000))) {
+            log[i] = entry;
+            updatedInPlace = true;
+            break;
+          }
+        }
+      }
+      if (!updatedInPlace) log.push(entry);
       localStorage.setItem('iuhw_analysis_log_v1', JSON.stringify(log.slice(-2000)));
     } catch(_) {}
     saveState();
@@ -2754,6 +2772,14 @@ const MATOME_CLIPS = {};
   $('clearAnsBtn').addEventListener('click', () => {
     const q = state.queue[state.currentIdx];
     if (!q) return;
+    const prev = state.answers[q.id];
+    if (prev && prev.checked) {
+      const prior = retriedInSession[q.id] || {};
+      retriedInSession[q.id] = {
+        hadPriorWrong: !prev.correct || !!prior.hadPriorWrong,
+        hadPriorHint: !!prev.usedHint || !!prior.hadPriorHint
+      };
+    }
     delete state.answers[q.id];
     saveState(); renderAll();
   });
