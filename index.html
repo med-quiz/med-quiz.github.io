@@ -98,17 +98,23 @@
   .ico-sm { width: 13px; height: 13px; }
   .ico-lg { width: 18px; height: 18px; }
 
-  /* Sticky Shell: Joined Navbar + Sub-nav at top -> Floating Frosted Glass Pill on scroll */
+  /* Fixed Shell + Fixed Spacer: Zero layout shift & zero scroll jitter at ANY scroll speed! */
   .nav-shell {
-    position: sticky; top: 0; z-index: 40;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+    padding: 0;
     transition: padding 260ms var(--ease);
+    pointer-events: none;
   }
+  .nav-shell > * { pointer-events: auto; }
   .nav-shell.scrolled { padding: 10px 16px 0; }
+  .nav-spacer { height: 102px; flex-shrink: 0; }
+  .nav-spacer.compact { height: 55px; }
 
   .top-nav {
+    position: relative; z-index: 3;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
-    transition: max-width 280ms var(--ease), border-radius 280ms var(--ease), background-color 260ms var(--ease), box-shadow 260ms var(--ease), border-color 260ms var(--ease), margin 280ms var(--ease);
+    transition: max-width 280ms var(--ease), border-radius 280ms var(--ease), background-color 260ms var(--ease), box-shadow 260ms var(--ease), border-color 260ms var(--ease);
     margin: 0 auto; max-width: 100%;
   }
   .nav-shell.scrolled .top-nav {
@@ -197,15 +203,19 @@
   .theme-btn:hover { color: var(--fg); }
   .theme-btn.active { background: var(--card); color: var(--fg); box-shadow: var(--shadow-sm); }
 
-  /* Sub-nav (joined to top-nav at scrollY=0, smoothly hides on scroll) */
+  /* Sub-nav (GPU translateY hide on scroll — zero document reflow!) */
   .sub-nav {
+    position: relative; z-index: 1;
     background: var(--surface); border-bottom: 1px solid var(--border);
-    max-height: 48px; opacity: 1; overflow: hidden;
-    transition: max-height 240ms var(--ease), opacity 200ms var(--ease), border-color 200ms var(--ease);
+    transform: translateY(0); opacity: 1;
+    transition: transform 240ms var(--ease), opacity 200ms var(--ease);
+    will-change: transform, opacity;
   }
-  .nav-shell.scrolled .sub-nav,
+  .nav-shell.scrolled .sub-nav {
+    transform: translateY(-100%); opacity: 0; pointer-events: none;
+  }
   .sub-nav.hidden-sub {
-    max-height: 0; opacity: 0; border-bottom-color: transparent; pointer-events: none;
+    display: none;
   }
   .sub-nav-inner {
     max-width: 1120px; margin: 0 auto; padding: 0 20px;
@@ -603,6 +613,7 @@
     </div>
   </nav>
 </div>
+<div id="navSpacer" class="nav-spacer" aria-hidden="true"></div>
 
 <main>
   <!-- VIEW 1: LEARNING -> OVERVIEW -->
@@ -826,9 +837,32 @@
     </div>
     <div class="sb-body">
       <div class="sb-left">
-        <div class="sb-acc" data-acc="exams">
-          <button type="button" class="sb-acc-btn"><span>Exams</span><span class="sb-plus">+</span></button>
-          <div class="sb-acc-body"><div style="font-size:0.75rem; color:var(--muted);">No additional exam tracks added yet.</div></div>
+        <div class="sb-acc open" data-acc="exams">
+          <button type="button" class="sb-acc-btn">
+            <span>Years &amp; Cohorts <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(1年–6年 · 1年 / 10期)</span></span>
+            <span class="sb-plus">−</span>
+          </button>
+          <div class="sb-acc-body">
+            <div style="display:flex; flex-direction:column; gap:6px; font-size:0.76rem;">
+              <div style="padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface);">
+                <div style="font-weight:800; color:var(--fg); margin-bottom:4px;">1年</div>
+                <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 6px; border-radius:6px; background:var(--card); border:1px solid var(--border); cursor:pointer;">
+                  <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:var(--fg);">
+                    <input type="checkbox" checked disabled style="accent-color:var(--accent-teal);" />
+                    <span>10期 · Infectious Diseases (感染症 · L01–L44)</span>
+                  </span>
+                  <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700;">876 Qs</span>
+                </label>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">2年 · Coming soon</span>
+                <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">3年 · Coming soon</span>
+                <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">4年 · Coming soon</span>
+                <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">5年 · Coming soon</span>
+                <span style="padding:3px 9px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:0.72rem;">6年 · Coming soon</span>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="sb-acc" data-acc="systems">
           <button type="button" class="sb-acc-btn"><span>Systems</span><span class="sb-plus">+</span></button>
@@ -953,7 +987,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v25';
+const QUIZ_VER = 'v26';
 
 const HUB_I18N = {
   en: {
@@ -1097,12 +1131,28 @@ const SB_BLOCKS = [
   window.addEventListener('storage', e => { if (e.key === THEME_KEY && e.newValue) applyTheme(e.newValue, false); });
   applyTheme(document.documentElement.getAttribute('data-theme-pref') || 'system', false);
 
-  // 2. Smooth Floating Frosted-Glass Navbar on Scroll (Items 9, 11, 12)
+  // 2. Smooth Floating Frosted-Glass Navbar on Scroll (Zero layout-shift + rAF hysteresis for ANY scroll speed!)
   const navShell = document.getElementById('navShell');
+  const navSpacer = document.getElementById('navSpacer');
+  let isNavScrolled = false;
+  let scrollRafPending = false;
   function syncScrollNav() {
-    navShell.classList.toggle('scrolled', window.scrollY > 12);
+    scrollRafPending = false;
+    const y = window.scrollY || 0;
+    if (!isNavScrolled && y > 28) {
+      isNavScrolled = true;
+      navShell.classList.add('scrolled');
+    } else if (isNavScrolled && y < 8) {
+      isNavScrolled = false;
+      navShell.classList.remove('scrolled');
+    }
   }
-  window.addEventListener('scroll', syncScrollNav, { passive: true });
+  window.addEventListener('scroll', () => {
+    if (!scrollRafPending) {
+      scrollRafPending = true;
+      requestAnimationFrame(syncScrollNav);
+    }
+  }, { passive: true });
   syncScrollNav();
 
   // 3. Global UI Language Setup (synced across ALL pages except Question/Explanation manual lang)
@@ -1202,6 +1252,7 @@ const SB_BLOCKS = [
       b.classList.toggle('active', isQbTab ? b.dataset.topTab === 'qbank' : b.dataset.topTab === 'learning');
     });
     subNav.classList.toggle('hidden-sub', isQbTab);
+    if (navSpacer) navSpacer.classList.toggle('compact', isQbTab);
     document.querySelectorAll('[data-sub-nav]').forEach(b => {
       b.classList.toggle('active',
         (view === 'overview' && b.dataset.subNav === 'overview') ||
