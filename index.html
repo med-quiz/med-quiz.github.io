@@ -894,14 +894,19 @@
                         <span id="sbCohort10Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">876 Qs</span>
                       </div>
                       <div id="sbCohort10Body" class="sb-tree-body" style="background:var(--surface);">
-                        <!-- Infectious Diseases inside 10期 -->
-                        <label class="sb-chk-row" style="background:var(--card); border-color:var(--border);">
-                          <span style="display:inline-flex; align-items:center; gap:7px; font-weight:700; color:var(--fg);">
-                            <input id="sbIdCourseChk" type="checkbox" checked style="accent-color:var(--accent-teal);" />
-                            <span>Infectious Diseases (感染症 · L01–L44)</span>
-                          </span>
-                          <span id="sbIdCourseCount" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700;">876 Qs</span>
-                        </label>
+                        <!-- Infectious Diseases inside 10期 (with 7 collapsible study blocks!) -->
+                        <div class="sb-tree-node" style="background:var(--card);">
+                          <div class="sb-tree-head">
+                            <span style="display:inline-flex; align-items:center; gap:7px; min-width:0;">
+                              <input id="sbIdCourseChk" type="checkbox" checked style="accent-color:var(--accent-teal); cursor:pointer;" />
+                              <button type="button" class="sb-tree-toggle" data-tree-toggle="sbIdCourseBody"><span>▾</span><span style="color:var(--fg);">Infectious Diseases (感染症 · L01–L44)</span></button>
+                            </span>
+                            <span id="sbIdCourseCount" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700; flex-shrink:0;">876 Qs</span>
+                          </div>
+                          <div id="sbIdCourseBody" class="sb-tree-body" style="padding:6px 8px 8px 12px;">
+                            <div id="sbCohortLectureList" class="sb-lec-list" style="margin-top:0; max-height:300px;"></div>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -2511,17 +2516,17 @@ const SB_BLOCKS = [
     });
   });
 
-  function renderSbLectures() {
-    const list = document.getElementById('sbLectureList');
+  function renderBlocksTreeInto(listEl, collapsedSet) {
+    if (!listEl) return;
     const countsByBlk = {};
     if (sbAllBankCache) sbAllBankCache.forEach(q => { countsByBlk[q._blockId] = (countsByBlk[q._blockId] || 0) + 1; });
     const blkMetaMap = new Map(SB_BLOCKS.map(b => [b.id, b]));
 
-    list.innerHTML = SB_DOMAIN_GROUPS.map(dom => {
+    listEl.innerHTML = SB_DOMAIN_GROUPS.map(dom => {
       const domSelCnt = dom.blocks.filter(id => sbSelectedBlocks.has(id)).length;
       const domAll = domSelCnt === dom.blocks.length;
       const domTotalQs = dom.blocks.reduce((s, id) => s + (countsByBlk[id] || 0), 0);
-      const isCollapsed = sbCollapsedDomains.has(dom.id);
+      const isCollapsed = collapsedSet.has(dom.id);
       const lecRows = dom.blocks.map(bid => {
         const b = blkMetaMap.get(bid);
         if (!b) return '';
@@ -2551,30 +2556,27 @@ const SB_BLOCKS = [
         </div>`;
     }).join('');
 
-    // Set indeterminate state on partially selected domain checkboxes
     SB_DOMAIN_GROUPS.forEach(dom => {
-      const chk = list.querySelector(`[data-sb-dom-chk="${dom.id}"]`);
+      const chk = listEl.querySelector(`[data-sb-dom-chk="${dom.id}"]`);
       if (!chk) return;
       const cnt = dom.blocks.filter(id => sbSelectedBlocks.has(id)).length;
       chk.indeterminate = cnt > 0 && cnt < dom.blocks.length;
     });
 
-    // Domain collapse/expand click
-    list.querySelectorAll('[data-sb-dom-toggle]').forEach(head => {
+    listEl.querySelectorAll('[data-sb-dom-toggle]').forEach(head => {
       head.addEventListener('click', e => {
         if (e.target.tagName === 'INPUT') return;
         const domId = head.dataset.sbDomToggle;
-        if (sbCollapsedDomains.has(domId)) sbCollapsedDomains.delete(domId);
-        else sbCollapsedDomains.add(domId);
-        const body = list.querySelector(`[data-sb-dom-body="${domId}"]`);
+        if (collapsedSet.has(domId)) collapsedSet.delete(domId);
+        else collapsedSet.add(domId);
+        const body = listEl.querySelector(`[data-sb-dom-body="${domId}"]`);
         const arrow = head.querySelector('.sb-dom-arrow');
-        if (body) body.classList.toggle('collapsed', sbCollapsedDomains.has(domId));
-        if (arrow) arrow.textContent = sbCollapsedDomains.has(domId) ? '▸' : '▾';
+        if (body) body.classList.toggle('collapsed', collapsedSet.has(domId));
+        if (arrow) arrow.textContent = collapsedSet.has(domId) ? '▸' : '▾';
       });
     });
 
-    // Domain-level checkbox
-    list.querySelectorAll('[data-sb-dom-chk]').forEach(chk => {
+    listEl.querySelectorAll('[data-sb-dom-chk]').forEach(chk => {
       chk.addEventListener('change', () => {
         const dom = SB_DOMAIN_GROUPS.find(d => d.id === chk.dataset.sbDomChk);
         if (!dom) return;
@@ -2585,8 +2587,7 @@ const SB_BLOCKS = [
       });
     });
 
-    // Individual lecture checkbox
-    list.querySelectorAll('[data-sb-lec]').forEach(chk => {
+    listEl.querySelectorAll('[data-sb-lec]').forEach(chk => {
       chk.addEventListener('change', () => {
         if (chk.checked) sbSelectedBlocks.add(chk.dataset.sbLec);
         else sbSelectedBlocks.delete(chk.dataset.sbLec);
@@ -2595,7 +2596,12 @@ const SB_BLOCKS = [
         syncHierarchyCheckboxes();
       });
     });
+  }
 
+  const sbCohortCollapsedDomains = new Set(['overview','bacterial','parasitic','viral','fungal','syndrome','stewardship']);
+  function renderSbLectures() {
+    renderBlocksTreeInto(document.getElementById('sbLectureList'), sbCollapsedDomains);
+    renderBlocksTreeInto(document.getElementById('sbCohortLectureList'), sbCohortCollapsedDomains);
     syncHierarchyCheckboxes();
   }
 
