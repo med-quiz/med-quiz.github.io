@@ -3775,24 +3775,67 @@ const MATOME_CLIPS = {};
       return chunks;
     }
 
+    // Natural Human-Like Voice Output (ranks Neural/Natural > Google/Enhanced > Cloud /tts, skipping robotic SAPI5 voices!)
+    function pickBestNaturalVoice(useLang) {
+      if (!window.speechSynthesis || !window.speechSynthesis.getVoices) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const locale = (SPEECH_LOCALE[useLang] || 'en-US').toLowerCase();
+      const prefix = locale.slice(0, 2);
+      const matching = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+      if (!matching.length) return null;
+
+      function scoreVoice(v) {
+        const n = (v.name || '').toLowerCase();
+        let sc = 0;
+        // Tier 1: Human-grade Neural / Natural voices (Edge Azure Neural, macOS Enhanced/Premium)
+        if (/natural|neural/.test(n)) sc += 100;
+        if (/online/.test(n) && /natural|neural|microsoft/.test(n)) sc += 30;
+        if (/enhanced|premium|siri/.test(n)) sc += 80;
+        // Tier 2: High-quality Google / Apple voices
+        if (/google/.test(n)) sc += 65;
+        if (/aria|jenny|guy|hoaimy|namminh|nanami|keita|sunhi|xiaoxiao|yunxi|keomany|samantha|karen|kyoko|yuna|ting-ting|linh/.test(n)) sc += 25;
+        // Exact locale match bonus
+        if (v.lang.toLowerCase() === locale) sc += 10;
+        // Penalize robotic legacy Windows SAPI5 voices
+        if (/david|zira|mark|richard|george|hazel|haruka|ayumi|ichiro|heami|huihui|yaoyao|kangkang|an\b.*desktop/.test(n)) sc -= 80;
+        if (/espeak|festival/.test(n)) sc -= 120;
+        return sc;
+      }
+
+      matching.sort((a, b) => scoreVoice(b) - scoreVoice(a));
+      const best = matching[0];
+      // If the only local voice is a robotic legacy voice (score < 0), return null so we stream natural cloud /tts instead!
+      return scoreVoice(best) >= 0 ? best : null;
+    }
+
     async function speakViaProxyTts(plain, langCode, btnEl) {
       const proxyBase = getAiProxyUrl();
       if (!proxyBase) return false;
-      const chunks = chunkSpeechText(plain, 170);
+      const chunks = chunkSpeechText(plain, 175);
       ttsCancelFlag = false;
       if (btnEl) {
         activeSpeakingBtn = btnEl;
         btnEl.classList.add('speaking');
         btnEl.textContent = 'Stop Voice';
       }
-      for (const ch of chunks) {
+      // Pre-fetch next sentence audio in parallel for seamless, natural human flow with zero awkward gaps!
+      const makeAudioUrl = ch => `${proxyBase}/tts?tl=${encodeURIComponent(langCode)}&q=${encodeURIComponent(ch)}`;
+      let nextPreload = chunks.length > 0 ? new Audio(makeAudioUrl(chunks[0])) : null;
+      if (nextPreload) nextPreload.preload = 'auto';
+
+      for (let i = 0; i < chunks.length; i++) {
         if (ttsCancelFlag) break;
+        const curAudio = nextPreload || new Audio(makeAudioUrl(chunks[i]));
+        nextPreload = (i + 1 < chunks.length) ? new Audio(makeAudioUrl(chunks[i + 1])) : null;
+        if (nextPreload) nextPreload.preload = 'auto';
+
         const ok = await new Promise(resolve => {
-          const audio = new Audio(`${proxyBase}/tts?tl=${encodeURIComponent(langCode)}&q=${encodeURIComponent(ch)}`);
-          activeTtsAudio = audio;
-          audio.onended = () => resolve(true);
-          audio.onerror = () => resolve(false);
-          audio.play().catch(() => resolve(false));
+          activeTtsAudio = curAudio;
+          curAudio.playbackRate = 1.0;
+          curAudio.onended = () => resolve(true);
+          curAudio.onerror = () => resolve(false);
+          curAudio.play().catch(() => resolve(false));
         });
         if (!ok) break;
       }
@@ -3808,20 +3851,21 @@ const MATOME_CLIPS = {};
     function speakAiText(rawMd, btnEl, langCode) {
       if (btnEl && activeSpeakingBtn === btnEl) { stopSpeaking(); return; }
       stopSpeaking();
-      const plain = cleanSpeechText(rawMd);
+      const plain = cleanSpeechText(rawMd)
+        .replace(/\(\s*L\d{2}\s*p\.\s*\d+\s*\)/gi, '')
+        .replace(/\[\s*L\d{2}\s*p\.\s*\d+\s*\]/gi, '')
+        .replace(/[→➔⇒]/g, ', ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
       if (!plain) return;
-      // Always detect the actual language of the reply so Vietnamese/Lao/Japanese/Korean/Chinese never speaks in English!
       const actualLang = detectTextLang(plain);
       const useLang = (langCode && langCode !== 'auto' && langCode === actualLang) ? langCode : actualLang;
       const locale = SPEECH_LOCALE[useLang] || 'en-US';
 
-      // Check if browser has a real native voice for this language
-      const voices = (window.speechSynthesis && window.speechSynthesis.getVoices) ? window.speechSynthesis.getVoices() : [];
-      const prefix = locale.slice(0, 2).toLowerCase();
-      const nativeVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+      const naturalVoice = pickBestNaturalVoice(useLang);
 
-      // If no local voice installed for vi/lo/ja/ko/zh-CN (very common on Windows), stream free native audio via Cloudflare /tts!
-      if (!nativeVoice && getAiProxyUrl()) {
+      // Prefer natural cloud /tts over robotic legacy SAPI5 voices (for EN/VI/JA/KO/ZH); for Lao use browser voice if available
+      if (!naturalVoice && getAiProxyUrl() && useLang !== 'lo') {
         speakViaProxyTts(plain, useLang, btnEl);
         return;
       }
@@ -3831,23 +3875,40 @@ const MATOME_CLIPS = {};
         return;
       }
 
-      const utt = new SpeechSynthesisUtterance(plain);
-      utt.lang = locale;
-      if (nativeVoice) utt.voice = nativeVoice;
-      utt.rate = 1.03;
+      // Speak in natural sentence chunks (prevents Chrome 15s cutoff & adds natural breathing pauses!)
+      const chunks = chunkSpeechText(plain, 220);
+      ttsCancelFlag = false;
       if (btnEl) {
         activeSpeakingBtn = btnEl;
         btnEl.classList.add('speaking');
         btnEl.textContent = 'Stop Voice';
       }
-      utt.onend = utt.onerror = () => {
-        if (btnEl && activeSpeakingBtn === btnEl) {
-          btnEl.classList.remove('speaking');
-          btnEl.textContent = 'Listen';
-          activeSpeakingBtn = null;
+      let idx = 0;
+      function speakNextChunk() {
+        if (ttsCancelFlag || idx >= chunks.length) {
+          if (btnEl && activeSpeakingBtn === btnEl) {
+            btnEl.classList.remove('speaking');
+            btnEl.textContent = 'Listen';
+            activeSpeakingBtn = null;
+          }
+          return;
         }
-      };
-      window.speechSynthesis.speak(utt);
+        const utt = new SpeechSynthesisUtterance(chunks[idx++]);
+        utt.lang = locale;
+        if (naturalVoice) utt.voice = naturalVoice;
+        utt.rate = 0.98;
+        utt.pitch = 1.0;
+        utt.onend = () => { if (!ttsCancelFlag) speakNextChunk(); };
+        utt.onerror = () => {
+          if (btnEl && activeSpeakingBtn === btnEl) {
+            btnEl.classList.remove('speaking');
+            btnEl.textContent = 'Listen';
+            activeSpeakingBtn = null;
+          }
+        };
+        window.speechSynthesis.speak(utt);
+      }
+      speakNextChunk();
     }
 
     // Voice Input (Dual-Engine: Web Speech API + MediaRecorder -> Gemini Audio Transcription for all 6 i18n languages)
@@ -3888,30 +3949,21 @@ const MATOME_CLIPS = {};
             fr.onerror = reject;
             fr.readAsDataURL(blob);
           });
-          const langNames = { en: 'English', vi: 'Vietnamese', ja: 'Japanese', ko: 'Korean', 'zh-CN': 'Simplified Chinese', lo: 'Lao' };
           const hdrs = { 'Content-Type': 'application/json' };
           const ownerTok = localStorage.getItem('iuhw_owner_token') || '';
           if (ownerTok) hdrs['X-Owner-Token'] = ownerTok;
-          const res = await fetch(DEFAULT_AI_PROXY_URL, {
+          const res = await fetch(`${DEFAULT_AI_PROXY_URL}/stt`, {
             method: 'POST',
             headers: hdrs,
             body: JSON.stringify({
-              mode: 'translate',
-              body: {
-                contents: [{
-                  role: 'user',
-                  parts: [
-                    { inlineData: { mimeType: mime.split(';')[0], data: b64 } },
-                    { text: `Transcribe this medical question audio accurately into text in ${langNames[langCode] || 'the spoken language'} (supported: English, Vietnamese, Japanese, Korean, Chinese, Lao). Preserve medical terms accurately. Return ONLY the exact transcribed text, nothing else.` }
-                  ]
-                }],
-                generationConfig: { temperature: 0 }
-              }
+              audioBase64: b64,
+              mimeType: mime.split(';')[0],
+              lang: 'auto'
             })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-          const transcript = (data?.text || data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+          const transcript = (data?.text || '').trim();
           if (transcript) {
             const cur = (inputEl.value || '').trim();
             inputEl.value = cur ? `${cur} ${transcript}` : transcript;
@@ -3927,7 +3979,7 @@ const MATOME_CLIPS = {};
         }
       };
       micBtn.classList.add('recording');
-      showToast('Listening... click mic again to send');
+      showToast('Listening (Auto: EN/VI/JA/KO/中文/ລາວ)... click mic again to convert to text');
       activeMediaRec.start();
     }
 
@@ -3943,7 +3995,11 @@ const MATOME_CLIPS = {};
         }
         stopSpeaking();
         const lc = getActiveChatUiLang();
-        // Lao (lo) or browsers without Web Speech API go straight to MediaRecorder + Gemini Audio STT
+        // Always prefer Whisper-large-v3-turbo (/stt) when MediaRecorder is available so EN/VI/JA/KO/ZH/LO auto-detect accurately!
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+          startMediaRecorderStt(lc);
+          return;
+        }
         if (!SpeechRecCtor || lc === 'lo') {
           startMediaRecorderStt(lc);
           return;

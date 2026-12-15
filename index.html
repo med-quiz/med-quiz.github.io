@@ -1064,7 +1064,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v41';
+const QUIZ_VER = 'v42';
 
 const HUB_I18N = {
   en: {
@@ -1789,7 +1789,7 @@ const SB_BLOCKS = [
     hubToastTimer = setTimeout(() => el.classList.remove('show'), ms);
   }
 
-  // 6-Language Dual-Engine Voice-to-Text Input (Web Speech API + MediaRecorder -> Gemini Audio STT fallback)
+  // 6-Language Universal Voice-to-Text Input (Primary: MediaRecorder -> Cloudflare /stt Groq Whisper-large-v3-turbo auto-detects EN/VI/JA/KO/ZH/LO!)
   const SPEECH_LOCALE = { en:'en-US', vi:'vi-VN', ja:'ja-JP', ko:'ko-KR', 'zh-CN':'zh-CN', lo:'lo-LA' };
   const LANG_DISPLAY = { en:'English', vi:'Tiếng Việt', ja:'日本語', ko:'한국어', 'zh-CN':'中文', lo:'ລາວ' };
   function bindVoiceInput(btn, inputEl, getLangFn, onTextReady) {
@@ -1812,7 +1812,7 @@ const SB_BLOCKS = [
       if (typeof onTextReady === 'function') onTextReady(inputEl.value);
     }
 
-    async function startRecorderFallback(langCode, existingPrefix) {
+    async function startWhisperStt(existingPrefix) {
       if (mediaRec && mediaRec.state === 'recording') {
         try { mediaRec.stop(); } catch (_) {}
         return;
@@ -1825,7 +1825,7 @@ const SB_BLOCKS = [
         mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch (err) {
         btn.classList.remove('recording');
-        showHubToast('Microphone permission denied. Please allow mic access in your browser.');
+        showHubToast('Microphone permission denied. Please allow mic access in your browser.', 4500);
         return;
       }
       const chunks = [];
@@ -1837,7 +1837,7 @@ const SB_BLOCKS = [
       }
       const cleanMime = (mediaRec.mimeType || mime || 'audio/webm').split(';')[0];
       btn.classList.add('recording');
-      showHubToast(`Recording (${LANG_DISPLAY[langCode] || 'Voice'})... click mic again to convert to text`, 6000);
+      showHubToast('Listening (Auto: EN/VI/JA/KO/中文/ລາວ)... click mic again to convert to text', 8000);
       mediaRec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       mediaRec.onstop = async () => {
         btn.classList.remove('recording');
@@ -1847,8 +1847,8 @@ const SB_BLOCKS = [
         const blob = new Blob(chunks, { type: cleanMime });
         if (blob.size < 250) { showHubToast('No audio captured. Try speaking closer to the mic.'); return; }
         const oldPh = inputEl.placeholder;
-        inputEl.placeholder = 'Transcribing voice to text...';
-        showHubToast('Transcribing voice to text...', 5000);
+        inputEl.placeholder = 'Converting voice to text...';
+        showHubToast('Converting voice to text...', 5000);
         try {
           const b64 = await new Promise((res, rej) => {
             const fr = new FileReader();
@@ -1859,25 +1859,13 @@ const SB_BLOCKS = [
           const ownerTok = (localStorage.getItem(OWNER_KEY) || '').trim();
           const headers = { 'Content-Type': 'application/json' };
           if (ownerTok) headers['X-Owner-Token'] = ownerTok;
-          const r = await fetch(DEFAULT_PROXY, {
+          const r = await fetch(`${DEFAULT_PROXY}/stt`, {
             method: 'POST', headers,
-            body: JSON.stringify({
-              mode: 'translate',
-              body: {
-                contents: [{
-                  role: 'user',
-                  parts: [
-                    { inlineData: { mimeType: cleanMime, data: b64 } },
-                    { text: `Transcribe this spoken audio accurately into text in ${LANG_DISPLAY[langCode] || 'its spoken language'} (supported: English, Vietnamese, Japanese, Korean, Chinese, Lao). Preserve medical terms accurately. Return ONLY the exact transcribed text with no quotes or explanation.` }
-                  ]
-                }],
-                generationConfig: { temperature: 0 }
-              }
-            })
+            body: JSON.stringify({ audioBase64: b64, mimeType: cleanMime, lang: 'auto' })
           });
           const d = await r.json().catch(() => ({}));
           if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
-          const txt = (d.text || d?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+          const txt = (d.text || '').trim();
           if (txt) {
             applyTranscriptToInput(txt, existingPrefix);
             showHubToast('Voice converted to text. Press Enter or Send.', 2500);
@@ -1894,21 +1882,21 @@ const SB_BLOCKS = [
     }
 
     btn.addEventListener('click', () => {
-      const lc = getLangFn() || 'en';
       if (mediaRec && mediaRec.state === 'recording') {
         try { mediaRec.stop(); } catch (_) {}
         return;
       }
-      if (speechRec) {
-        try { speechRec.stop(); } catch (_) {}
-        return;
-      }
       const existingPrefix = (inputEl.value || '').trim();
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR || lc === 'lo') {
-        startRecorderFallback(lc, existingPrefix);
+      // Always use Whisper-large-v3-turbo (/stt) when MediaRecorder is available so EN/VI/JA/KO/ZH/LO auto-detect accurately!
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+        startWhisperStt(existingPrefix);
         return;
       }
+      // Fallback to Web Speech API only on legacy browsers without MediaRecorder
+      const lc = getLangFn() || 'en';
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showHubToast('Voice input is not supported in this browser.'); return; }
+      if (speechRec) { try { speechRec.stop(); } catch (_) {} return; }
       inputEl.removeAttribute('readonly');
       const rec = new SR();
       speechRec = rec;
@@ -1918,7 +1906,6 @@ const SB_BLOCKS = [
       btn.classList.add('recording');
       showHubToast(`Listening (${LANG_DISPLAY[lc] || lc})... speak now`, 4000);
       let fin = '';
-      let switchedToFallback = false;
       rec.onresult = ev => {
         let intr = '';
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -1930,37 +1917,15 @@ const SB_BLOCKS = [
         if (inputEl === searchBox) { searchQuery = inputEl.value; syncGlowUi(); }
       };
       rec.onerror = ev => {
-        btn.classList.remove('recording');
-        speechRec = null;
-        if (ev.error === 'network' || ev.error === 'language-not-supported' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture') {
-          switchedToFallback = true;
-          startRecorderFallback(lc, existingPrefix);
-        } else if (ev.error === 'not-allowed') {
-          showHubToast('Microphone permission denied. Allow mic access in browser settings.', 4500);
-        } else if (ev.error === 'no-speech') {
-          showHubToast('No speech detected. Try speaking again.', 2500);
-        } else if (ev.error !== 'aborted') {
-          showHubToast('Mic error: ' + ev.error, 3500);
-        }
+        btn.classList.remove('recording'); speechRec = null;
+        if (ev.error === 'not-allowed') showHubToast('Microphone permission denied.', 4000);
       };
       rec.onend = () => {
-        btn.classList.remove('recording');
-        speechRec = null;
-        if (switchedToFallback) return;
+        btn.classList.remove('recording'); speechRec = null;
         const v = (inputEl.value || '').trim();
-        if (v) {
-          inputEl.focus();
-          inputEl.dispatchEvent(new Event('input', { bubbles: true }));
-          if (typeof onTextReady === 'function') onTextReady(v);
-        }
+        if (v) { inputEl.focus(); inputEl.dispatchEvent(new Event('input', { bubbles: true })); if (typeof onTextReady === 'function') onTextReady(v); }
       };
-      try {
-        rec.start();
-      } catch (_) {
-        btn.classList.remove('recording');
-        speechRec = null;
-        startRecorderFallback(lc, existingPrefix);
-      }
+      try { rec.start(); } catch (_) { btn.classList.remove('recording'); speechRec = null; }
     });
   }
 
