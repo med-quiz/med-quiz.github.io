@@ -1064,7 +1064,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v49';
+const QUIZ_VER = 'v50';
 
 const HUB_I18N = {
   en: {
@@ -1899,46 +1899,78 @@ const SB_BLOCKS = [
         try { mediaRec.stop(); } catch (_) {}
         return;
       }
+      if (speechRec) {
+        try { speechRec.stop(); } catch (_) {}
+        return;
+      }
       const existingPrefix = (inputEl.value || '').trim();
-      // Always use Whisper-large-v3-turbo (/stt) when MediaRecorder is available so EN/VI/JA/KO/ZH/LO auto-detect accurately!
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+      const lc = getLangFn() || 'en';
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      // Primary: Real-time live Voice-to-Text as you speak (Web Speech API, continuous + interimResults)
+      if (!SR || lc === 'lo') {
         startWhisperStt(existingPrefix);
         return;
       }
-      // Fallback to Web Speech API only on legacy browsers without MediaRecorder
-      const lc = getLangFn() || 'en';
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { showHubToast('Voice input is not supported in this browser.'); return; }
-      if (speechRec) { try { speechRec.stop(); } catch (_) {} return; }
       inputEl.removeAttribute('readonly');
       const rec = new SR();
       speechRec = rec;
       rec.lang = SPEECH_LOCALE[lc] || 'en-US';
       rec.interimResults = true;
-      rec.continuous = false;
+      rec.continuous = true;
       btn.classList.add('recording');
-      showHubToast(`Listening (${LANG_DISPLAY[lc] || lc})... speak now`, 4000);
+      showHubToast(`Listening live (${LANG_DISPLAY[lc] || lc})... speak now`, 3500);
       let fin = '';
+      let switchedToFallback = false;
       rec.onresult = ev => {
         let intr = '';
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
-          if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
-          else intr += ev.results[i][0].transcript;
+          const piece = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) fin += (fin ? ' ' : '') + piece.trim();
+          else intr += piece;
         }
-        const live = (fin || intr).trim();
+        const live = (fin + (intr ? (fin ? ' ' : '') + intr.trim() : '')).trim();
         inputEl.value = existingPrefix ? `${existingPrefix} ${live}` : live;
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }));
         if (inputEl === searchBox) { searchQuery = inputEl.value; syncGlowUi(); }
       };
       rec.onerror = ev => {
-        btn.classList.remove('recording'); speechRec = null;
-        if (ev.error === 'not-allowed') showHubToast('Microphone permission denied.', 4000);
+        btn.classList.remove('recording');
+        speechRec = null;
+        if (ev.error === 'network' || ev.error === 'language-not-supported' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture') {
+          switchedToFallback = true;
+          startWhisperStt(existingPrefix);
+        } else if (ev.error === 'not-allowed') {
+          showHubToast('Microphone permission denied. Allow mic access in browser settings.', 4500);
+        } else if (ev.error !== 'aborted' && ev.error !== 'no-speech') {
+          showHubToast('Mic error: ' + ev.error, 3000);
+        }
       };
       rec.onend = () => {
-        btn.classList.remove('recording'); speechRec = null;
+        btn.classList.remove('recording');
+        speechRec = null;
+        if (switchedToFallback) return;
         const v = (inputEl.value || '').trim();
-        if (v) { inputEl.focus(); inputEl.dispatchEvent(new Event('input', { bubbles: true })); if (typeof onTextReady === 'function') onTextReady(v); }
+        if (v) {
+          inputEl.focus();
+          inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+          if (typeof onTextReady === 'function') onTextReady(v);
+        }
       };
-      try { rec.start(); } catch (_) { btn.classList.remove('recording'); speechRec = null; }
+      // Stop live mic cleanly if user submits the form directly while speaking
+      const formEl = inputEl.closest('form');
+      if (formEl && !formEl.dataset.zkMicStopBound) {
+        formEl.dataset.zkMicStopBound = '1';
+        formEl.addEventListener('submit', () => {
+          if (speechRec) { try { speechRec.stop(); } catch (_) {} }
+        });
+      }
+      try {
+        rec.start();
+      } catch (_) {
+        btn.classList.remove('recording');
+        speechRec = null;
+        startWhisperStt(existingPrefix);
+      }
     });
   }
 

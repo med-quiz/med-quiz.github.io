@@ -4123,31 +4123,30 @@ const MATOME_CLIPS = {};
         }
         stopSpeaking();
         const lc = getActiveChatUiLang();
-        // Always prefer Whisper-large-v3-turbo (/stt) when MediaRecorder is available so EN/VI/JA/KO/ZH/LO auto-detect accurately!
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
-          startMediaRecorderStt(lc);
-          return;
-        }
+        // Primary: Real-time live Voice-to-Text as you speak (Web Speech API, continuous + interimResults); fallback to Whisper /stt if unavailable or Lao
         if (!SpeechRecCtor || lc === 'lo') {
           startMediaRecorderStt(lc);
           return;
         }
+        const existingPrefix = ($('aiChatInput').value || '').trim();
         const rec = new SpeechRecCtor();
         activeRecog = rec;
         rec.lang = SPEECH_LOCALE[lc] || 'en-US';
         rec.interimResults = true;
-        rec.continuous = false;
+        rec.continuous = true;
         $('aiMicBtn').classList.add('recording');
+        showToast('Listening live... speak now');
         let finalTranscript = '';
         let fallbackTriggered = false;
         rec.onresult = ev => {
           let interim = '';
           for (let i = ev.resultIndex; i < ev.results.length; i++) {
             const tr = ev.results[i][0].transcript;
-            if (ev.results[i].isFinal) finalTranscript += tr;
+            if (ev.results[i].isFinal) finalTranscript += (finalTranscript ? ' ' : '') + tr.trim();
             else interim += tr;
           }
-          $('aiChatInput').value = (finalTranscript || interim).trim();
+          const live = (finalTranscript + (interim ? (finalTranscript ? ' ' : '') + interim.trim() : '')).trim();
+          $('aiChatInput').value = existingPrefix ? `${existingPrefix} ${live}` : live;
         };
         rec.onerror = ev => {
           if (ev.error === 'language-not-supported' || ev.error === 'service-not-allowed' || ev.error === 'network') {
