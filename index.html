@@ -622,7 +622,7 @@
       <h1 id="heroTitle">Expand your medical knowledge</h1>
       <div id="searchCard" class="search-card">
         <div class="search-top-row">
-          <input id="searchBox" class="search-input" type="search" name="hub_search_nofill" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search your sessions or ask a medical topic..." />
+          <input id="searchBox" class="search-input" type="search" name="hub_search_nofill" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search your sessions..." />
           <span class="kbd-hint">Ctrl+/</span>
         </div>
         <div class="search-bottom-row">
@@ -747,7 +747,13 @@
 
     <div id="qbHistoryWrap" style="display:none;">
       <div class="dash-header">
-        <h2 id="qbHistHeading">Session History</h2>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h2 id="qbHistHeading">Session History</h2>
+          <span id="qbFilterPill" style="display:none; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; background:var(--surface); border:1px solid var(--border-strong); font-size:0.75rem; font-weight:600; color:var(--fg);">
+            <span id="qbFilterText"></span>
+            <button id="qbClearFilterBtn" type="button" style="border:none; background:transparent; color:var(--muted); cursor:pointer; font-size:0.85rem; line-height:1; padding:0 2px;" title="Clear search filter">&times;</button>
+          </span>
+        </div>
         <button id="qbSeeAllBtn" type="button" class="link-btn">See all &rsaquo;</button>
       </div>
       <div class="panel">
@@ -762,7 +768,13 @@
   <!-- VIEW 4: SESSION HISTORY SUB-PAGE INSIDE QUESTION BANK TAB (Item 6) -->
   <section id="viewSessionHistory" class="view-section">
     <button id="shBackBtn" type="button" class="sh-back">&lsaquo; Back</button>
-    <h1 id="shTitle" style="margin:0 0 4px; font-size:1.55rem; font-weight:800; letter-spacing:-0.03em;">Session History</h1>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px;">
+      <h1 id="shTitle" style="margin:0; font-size:1.55rem; font-weight:800; letter-spacing:-0.03em;">Session History</h1>
+      <span id="shFilterPill" style="display:none; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; background:var(--surface); border:1px solid var(--border-strong); font-size:0.75rem; font-weight:600; color:var(--fg);">
+        <span id="shFilterText"></span>
+        <button id="shClearFilterBtn" type="button" style="border:none; background:transparent; color:var(--muted); cursor:pointer; font-size:0.85rem; line-height:1; padding:0 2px;" title="Clear search filter">&times;</button>
+      </span>
+    </div>
     <div id="shRangeSub" style="font-size:0.95rem; font-weight:700; color:var(--muted); margin-bottom:14px;">(0 out of 0)</div>
     <div id="shListMount"></div>
     <div id="shPager" class="sh-pager"></div>
@@ -994,7 +1006,7 @@ const HUB_I18N = {
     label: 'English (Original)',
     heroSearch: 'Expand your medical knowledge',
     heroAi: 'How can MED-QUIZ AI Mode help you today?',
-    searchPh: 'Search your sessions or ask a medical topic...',
+    searchPh: 'Search your sessions...',
     aiPh: 'Ask AI Mode Learning about any infectious disease, pathogen, or drug...',
     promoTitle: 'Switch to AI Mode Learning for tailored answers',
     promoSub: 'Ask clinical questions grounded in your 37 lectures and matome PDFs.',
@@ -1007,7 +1019,7 @@ const HUB_I18N = {
     label: 'Tiếng Việt',
     heroSearch: 'Mở rộng kiến thức y khoa của bạn',
     heroAi: 'MED-QUIZ AI Mode hỗ trợ bạn học gì hôm nay?',
-    searchPh: 'Tìm phiên luyện đề hoặc chủ đề y khoa...',
+    searchPh: 'Tìm phiên luyện đề của bạn...',
     aiPh: 'Hỏi AI Mode về vi sinh, bệnh truyền nhiễm, phác đồ hoặc cơ chế...',
     promoTitle: 'Chuyển sang AI Mode để hỏi đáp y khoa trực tiếp',
     promoSub: 'Trả lời bám sát 37 bài giảng, tài liệu まとめ và nguồn y khoa chuẩn.',
@@ -1020,7 +1032,7 @@ const HUB_I18N = {
     label: '日本語',
     heroSearch: '医学知識をさらに深めよう',
     heroAi: 'MED-QUIZ AI Mode で何を学びますか？',
-    searchPh: 'セッションや医学トピックを検索...',
+    searchPh: 'セッションを検索...',
     aiPh: '感染症・微生物・抗菌薬について AI Mode に質問...',
     promoTitle: 'AI Mode に切り替えて講義ベースの解説を取得',
     promoSub: '37講義とまとめPDFに基づいた解説を即座に表示します。',
@@ -1033,7 +1045,7 @@ const HUB_I18N = {
     label: '한국어',
     heroSearch: '의학 지식을 확장하세요',
     heroAi: '오늘 MED-QUIZ AI Mode가 무엇을 도와드릴까요?',
-    searchPh: '세션 또는 의학 주제 검색...',
+    searchPh: '세션 검색...',
     aiPh: '감염병, 미생물, 항생제에 대해 AI Mode에게 질문하세요...',
     promoTitle: 'AI Mode로 전환해 맞춤형 의학 해설 받기',
     promoSub: '37개 강의와 요약 PDF를 기반으로 정확하게 답변합니다.',
@@ -1046,7 +1058,7 @@ const HUB_I18N = {
     label: '中文 (简体)',
     heroSearch: '拓展你的临床医学知识',
     heroAi: '今天 MED-QUIZ AI Mode 可以帮你复习什么？',
-    searchPh: '搜索练习记录或医学主题...',
+    searchPh: '搜索你的练习会话...',
     aiPh: '向 AI Mode 提问感染病、微生物或抗菌药物...',
     promoTitle: '切换到 AI Mode 获取精准医学解答',
     promoSub: '基于37节讲义与总结PDF提供高质量解析。',
@@ -1059,7 +1071,7 @@ const HUB_I18N = {
     label: 'ພາສາລາວ (Lao)',
     heroSearch: 'ຂະຫຍາຍຄວາມຮູ້ທາງການແພດຂອງທ່ານ',
     heroAi: 'ມື້ນີ້ MED-QUIZ AI Mode ຊ່ວຍທ່ານຮຽນຫຍັງໄດ້ແດ່?',
-    searchPh: 'ຄົ້ນຫາຊຸດຝຶກຫັດ ຫຼື ຫົວຂໍ້ການແພດ...',
+    searchPh: 'ຄົ້ນຫາຊຸດຝຶກຫັດຂອງທ່ານ...',
     aiPh: 'ຖາມ AI Mode ກ່ຽວກັບພະຍາດຕິດເຊື້ອ ຫຼື ຈຸລະຊີບ...',
     promoTitle: 'ປ່ຽນໄປ AI Mode ເພື່ອຖາມຄຳຖາມການແພດ',
     promoSub: 'ອີງຕາມ 37 ບົດຮຽນ ແລະ ເອກະສານສະຫຼຸບ PDF.',
@@ -1262,8 +1274,12 @@ const SB_BLOCKS = [
     });
     window.scrollTo({ top: 0, behavior: 'instant' });
 
-    // Returning to Overview resets hero chat box to clean initial state (Item 4)
+    // Clicking Question Bank top tab normally clears any active search filter unless keepFilter is passed
+    if (view === 'qbank' && !(opts && opts.keepFilter)) {
+      qbSearchFilter = '';
+    }
     if (view === 'overview') {
+      qbSearchFilter = '';
       searchBox.value = '';
       searchQuery = '';
       searchCard.classList.remove('typing-glow');
@@ -1365,12 +1381,28 @@ const SB_BLOCKS = [
     sendAiPageMsg(q);
   }
 
+  // Submitting in Hero Search Mode -> switch to Question Bank tab & filter Session History (6-language i18n!)
+  let qbSearchFilter = '';
+  function submitHeroSearch(rawTxt) {
+    const q = (rawTxt !== undefined ? rawTxt : (searchBox.value || '')).trim();
+    if (!q) {
+      qbSearchFilter = '';
+      switchView('qbank');
+      return;
+    }
+    qbSearchFilter = q;
+    searchBox.value = '';
+    searchQuery = '';
+    searchCard.classList.remove('typing-glow');
+    switchView('qbank', { keepFilter: true });
+  }
+
   document.getElementById('modeSearchBtn').addEventListener('click', () => setSearchMode('search'));
   document.getElementById('modeAiBtn').addEventListener('click', () => { setSearchMode('ai'); searchBox.focus(); });
   aiPromoStrip.addEventListener('click', () => { setSearchMode('ai'); searchBox.focus(); });
   document.getElementById('searchGoBtn').addEventListener('click', () => {
     if (searchMode === 'ai') submitHeroToAiMode();
-    else renderSessionsAndDonut();
+    else submitHeroSearch();
   });
   searchBox.addEventListener('input', e => {
     if (/^https?:\/\//i.test(e.target.value.trim())) { e.target.value = ''; searchQuery = ''; syncGlowUi(); renderSessionsAndDonut(); return; }
@@ -1379,7 +1411,11 @@ const SB_BLOCKS = [
     if (searchMode === 'search') renderSessionsAndDonut();
   });
   searchBox.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && searchMode === 'ai') { e.preventDefault(); submitHeroToAiMode(); }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (searchMode === 'ai') submitHeroToAiMode();
+      else submitHeroSearch();
+    }
   });
   document.querySelectorAll('[data-hub-ai]').forEach(btn => btn.addEventListener('click', () => submitHeroToAiMode(btn.dataset.hubAi)));
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === '/') { e.preventDefault(); searchBox.removeAttribute('readonly'); searchBox.focus(); } });
@@ -1662,7 +1698,7 @@ const SB_BLOCKS = [
     txt => { aiPageInputEl.value = ''; aiPageInputEl.style.height = '40px'; sendAiPageMsg(txt); }
   );
 
-  // Bind Voice Input on Homepage Hero (Search mode filters sessions; AI Mode auto-routes to AI Mode tab & resets Overview!)
+  // Bind Voice Input on Homepage Hero (Search mode routes to filtered Question Bank; AI Mode routes to AI Mode tab!)
   bindVoiceInput(
     document.getElementById('heroMicBtn'),
     searchBox,
@@ -1671,12 +1707,85 @@ const SB_BLOCKS = [
       if (searchMode === 'ai') {
         submitHeroToAiMode(txt);
       } else {
-        searchQuery = txt;
-        syncGlowUi();
-        renderSessionsAndDonut();
+        submitHeroSearch(txt);
       }
     }
   );
+
+  // 6-Language Cross-Lingual Session Search Engine (EN / VI / JA / KO / ZH-CN / LO)
+  const I18N_SEARCH_SYNONYMS = [
+    ['infectious disease', 'infectious diseases', 'infection', 'microbiology', 'bệnh truyền nhiễm', 'truyền nhiễm', 'vi sinh', 'vi sinh vật', '感染症', '感染', '微生物', '微生物学', '감염병', '감염', '미생물', '感染病', '传染病', '微生物学', 'ພະຍາດຕິດເຊື້ອ', 'ຈຸລະຊີບ', '10期', '1年'],
+    ['bacteria', 'bacterial', 'gram positive', 'gram negative', 'vi khuẩn', 'khuẩn', '細菌', 'グラム陽性', 'グラム陰性', '세균', '박테리아', '细菌', '革兰', 'ເຊື້ອແບັກທີເຣຍ'],
+    ['virus', 'viral', 'virology', 'retrovirus', 'vi rút', 'virus', 'siêu vi', 'ウイルス', 'レトロウイルス', '바이러스', '病毒', 'ໄວຣັດ'],
+    ['fungus', 'fungi', 'fungal', 'mycology', 'nấm', 'vi nấm', '真菌', 'カビ', '진균', '곰팡이', '真菌', '霉菌', 'ເຊື້ອລາ'],
+    ['parasite', 'parasitic', 'parasitology', 'protozoa', 'helminth', 'ký sinh trùng', 'đơn bào', 'giun sán', '寄生虫', '原虫', '蠕虫', '기생충', '원충', '연충', '寄生虫', '原虫', '蠕虫', 'ແມ່ກາຝາກ'],
+    ['tuberculosis', 'tb', 'mycobacteria', 'leprosy', 'lao', 'bệnh lao', 'phong', '結核', '抗酸菌', 'ハンセン病', '결핵', '나병', '结核', '麻风', 'ວັນນະໂລກ'],
+    ['pneumonia', 'respiratory', 'viêm phổi', 'hô hấp', '肺炎', '呼吸器', '폐렴', '호흡기', '肺炎', '呼吸', 'ປອດອັກເສບ'],
+    ['hepatitis', 'hav', 'hbv', 'hcv', 'viêm gan', '肝炎', '간염', '肝炎', 'ຕັບອັກເສບ'],
+    ['hiv', 'aids', 'retroviruses', 'suy giảm miễn dịch', 'エイズ', '에이즈', '艾滋病', 'ເອດສ໌'],
+    ['covid', 'covid-19', 'sars-cov-2', 'corona', 'コロナ', '新型コロナ', '코로나', '新冠', 'ໂຄວິດ'],
+    ['cns', 'meningitis', 'encephalitis', 'thần kinh trung ương', 'viêm màng não', 'viêm não', '中枢神経', '髄膜炎', '脳炎', '중추신경', '수막염', '뇌염', '中枢神经', '脑膜炎', '脑炎', 'ເຍື່ອຫຸ້ມສະໝອງອັກເສບ'],
+    ['uti', 'urinary tract', 'tiết niệu', 'viêm đường tiết niệu', '尿路感染', '尿路', '요로감염', '尿路感染', '泌尿', 'ທາງເດີນປັດສະວະ'],
+    ['sti', 'std', 'sexually transmitted', 'bệnh lây truyền qua đường tình dục', '性感染症', '성병', '성매개감염병', '性传播', '性病', 'ພະຍາດຕິດຕໍ່ທາງເພດ'],
+    ['diarrhoea', 'diarrhea', 'gastroenteritis', 'tiêu chảy', '下痢', '感染性下痢症', '설사', '腹泻', 'ຖອກທ້ອງ'],
+    ['bloodstream', 'sepsis', 'bacteremia', 'nhiễm khuẩn huyết', 'nhiễm trùng máu', '血流感染', '敗血症', '菌血症', '혈류감염', '패혈증', '균혈증', '血流感染', '败血症', '菌血症', 'ຕິດເຊື້ອໃນກະແສເລືອດ'],
+    ['skin', 'soft tissue', 'ssti', 'da và mô mềm', '皮膚軟部組織', '皮膚', '피부', '연조직', '皮肤软组织', '皮肤', 'ຜິວໜັງ'],
+    ['intraabdominal', 'abdominal', 'ổ bụng', '腹腔内', '腹部', '복강내', '복부', '腹腔内', '腹部', 'ຊ່ອງທ້ອງ'],
+    ['antimicrobial', 'antibiotic', 'stewardship', 'resistance', 'amr', 'kháng sinh', 'kháng thuốc', '抗菌薬', '薬剤耐性', '抗生物質', '항생제', '항균제', '내성', '抗菌药物', '抗生素', '耐药', 'ຢາຕ້ານເຊື້ອ'],
+    ['antiviral', 'kháng virus', '抗ウイルス薬', '항바이러스', '抗病毒', 'ຢາຕ້ານໄວຣັດ'],
+    ['vaccine', 'vaccination', 'immunization', 'vắc xin', 'vacxin', 'tiêm chủng', 'ワクチン', '予防接種', '백신', '예방접종', '疫苗', 'ວັກຊີນ'],
+    ['travel medicine', 'y học du lịch', '渡航医学', '여행의학', '旅行医学', 'ການແພດທ່ອງທ່ຽວ'],
+    ['hai', 'healthcare-associated', 'nosocomial', 'nhiễm khuẩn bệnh viện', '医療関連感染', '院内感染', '의료관련감염', '원내감염', '医院感染', '院内感染', 'ຕິດເຊື້ອໃນໂຮງໝໍ'],
+    ['rickettsia', 'rickettsial', 'リケッチア', '리케차', '立克次体'],
+    ['atypical', 'mycoplasma', 'chlamydia', 'legionella', 'không điển hình', '非定型', 'マイコプラズマ', 'クラミジア', 'レジオネラ', '비정형', '非典型'],
+    ['study mode', 'ôn tập', '学習モード', '학습 모드', '学习模式', 'ໂໝດຮຽນ'],
+    ['exam mode', 'thi thử', '試験モード', '시험 모드', '考试模式', 'ໂໝດສອບເສັງ'],
+    ['custom session', 'phiên luyện đề', 'カスタムセッション', '사용자 지정 세션', '自定义会话', 'ຊຸດຄຳຖາມ']
+  ];
+
+  function normSearchTxt(str) {
+    return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+  const NORM_SYN_GROUPS = I18N_SEARCH_SYNONYMS.map(grp => grp.map(normSearchTxt));
+
+  function expandI18nTerms(rawQuery) {
+    const nq = normSearchTxt(rawQuery);
+    if (!nq) return [];
+    const expanded = new Set([nq]);
+    NORM_SYN_GROUPS.forEach(grp => {
+      if (grp.some(term => nq.includes(term) || (nq.length >= 2 && term.includes(nq)))) {
+        grp.forEach(t => expanded.add(t));
+      }
+    });
+    return Array.from(expanded);
+  }
+
+  function buildSessionSearchCorpus(s) {
+    const parts = [s.title || '', s.quizMode === 'exam' ? 'exam mode' : 'study mode'];
+    if (Array.isArray(s.blocks)) {
+      s.blocks.forEach(bid => {
+        const meta = SB_BLOCKS.find(b => b.id === bid);
+        if (meta) parts.push(meta.t);
+      });
+    }
+    const base = normSearchTxt(parts.join(' '));
+    // Also attach cross-lingual synonyms for any terms present in the session title/blocks
+    const extra = [];
+    NORM_SYN_GROUPS.forEach(grp => {
+      if (grp.some(term => base.includes(term))) {
+        extra.push(grp.join(' '));
+      }
+    });
+    return base + ' ' + extra.join(' ');
+  }
+
+  function matchesSessionQuery(s, rawQuery) {
+    const q = (rawQuery || '').trim();
+    if (!q) return true;
+    const corpus = buildSessionSearchCorpus(s);
+    const terms = expandI18nTerms(q);
+    return terms.some(t => corpus.includes(t));
+  }
 
   // 7. Session History Persistence + 3-Segment Donut (Items 2, 3, 4, 6)
   let showAllOv = false, showAllQb = false;
@@ -1687,19 +1796,24 @@ const SB_BLOCKS = [
     try { localStorage.setItem(SESSIONS_KEY, JSON.stringify(arr)); } catch(_) {}
   }
 
-  function renderSessionRows(mountEl, seeAllBtn, showAll, sessions, globalAns, globalHints) {
+  function renderSessionRows(mountEl, seeAllBtn, queryFilter, sessions, globalAns, globalHints) {
     const t = HUB_I18N[curLang] || HUB_I18N.en;
-    const qStr = (activeView === 'overview' && searchMode === 'search') ? searchQuery.trim().toLowerCase() : '';
-    const filtered = qStr ? sessions.filter(s => (s.title || '').toLowerCase().includes(qStr)) : sessions;
+    const qStr = (queryFilter || '').trim();
+    const filtered = qStr ? sessions.filter(s => matchesSessionQuery(s, qStr)) : sessions;
 
     if (!filtered.length) {
       seeAllBtn.style.display = 'none';
-      mountEl.innerHTML = `
-        <div style="display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:6px 0;">
-          <div style="font-size:0.84rem; color:var(--muted);">${esc(t.noSessMsg)}</div>
-          <button type="button" class="btn-outline" data-open-sb="1">${esc(t.createSess)}</button>
-        </div>`;
+      mountEl.innerHTML = qStr
+        ? `<div style="display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:6px 0;">
+             <div style="font-size:0.84rem; color:var(--muted);">No sessions matched "<strong>${esc(qStr)}</strong>".</div>
+             <button type="button" class="btn-outline" data-clear-qbf="1">Show all sessions</button>
+           </div>`
+        : `<div style="display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:6px 0;">
+             <div style="font-size:0.84rem; color:var(--muted);">${esc(t.noSessMsg)}</div>
+             <button type="button" class="btn-outline" data-open-sb="1">${esc(t.createSess)}</button>
+           </div>`;
       mountEl.querySelectorAll('[data-open-sb]').forEach(b => b.addEventListener('click', openSessionBuilder));
+      mountEl.querySelectorAll('[data-clear-qbf]').forEach(b => b.addEventListener('click', () => { qbSearchFilter = ''; renderSessionsAndDonut(); }));
       return;
     }
 
@@ -1774,12 +1888,20 @@ const SB_BLOCKS = [
     const headPrefix = sessions.length > 0 ? t.continueStudy : t.startStudy;
     document.getElementById('dashHeading').innerHTML = `${esc(headPrefix)} <span class="accent-link">Medical Exams</span>`;
 
-    // Conditional Question Bank Session History (Item 2: hide completely when 0 sessions)
+    // Conditional Question Bank Session History (Item 2: hide completely when 0 sessions, unless showing search empty state)
     const qbHistWrap = document.getElementById('qbHistoryWrap');
-    if (qbHistWrap) qbHistWrap.style.display = sessions.length > 0 ? 'block' : 'none';
+    if (qbHistWrap) qbHistWrap.style.display = (sessions.length > 0 || qbSearchFilter) ? 'block' : 'none';
 
-    renderSessionRows(document.getElementById('ovSessionMount'), document.getElementById('ovSeeAllBtn'), false, sessions, globalAns, globalHints);
-    renderSessionRows(document.getElementById('qbSessionMount'), document.getElementById('qbSeeAllBtn'), false, sessions, globalAns, globalHints);
+    const qbPill = document.getElementById('qbFilterPill');
+    const qbTxt = document.getElementById('qbFilterText');
+    if (qbPill && qbTxt) {
+      qbPill.style.display = qbSearchFilter ? 'inline-flex' : 'none';
+      qbTxt.textContent = qbSearchFilter ? `Search: "${qbSearchFilter}"` : '';
+    }
+
+    const ovFilter = (activeView === 'overview' && searchMode === 'search') ? searchQuery : '';
+    renderSessionRows(document.getElementById('ovSessionMount'), document.getElementById('ovSeeAllBtn'), ovFilter, sessions, globalAns, globalHints);
+    renderSessionRows(document.getElementById('qbSessionMount'), document.getElementById('qbSeeAllBtn'), qbSearchFilter, sessions, globalAns, globalHints);
 
     // 3-Segment Study Analysis Donut
     const pctPure = liveDone ? Math.round((liveCorrectPure / liveDone) * 100) : 0;
@@ -1811,17 +1933,30 @@ const SB_BLOCKS = [
     document.getElementById('donutCreateSessBtn').addEventListener('click', () => { switchView('qbank'); openSessionBuilder(); });
   }
 
-  // Clicking See all from EITHER Overview or Question Bank opens the Session History sub-page inside Question Bank tab (Item 6)
-  document.getElementById('ovSeeAllBtn').addEventListener('click', () => { shReturnView = 'overview'; switchView('session-history'); });
+  // Clicking See all from EITHER Overview or Question Bank opens the Session History sub-page inside Question Bank tab (preserving qbSearchFilter if active!)
+  document.getElementById('ovSeeAllBtn').addEventListener('click', () => {
+    shReturnView = 'overview';
+    if (searchMode === 'search' && searchQuery.trim()) qbSearchFilter = searchQuery.trim();
+    switchView('session-history');
+  });
   document.getElementById('qbSeeAllBtn').addEventListener('click', () => { shReturnView = 'qbank'; switchView('session-history'); });
-  document.getElementById('shBackBtn').addEventListener('click', () => switchView(shReturnView));
+  document.getElementById('shBackBtn').addEventListener('click', () => switchView(shReturnView, { keepFilter: shReturnView === 'qbank' }));
   document.getElementById('qbCreateBtn').addEventListener('click', openSessionBuilder);
+  document.getElementById('qbClearFilterBtn').addEventListener('click', () => { qbSearchFilter = ''; renderSessionsAndDonut(); });
+  document.getElementById('shClearFilterBtn').addEventListener('click', () => { qbSearchFilter = ''; shPage = 1; renderFullSessionHistory(); renderSessionsAndDonut(); });
 
   let shPage = 1;
   const SH_PER_PAGE = 10;
   function renderFullSessionHistory() {
     const t = HUB_I18N[curLang] || HUB_I18N.en;
-    const sessions = loadSessions();
+    const allSessions = loadSessions();
+    const sessions = qbSearchFilter ? allSessions.filter(s => matchesSessionQuery(s, qbSearchFilter)) : allSessions;
+    const shPill = document.getElementById('shFilterPill');
+    const shTxt = document.getElementById('shFilterText');
+    if (shPill && shTxt) {
+      shPill.style.display = qbSearchFilter ? 'inline-flex' : 'none';
+      shTxt.textContent = qbSearchFilter ? `Search: "${qbSearchFilter}"` : '';
+    }
     let globalAns = {}, globalHints = {};
     try {
       const saved = JSON.parse(localStorage.getItem('iuhw_id_quiz_progress_v3') || '{}');
