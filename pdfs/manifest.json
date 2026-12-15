@@ -1,1 +1,158 @@
-{"L28":{"file":"./pdfs/L28.pdf","title":"28 - Urinary Tract Infections まとめ.pdf"},"L20":{"file":"./pdfs/L20.pdf","title":"20 - Central Nervous Systems Infections まとめ.pdf"},"L17":{"file":"./pdfs/L17.pdf","title":"17 - Antimicrobial Agents and Antimicrobial Stewardship.pdf"},"L39":{"file":"./pdfs/L39.pdf","title":"39 - Fungal Infections まとめ.pdf"},"L08":{"file":"./pdfs/L08.pdf","title":"8 - Helminthic Infections まとめ.pdf"},"L27":{"file":"./pdfs/L27.pdf","title":"27 - Travel Medicine まとめ.pdf"},"L09":{"file":"./pdfs/L09.pdf","title":"9 - Infectious Diarrhoea まとめ.pdf"},"L32":{"file":"./pdfs/L32.pdf","title":"32 - Antimicrobial Resistance まとめ.pdf"},"L33":{"file":"./pdfs/L33.pdf","title":"33 - Bloodstream Infections まとめ.pdf"},"L11":{"file":"./pdfs/L11.pdf","title":"11 - Overview of Viruses まとめ.pdf"},"L36":{"file":"./pdfs/L36.pdf","title":"36 - Rickettsia and Rickettsial Infections まとめ.pdf"},"L30":{"file":"./pdfs/L30.pdf","title":"30 - Respiratory Viral Infections まとめ.pdf"},"L04":{"file":"./pdfs/L04.pdf","title":"4 - Overview of bacteria (Classifications, Metabolism, and Pathogenesis) まとめ.pdf"},"L23":{"file":"./pdfs/L23.pdf","title":"23 - Practical training-Clinical cases まとめ.pdf"},"L14":{"file":"./pdfs/L14.pdf","title":"14 - Retroviruses まとめ.pdf"},"L37":{"file":"./pdfs/L37.pdf","title":"37 - Nontuberculosis Mycobacteria and Leprosy まとめ.pdf"},"L05":{"file":"./pdfs/L05.pdf","title":"5 - Characteristics of Major Gram Positive Bacteria まとめ.pdf"},"L13":{"file":"./pdfs/L13.pdf","title":"13 - Tuberculosis まとめ.pdf"},"L40":{"file":"./pdfs/L40.pdf","title":"40 - Skin and Soft Tissue Infections まとめ.pdf"},"L15":{"file":"./pdfs/L15.pdf","title":"15 - Atypical pathogen (Mycoplasma, Chlamydia and Legionella) まとめ.pdf"},"L34":{"file":"./pdfs/L34.pdf","title":"34 - Characteristics of Fungi まとめ.pdf"},"L06":{"file":"./pdfs/L06.pdf","title":"6 - Characteristics of Major Gram Negative Bacteria まとめ.pdf"},"L03":{"file":"./pdfs/L03.pdf","title":"3 - Pathophysiology of Infection \u0026 Transmission of Pathogen まとめ.pdf"},"L38":{"file":"./pdfs/L38.pdf","title":"38 - Intraabdominal Infections まとめ.pdf"},"L01":{"file":"./pdfs/L01.pdf","title":"1 - Approach to patients with infectious diseases まとめ.pdf"},"L12":{"file":"./pdfs/L12.pdf","title":"12 - Sexually Transmitted Infection (性感染症) まとめ.pdf"},"L31":{"file":"./pdfs/L31.pdf","title":"31 - Epidemic Viral Infections (Measles, Rubella, Chickenpox, Mumps) まとめ.pdf"},"L24":{"file":"./pdfs/L24.pdf","title":"24 - Diagnostic Parasitology まとめ.pdf"},"L02":{"file":"./pdfs/L02.pdf","title":"2 - History of Infectious Diseases まとめ.pdf"},"L18":{"file":"./pdfs/L18.pdf","title":"18 - Vaccine まとめ.pdf"},"L19":{"file":"./pdfs/L19.pdf","title":"19 - Pneumonia まとめ.pdf"},"L29":{"file":"./pdfs/L29.pdf","title":"29 - Healthcare-associated Infection (HAI) まとめ.pdf"},"L44":{"file":"./pdfs/L44.pdf","title":"44 - COVID-19 まとめ.pdf"},"L41":{"file":"./pdfs/L41.pdf","title":"41 - Antiviral therapy まとめ.pdf"},"L16":{"file":"./pdfs/L16.pdf","title":"16 - Diagnositc Methods of Bacterial Pathogens まとめ.pdf"},"L35":{"file":"./pdfs/L35.pdf","title":"35 - Viral Hepatitis まとめ.pdf"},"L07":{"file":"./pdfs/L07.pdf","title":"7 - Protozoan Infections まとめ.pdf"}}
+{
+    "L28":  {
+                "file":  "./pdfs/L28.pdf",
+                "title":  "28 - Urinary Tract Infections まとめ.pdf"
+            },
+    "L20":  {
+                "file":  "./pdfs/L20.pdf",
+                "title":  "20 - Central Nervous Systems Infections まとめ.pdf"
+            },
+    "L17":  {
+                "file":  "./pdfs/L17.pdf",
+                "title":  "17 - Antimicrobial Agents and Antimicrobial Stewardship.pdf"
+            },
+    "L39":  {
+                "file":  "./pdfs/L39.pdf",
+                "title":  "39 - Fungal Infections まとめ.pdf"
+            },
+    "L08":  {
+                "file":  "./pdfs/L08.pdf",
+                "title":  "8 - Helminthic Infections まとめ.pdf"
+            },
+    "L27":  {
+                "file":  "./pdfs/L27.pdf",
+                "title":  "27 - Travel Medicine まとめ.pdf"
+            },
+    "L09":  {
+                "file":  "./pdfs/L09.pdf",
+                "title":  "9 - Infectious Diarrhoea まとめ.pdf"
+            },
+    "L32":  {
+                "file":  "./pdfs/L32.pdf",
+                "title":  "32 - Antimicrobial Resistance まとめ.pdf"
+            },
+    "L33":  {
+                "file":  "./pdfs/L33.pdf",
+                "title":  "33 - Bloodstream Infections まとめ.pdf"
+            },
+    "L11":  {
+                "file":  "./pdfs/L11.pdf",
+                "title":  "11 - Overview of Viruses まとめ.pdf"
+            },
+    "L36":  {
+                "file":  "./pdfs/L36.pdf",
+                "title":  "36 - Rickettsia and Rickettsial Infections まとめ.pdf"
+            },
+    "L30":  {
+                "file":  "./pdfs/L30.pdf",
+                "title":  "30 - Respiratory Viral Infections まとめ.pdf"
+            },
+    "L04":  {
+                "file":  "./pdfs/L04.pdf",
+                "title":  "4 - Overview of bacteria (Classifications, Metabolism, and Pathogenesis) まとめ.pdf"
+            },
+    "L23":  {
+                "file":  "./pdfs/L23.pdf",
+                "title":  "23 - Practical training-Clinical cases まとめ.pdf"
+            },
+    "L14":  {
+                "file":  "./pdfs/L14.pdf",
+                "title":  "14 - Retroviruses まとめ.pdf"
+            },
+    "L37":  {
+                "file":  "./pdfs/L37.pdf",
+                "title":  "37 - Nontuberculosis Mycobacteria and Leprosy まとめ.pdf"
+            },
+    "L05":  {
+                "file":  "./pdfs/L05.pdf",
+                "title":  "5 - Characteristics of Major Gram Positive Bacteria まとめ.pdf"
+            },
+    "L13":  {
+                "file":  "./pdfs/L13.pdf",
+                "title":  "13 - Tuberculosis まとめ.pdf"
+            },
+    "L40":  {
+                "file":  "./pdfs/L40.pdf",
+                "title":  "40 - Skin and Soft Tissue Infections まとめ.pdf"
+            },
+    "L15":  {
+                "file":  "./pdfs/L15.pdf",
+                "title":  "15 - Atypical pathogen (Mycoplasma, Chlamydia and Legionella) まとめ.pdf"
+            },
+    "L34":  {
+                "file":  "./pdfs/L34.pdf",
+                "title":  "34 - Characteristics of Fungi まとめ.pdf"
+            },
+    "L06":  {
+                "file":  "./pdfs/L06.pdf",
+                "title":  "6 - Characteristics of Major Gram Negative Bacteria まとめ.pdf"
+            },
+    "L03":  {
+                "file":  "./pdfs/L03.pdf",
+                "title":  "3 - Pathophysiology of Infection \u0026 Transmission of Pathogen まとめ.pdf"
+            },
+    "L38":  {
+                "file":  "./pdfs/L38.pdf",
+                "title":  "38 - Intraabdominal Infections まとめ.pdf"
+            },
+    "L01":  {
+                "file":  "./pdfs/L01.pdf",
+                "title":  "1 - Approach to patients with infectious diseases まとめ.pdf"
+            },
+    "L12":  {
+                "file":  "./pdfs/L12.pdf",
+                "title":  "12 - Sexually Transmitted Infection (性感染症) まとめ.pdf"
+            },
+    "L31":  {
+                "file":  "./pdfs/L31.pdf",
+                "title":  "31 - Epidemic Viral Infections (Measles, Rubella, Chickenpox, Mumps) まとめ.pdf"
+            },
+    "L24":  {
+                "file":  "./pdfs/L24.pdf",
+                "title":  "24 - Diagnostic Parasitology まとめ.pdf"
+            },
+    "L02":  {
+                "file":  "./pdfs/L02.pdf",
+                "title":  "2 - History of Infectious Diseases まとめ.pdf"
+            },
+    "L18":  {
+                "file":  "./pdfs/L18.pdf",
+                "title":  "18 - Vaccine まとめ.pdf"
+            },
+    "L19":  {
+                "file":  "./pdfs/L19.pdf",
+                "title":  "19 - Pneumonia まとめ.pdf"
+            },
+    "L29":  {
+                "file":  "./pdfs/L29.pdf",
+                "title":  "29 - Healthcare-associated Infection (HAI) まとめ.pdf"
+            },
+    "L44":  {
+                "file":  "./pdfs/L44.pdf",
+                "title":  "44 - COVID-19 まとめ.pdf"
+            },
+    "L41":  {
+                "file":  "./pdfs/L41.pdf",
+                "title":  "41 - Antiviral therapy まとめ.pdf"
+            },
+    "L16":  {
+                "file":  "./pdfs/L16.pdf",
+                "title":  "16 - Diagnositc Methods of Bacterial Pathogens まとめ.pdf"
+            },
+    "L35":  {
+                "file":  "./pdfs/L35.pdf",
+                "title":  "35 - Viral Hepatitis まとめ.pdf"
+            },
+    "L07":  {
+                "file":  "./pdfs/L07.pdf",
+                "title":  "7 - Protozoan Infections まとめ.pdf"
+            },
+    "L42":  {
+                "file":  "./pdfs/L42.pdf",
+                "title":  "42 - Prevention of HCAIs まとめ.pdf"
+            },
+    "L43":  {
+                "file":  "./pdfs/L43.pdf",
+                "title":  "43 - Zoonosis and Emerging Infectious Diseases まとめ.pdf"
+            }
+}

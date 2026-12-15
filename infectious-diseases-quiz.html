@@ -892,10 +892,11 @@
 
 <script>
 const QUIZ_BANKS = [];
+const QUIZ_BANKS = [];
 
 const QUIZ_IMAGES = {"gram_saureus":"./qimgs/gram_saureus.jpg","cat_coag_saureus":"./qimgs/cat_coag_saureus.jpg","gram_spneu":"./qimgs/gram_spneu.jpg","optochin_spneu":"./qimgs/optochin_spneu.jpg","gram_hinf":"./qimgs/gram_hinf.jpg","xv_hinf":"./qimgs/xv_hinf.jpg","gram_mcat":"./qimgs/gram_mcat.jpg","gram_paerug":"./qimgs/gram_paerug.jpg","green_paerug":"./qimgs/green_paerug.jpg","oxidase_paerug":"./qimgs/oxidase_paerug.jpg","dfu_green_pus":"./qimgs/dfu_green_pus.jpg","gram_cdiff":"./qimgs/gram_cdiff.jpg","colon_cdiff":"./qimgs/colon_cdiff.jpg","gram_ecoli_urine":"./qimgs/gram_ecoli_urine.jpg","mac_ecoli_pink":"./qimgs/mac_ecoli_pink.jpg","tsi_sim_ecoli":"./qimgs/tsi_sim_ecoli.jpg","gram_sepiderm":"./qimgs/gram_sepiderm.jpg","gram_spyogenes":"./qimgs/gram_spyogenes.jpg","baci_spyogenes":"./qimgs/baci_spyogenes.jpg","tcbs_vcholerae":"./qimgs/tcbs_vcholerae.jpg","gram_nmening_csf":"./qimgs/gram_nmening_csf.jpg","spores_ctetani":"./qimgs/spores_ctetani.jpg","zn_stain_tb":"./qimgs/zn_stain_tb.jpg","zn_case_tb":"./qimgs/zn_case_tb.jpg","gram_listeria_csf":"./qimgs/gram_listeria_csf.jpg","india_ink_crypto":"./qimgs/india_ink_crypto.jpg","kleb_capsule":"./qimgs/kleb_capsule.jpg","gram_enteroc":"./qimgs/gram_enteroc.jpg","chlam_inclusions":"./qimgs/chlam_inclusions.jpg","pf_vs_pv_film":"./qimgs/pf_vs_pv_film.jpg","giardia_micro":"./qimgs/giardia_micro.jpg","ascaris_eggs":"./qimgs/ascaris_eggs.jpg","paragonimus_egg":"./qimgs/paragonimus_egg.jpg","smansoni_egg":"./qimgs/smansoni_egg.jpg","shaem_egg":"./qimgs/shaem_egg.jpg","anisakis_endo":"./qimgs/anisakis_endo.jpg","wbancrofti_film":"./qimgs/wbancrofti_film.jpg","esbl_caz_cva":"./qimgs/esbl_caz_cva.jpg","disk_diffusion":"./qimgs/disk_diffusion.jpg","mic_mbc_plate":"./qimgs/mic_mbc_plate.jpg","conj_plasmid":"./qimgs/conj_plasmid.jpg","clabsi_4routes":"./qimgs/clabsi_4routes.jpg","pek_vs_space":"./qimgs/pek_vs_space.jpg","asp_micro":"./qimgs/asp_micro.jpg","candida_micro":"./qimgs/candida_micro.jpg","pcp_gms":"./qimgs/pcp_gms.jpg","fungal_wall":"./qimgs/fungal_wall.jpg","c38_polymicrobial":"./qimgs/c38_polymicrobial.jpg","c38_campy":"./qimgs/c38_campy.jpg","c38_enteroc":"./qimgs/c38_enteroc.jpg","c39_asperg_hyphae":"./qimgs/c39_asperg_hyphae.jpg","c39_rhizopus_tissue":"./qimgs/c39_rhizopus_tissue.jpg","c39_crypto_ink":"./qimgs/c39_crypto_ink.jpg","c39_candida_esoph":"./qimgs/c39_candida_esoph.jpg","c40_impetigo":"./qimgs/c40_impetigo.jpg","c40_erysipelas":"./qimgs/c40_erysipelas.jpg","c40_necfasc":"./qimgs/c40_necfasc.jpg","c40_pasteurella":"./qimgs/c40_pasteurella.jpg"};
 window.__DATA_MODE = 'split';
-window.DOMAIN_META = {"domains":{"fungal":44,"overview":55,"bacterial":211,"stewardship":128,"viral":154,"syndrome":204,"parasitic":80},"totalQuestions":876};
+window.DOMAIN_META = {"domains":{"overview":55,"bacterial":211,"parasitic":80,"viral":170,"fungal":44,"syndrome":204,"stewardship":142},"totalQuestions":906};
 const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = {};
 
@@ -906,7 +907,7 @@ const MATOME_CLIPS = {};
   const IDB_NAME = 'iuhw_id_quiz_db';
   const IDB_STORE = 'progress';
 
-  // 7 Big Study Blocks grouping all 37 lectures (L01-L44)
+  // 7 Big Study Blocks grouping all 40 lectures (L01-L44)
   const DOMAINS = [
     {
       id: 'overview',
@@ -933,8 +934,8 @@ const MATOME_CLIPS = {};
       id: 'viral',
       title: 'Viral Infections',
       icon: '04',
-      desc: 'Virology overview, retroviruses, respiratory & epidemic viruses, viral hepatitis, antivirals & COVID-19.',
-      blocks: ['L11', 'L14', 'L30', 'L31', 'L35', 'L41', 'L44']
+      desc: 'Virology overview, retroviruses, respiratory & epidemic viruses, viral hepatitis, antivirals, zoonosis/VHFs & COVID-19.',
+      blocks: ['L11', 'L14', 'L30', 'L31', 'L35', 'L41', 'L43', 'L44']
     },
     {
       id: 'fungal',
@@ -954,8 +955,8 @@ const MATOME_CLIPS = {};
       id: 'stewardship',
       title: 'Prevention, Travel & Stewardship',
       icon: '07',
-      desc: 'Vaccines, travel medicine, healthcare-associated infections (HAIs) & antimicrobial resistance (AMR).',
-      blocks: ['L17', 'L18', 'L21', 'L27', 'L29', 'L32']
+      desc: 'Vaccines, travel medicine, healthcare-associated infections (HAIs), infection prevention & antimicrobial resistance (AMR).',
+      blocks: ['L17', 'L18', 'L21', 'L27', 'L29', 'L32', 'L42']
     }
   ];
 
@@ -1596,7 +1597,7 @@ const MATOME_CLIPS = {};
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'PRED_ALL') {
       $('activeTitle').textContent = 'Predicted High-Yield Slide-Mastery Bank (L01–L44)';
-      $('activeStarredSummary').textContent = 'Slide-focused questions targeting ★ starred slides and high-yield objectives across all 37 lectures.';
+      $('activeStarredSummary').textContent = 'Slide-focused questions targeting ★ starred slides and high-yield objectives across all 40 lectures.';
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'IMG_ALL') {
       $('activeTitle').textContent = 'Image-Based Microscopy, Stain & Clinical Photo Questions';
@@ -1612,7 +1613,7 @@ const MATOME_CLIPS = {};
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'MOCK_50') {
       $('activeTitle').textContent = '50-Question Weighted Mock Exam (60 Minutes)';
-      $('activeStarredSummary').textContent = 'Simulates the official IUHW 50Q/60-min final exam weighted across all 37 lectures.';
+      $('activeStarredSummary').textContent = 'Simulates the official IUHW 50Q/60-min final exam weighted across all 40 lectures.';
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'REVIEW_QUEUE') {
       $('activeTitle').textContent = 'Missed & Flagged Review Queue';
@@ -3580,9 +3581,9 @@ const MATOME_CLIPS = {};
       // Cross-domain med-quiz RAG: auto-include other lecture domains if student asks cross-topic terms
       const ql = String(userQuery || '').toLowerCase();
       if (/fung|candida|asperg|crypto|mucor|pneumocystis|azole|amphotericin|echinocandin/.test(ql)) domainsToLoad.add('fungal');
-      if (/virus|viral|hiv|htlv|hbv|hcv|hav|hepatitis|covid|measles|rubella|mumps|varicella|influenza|rsv|antiviral/.test(ql)) domainsToLoad.add('viral');
+      if (/virus|viral|hiv|htlv|hbv|hcv|hav|hepatitis|covid|measles|rubella|mumps|varicella|influenza|rsv|antiviral|zoono|rabies|ebola|sfts|lassa|cchf|vhf|hemorrhagic|mpox|marburg|japanese encephalitis/.test(ql)) domainsToLoad.add('viral');
       if (/parasit|malaria|plasmodium|giardia|amoeba|helminth|schistosom|ascaris|anisakis|filaria|paragonimus/.test(ql)) domainsToLoad.add('parasitic');
-      if (/antibiotic|antimicrobial|resistance|esbl|mrsa|vre|cre|vancomycin|carbapenem|vaccine|hai|clabsi|cauti|travel/.test(ql)) domainsToLoad.add('stewardship');
+      if (/antibiotic|antimicrobial|resistance|esbl|mrsa|vre|cre|vancomycin|carbapenem|vaccine|hai|hcai|clabsi|cauti|travel|precaution|droplet|airborne|n95|hand hygiene|fit test|seal check|needlestick|isolation/.test(ql)) domainsToLoad.add('stewardship');
       if (/pneumonia|meningitis|uti|pyelonephritis|diarrhea|sepsis|endocarditis|cellulitis|fasciitis|syphilis|gonorrh|chlamydia|sti|intraabdominal/.test(ql)) domainsToLoad.add('syndrome');
       if (/gram|staph|strep|pseudomonas|klebsiella|ecoli|tuberculosis|mycobacter|leprosy|ntm|rickettsia|mycoplasma|legionella/.test(ql)) domainsToLoad.add('bacterial');
 
@@ -4260,7 +4261,7 @@ const MATOME_CLIPS = {};
     $('qSearchInput').focus();
     $('qSearchInput').select();
     if (ALL_QUESTIONS.length < (window.DOMAIN_META ? window.DOMAIN_META.totalQuestions : 800)) {
-      $('qSearchResults').innerHTML = '<div class="p-4 text-center text-[var(--muted-foreground)]">Loading all 876 questions for instant search...</div>';
+      $('qSearchResults').innerHTML = '<div class="p-4 text-center text-[var(--muted-foreground)]">Loading all 906 questions for instant search...</div>';
       await loadAllDomains();
     }
     renderQbankSearch($('qSearchInput').value);

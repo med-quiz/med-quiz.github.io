@@ -673,7 +673,7 @@
       <div id="aiPromoStrip" class="ai-promo-strip">
         <div>
           <strong id="aiPromoTitle">Switch to AI Mode Learning for tailored answers</strong>
-          <span id="aiPromoSub">Ask clinical questions grounded in your 37 lectures and matome PDFs.</span>
+          <span id="aiPromoSub">Ask clinical questions grounded in your 40 lectures and matome PDFs.</span>
         </div>
         <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </div>
@@ -730,7 +730,7 @@
         <div class="ai-page-head">
           <div>
             <div id="aiActiveChatTitle" style="font-weight:800; font-size:0.95rem;">MED-QUIZ AI Tutor</div>
-            <div style="font-size:0.72rem; color:var(--muted);">Hybrid RAG across 37 lectures, matome PDFs &amp; medical web references</div>
+            <div style="font-size:0.72rem; color:var(--muted);">Hybrid RAG across 40 lectures, matome PDFs &amp; medical web references</div>
           </div>
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
             <select id="aiPageEffort" class="lang-select" style="background:var(--card); border:1px solid var(--border); border-radius:7px; padding:4px 8px; height:29px;">
@@ -881,7 +881,7 @@
                       <input id="sbYear1Chk" type="checkbox" checked style="accent-color:var(--accent-teal); cursor:pointer;" />
                       <button type="button" class="sb-tree-toggle" data-tree-toggle="sbYear1Body"><span>▾</span><span style="color:var(--fg);">1年</span></button>
                     </span>
-                    <span id="sbYear1Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">876 Qs</span>
+                    <span id="sbYear1Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">906 Qs</span>
                   </div>
                   <div id="sbYear1Body" class="sb-tree-body">
                     <!-- 10期 inside 1年 -->
@@ -891,7 +891,7 @@
                           <input id="sbCohort10Chk" type="checkbox" checked style="accent-color:var(--accent-teal); cursor:pointer;" />
                           <button type="button" class="sb-tree-toggle" data-tree-toggle="sbCohort10Body"><span>▾</span><span style="color:var(--fg);">10期</span></button>
                         </span>
-                        <span id="sbCohort10Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">876 Qs</span>
+                        <span id="sbCohort10Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">906 Qs</span>
                       </div>
                       <div id="sbCohort10Body" class="sb-tree-body" style="background:var(--surface);">
                         <!-- Infectious Diseases inside 10期 (with 7 collapsible study blocks!) -->
@@ -901,7 +901,7 @@
                               <input id="sbIdCourseChk" type="checkbox" checked style="accent-color:var(--accent-teal); cursor:pointer;" />
                               <button type="button" class="sb-tree-toggle" data-tree-toggle="sbIdCourseBody"><span>▾</span><span style="color:var(--fg);">Infectious Diseases (感染症 · L01–L44)</span></button>
                             </span>
-                            <span id="sbIdCourseCount" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700; flex-shrink:0;">876 Qs</span>
+                            <span id="sbIdCourseCount" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700; flex-shrink:0;">906 Qs</span>
                           </div>
                           <div id="sbIdCourseBody" class="sb-tree-body" style="padding:6px 8px 8px 12px;">
                             <div id="sbCohortLectureList" class="sb-lec-list" style="margin-top:0; max-height:300px;"></div>
@@ -927,7 +927,7 @@
           </div>
           <div class="sb-acc open" data-acc="disciplines">
             <button type="button" class="sb-acc-btn">
-              <span>Disciplines <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(Microbiology · 876 Qs)</span></span>
+              <span>Disciplines <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(Microbiology · 906 Qs)</span></span>
               <span class="sb-plus">−</span>
             </button>
             <div class="sb-acc-body">
@@ -981,7 +981,7 @@
           </div>
 
           <div class="sb-count-card">
-            <div id="sbMatchCount" class="sb-count-num">876</div>
+            <div id="sbMatchCount" class="sb-count-num">906</div>
             <div class="sb-count-lbl">Questions matching filters</div>
           </div>
 
@@ -993,7 +993,7 @@
               <button type="button" class="sb-chip on" data-sb-lim="40">40</button>
               <button type="button" class="sb-chip" data-sb-lim="50">50</button>
               <button type="button" class="sb-chip" data-sb-lim="0">All</button>
-              <input id="sbCustomLimit" type="number" min="1" max="876" value="40" class="sb-num-input" title="Enter any custom question count" />
+              <input id="sbCustomLimit" type="number" min="1" max="906" value="40" class="sb-num-input" title="Enter any custom question count" />
             </div>
           </div>
 
@@ -1047,7 +1047,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v29';
+const QUIZ_VER = 'v34';
 
 const HUB_I18N = {
   en: {
@@ -1057,7 +1057,7 @@ const HUB_I18N = {
     searchPh: 'Search your sessions...',
     aiPh: 'Ask AI Mode Learning about any infectious disease, pathogen, or drug...',
     promoTitle: 'Switch to AI Mode Learning for tailored answers',
-    promoSub: 'Ask clinical questions grounded in your 37 lectures and matome PDFs.',
+    promoSub: 'Ask clinical questions grounded in your 40 lectures and matome PDFs.',
     startStudy: 'Start studying for', continueStudy: 'Continue your study for',
     noSessMsg: 'Reach your study goal by creating a question session.',
     createSess: 'Create a question session',
@@ -1070,7 +1070,7 @@ const HUB_I18N = {
     searchPh: 'Tìm phiên luyện đề của bạn...',
     aiPh: 'Hỏi AI Mode về vi sinh, bệnh truyền nhiễm, phác đồ hoặc cơ chế...',
     promoTitle: 'Chuyển sang AI Mode để hỏi đáp y khoa trực tiếp',
-    promoSub: 'Trả lời bám sát 37 bài giảng, tài liệu まとめ và nguồn y khoa chuẩn.',
+    promoSub: 'Trả lời bám sát 40 bài giảng, tài liệu まとめ và nguồn y khoa chuẩn.',
     startStudy: 'Bắt đầu ôn tập cho', continueStudy: 'Tiếp tục ôn tập cho',
     noSessMsg: 'Đạt mục tiêu học tập bằng cách tạo một phiên luyện đề mới.',
     createSess: 'Tạo phiên luyện đề',
@@ -1083,7 +1083,7 @@ const HUB_I18N = {
     searchPh: 'セッションを検索...',
     aiPh: '感染症・微生物・抗菌薬について AI Mode に質問...',
     promoTitle: 'AI Mode に切り替えて講義ベースの解説を取得',
-    promoSub: '37講義とまとめPDFに基づいた解説を即座に表示します。',
+    promoSub: '40講義とまとめPDFに基づいた解説を即座に表示します。',
     startStudy: '学習を始める:', continueStudy: '学習を続ける:',
     noSessMsg: '問題セッションを作成して学習目標を達成しましょう。',
     createSess: '問題セッションを作成',
@@ -1096,7 +1096,7 @@ const HUB_I18N = {
     searchPh: '세션 검색...',
     aiPh: '감염병, 미생물, 항생제에 대해 AI Mode에게 질문하세요...',
     promoTitle: 'AI Mode로 전환해 맞춤형 의학 해설 받기',
-    promoSub: '37개 강의와 요약 PDF를 기반으로 정확하게 답변합니다.',
+    promoSub: '40개 강의와 요약 PDF를 기반으로 정확하게 답변합니다.',
     startStudy: '학습 시작:', continueStudy: '학습 계속하기:',
     noSessMsg: '문제 세션을 만들어 학습 목표를 달성하세요.',
     createSess: '문제 세션 만들기',
@@ -1109,7 +1109,7 @@ const HUB_I18N = {
     searchPh: '搜索你的练习会话...',
     aiPh: '向 AI Mode 提问感染病、微生物或抗菌药物...',
     promoTitle: '切换到 AI Mode 获取精准医学解答',
-    promoSub: '基于37节讲义与总结PDF提供高质量解析。',
+    promoSub: '基于40节讲义与总结PDF提供高质量解析。',
     startStudy: '开始备考', continueStudy: '继续备考',
     noSessMsg: '创建一个题库练习会话以开始学习。',
     createSess: '创建题库会话',
@@ -1122,7 +1122,7 @@ const HUB_I18N = {
     searchPh: 'ຄົ້ນຫາຊຸດຝຶກຫັດຂອງທ່ານ...',
     aiPh: 'ຖາມ AI Mode ກ່ຽວກັບພະຍາດຕິດເຊື້ອ ຫຼື ຈຸລະຊີບ...',
     promoTitle: 'ປ່ຽນໄປ AI Mode ເພື່ອຖາມຄຳຖາມການແພດ',
-    promoSub: 'ອີງຕາມ 37 ບົດຮຽນ ແລະ ເອກະສານສະຫຼຸບ PDF.',
+    promoSub: 'ອີງຕາມ 40 ບົດຮຽນ ແລະ ເອກະສານສະຫຼຸບ PDF.',
     startStudy: 'ເລີ່ມຮຽນສຳລັບ', continueStudy: 'ສືບຕໍ່ຮຽນສຳລັບ',
     noSessMsg: 'ສ້າງຊຸດຄຳຖາມໃໝ່ເພື່ອເລີ່ມຝຶກຫັດ.',
     createSess: 'ສ້າງຊຸດຄຳຖາມ',
@@ -1150,6 +1150,8 @@ const SB_BLOCKS = [
   { id:'L30', t:'L30 · Respiratory Viral Infections' },
   { id:'L31', t:'L31 · Epidemic Viral Infections (Measles/Rubella/VZV/Mumps)' },
   { id:'L35', t:'L35 · Viral Hepatitis (HAV/HBV/HCV)' },
+  { id:'L41', t:'L41 · Antiviral Therapy' },
+  { id:'L43', t:'L43 · Zoonosis & Emerging Infectious Diseases' },
   { id:'L44', t:'L44 · COVID-19' },
   { id:'L34', t:'L34 · Characteristics of Fungi' },
   { id:'L39', t:'L39 · Fungal Infections' },
@@ -1164,10 +1166,11 @@ const SB_BLOCKS = [
   { id:'L40', t:'L40 · Skin & Soft Tissue Infections' },
   { id:'L17', t:'L17 · Antimicrobial Agents & Stewardship' },
   { id:'L18', t:'L18 · Vaccines' },
+  { id:'L21', t:'L21-22 · Practical Training (Microbiology Lab)' },
   { id:'L27', t:'L27 · Travel Medicine' },
   { id:'L29', t:'L29 · Healthcare-Associated Infections (HAI)' },
   { id:'L32', t:'L32 · Antimicrobial Resistance' },
-  { id:'L41', t:'L41 · Antiviral Therapy' }
+  { id:'L42', t:'L42 · Prevention of HCAIs' }
 ];
 
 (function () {
@@ -1398,7 +1401,7 @@ const SB_BLOCKS = [
     hubAiOutput.style.display = 'none';
   }
 
-  // 37-Lecture まとめ.pdf RAG Engine for Homepage AI Mode (Overview + AI Mode sub-tab)
+  // 40-Lecture まとめ.pdf RAG Engine for Homepage AI Mode (Overview + AI Mode sub-tab)
   const HUB_RAG_DOMAINS = ['overview', 'bacterial', 'parasitic', 'viral', 'fungal', 'syndrome', 'stewardship'];
   let hubRagChunks = null;
   let hubRagPromise = null;
@@ -1408,13 +1411,13 @@ const SB_BLOCKS = [
     hubRagPromise = (async () => {
       const all = [];
       await Promise.all(HUB_RAG_DOMAINS.map(async dom => {
-        const ck = `med_quiz_rag_v1_${dom}`;
+        const ck = `med_quiz_rag_v2_${dom}`;
         try {
           const cached = sessionStorage.getItem(ck);
           if (cached) { JSON.parse(cached).forEach(c => all.push(c)); return; }
         } catch(_) {}
         try {
-          const res = await fetch(`./rag/${dom}.json`);
+          const res = await fetch(`./rag/${dom}.json?v=${QUIZ_VER}`);
           if (!res.ok) return;
           const raw = await res.text();
           const arr = JSON.parse(raw);
@@ -1485,7 +1488,7 @@ const SB_BLOCKS = [
     const headers = { 'Content-Type': 'application/json' };
     if (ownerTok) headers['X-Owner-Token'] = ownerTok;
     const budget = effort === 'high' ? 4096 : (effort === 'med' ? 1024 : 0);
-    const ragBlock = ragContext ? `\n\nGROUNDING CONTEXT FROM STUDENT'S 37 LECTURE まとめ.pdf NOTES (prioritize these facts and cite lecture/page when relevant, e.g., L05 p.3):\n${ragContext}` : '';
+    const ragBlock = ragContext ? `\n\nGROUNDING CONTEXT FROM STUDENT'S 40 LECTURE まとめ.pdf NOTES (prioritize these facts and cite lecture/page when relevant, e.g., L05 p.3):\n${ragContext}` : '';
     const res = await fetch(DEFAULT_PROXY, {
       method: 'POST', headers, signal,
       body: JSON.stringify({
@@ -2347,8 +2350,8 @@ const SB_BLOCKS = [
     document.getElementById('anKpiMount').innerHTML = `
       <div class="an-kpi">
         <div class="an-kpi-lbl">Questions Answered</div>
-        <div class="an-kpi-val">${rUnique}<span style="font-size:0.92rem; color:var(--muted); font-weight:600;"> / 876</span></div>
-        <div class="an-kpi-sub">${Math.round((rUnique / 876) * 100)}% of Question Bank completed</div>
+        <div class="an-kpi-val">${rUnique}<span style="font-size:0.92rem; color:var(--muted); font-weight:600;"> / 906</span></div>
+        <div class="an-kpi-sub">${Math.round((rUnique / 906) * 100)}% of Question Bank completed</div>
       </div>
       <div class="an-kpi">
         <div class="an-kpi-lbl">Answered Correctly</div>
@@ -2371,10 +2374,10 @@ const SB_BLOCKS = [
       { id:'overview', name:'Overview of Microbiology', blocks:['L01','L02','L03'] },
       { id:'bacterial', name:'Bacterial Infections', blocks:['L04','L05','L06','L13','L15','L16','L36','L37'] },
       { id:'parasitic', name:'Parasitic Infections', blocks:['L07','L08','L24'] },
-      { id:'viral', name:'Viral Infections', blocks:['L11','L14','L30','L31','L35','L44'] },
+      { id:'viral', name:'Viral Infections', blocks:['L11','L14','L30','L31','L35','L41','L43','L44'] },
       { id:'fungal', name:'Fungal Infections', blocks:['L34','L39'] },
       { id:'syndrome', name:'Organ-System Clinical Syndromes', blocks:['L09','L12','L19','L20','L23','L28','L33','L38','L40'] },
-      { id:'stewardship', name:'Antimicrobials, Vaccines & HAI', blocks:['L17','L18','L27','L29','L32','L41'] }
+      { id:'stewardship', name:'Antimicrobials, Vaccines & HAI', blocks:['L17','L18','L21','L27','L29','L32','L42'] }
     ];
     document.getElementById('anDomMount').innerHTML = DOM_META.map(dm => {
       const bSet = new Set(dm.blocks);
@@ -2426,7 +2429,7 @@ const SB_BLOCKS = [
     const all = [];
     await Promise.all(doms.map(async d => {
       try {
-        const res = await fetch(`./data/${d}.json`);
+        const res = await fetch(`./data/${d}.json?v=${QUIZ_VER}`);
         if (!res.ok) return;
         const blocks = await res.json();
         (blocks || []).forEach(b => (b.questions || []).forEach(q => all.push({ ...q, _blockId: b.id })));
@@ -2470,10 +2473,10 @@ const SB_BLOCKS = [
     { id:'overview', title:'01 Overview of Infectious Diseases', blocks:['L01','L02','L03'] },
     { id:'bacterial', title:'02 Bacterial Infections', blocks:['L04','L05','L06','L13','L15','L16','L36','L37'] },
     { id:'parasitic', title:'03 Parasitic Infections', blocks:['L07','L08','L24'] },
-    { id:'viral', title:'04 Viral Infections', blocks:['L11','L14','L30','L31','L35','L44'] },
+    { id:'viral', title:'04 Viral Infections', blocks:['L11','L14','L30','L31','L35','L41','L43','L44'] },
     { id:'fungal', title:'05 Fungal Infections', blocks:['L34','L39'] },
     { id:'syndrome', title:'06 Organ-System Clinical Syndromes', blocks:['L09','L12','L19','L20','L23','L28','L33','L38','L40'] },
-    { id:'stewardship', title:'07 Antimicrobials, Vaccines, Travel & HAI', blocks:['L17','L18','L27','L29','L32','L41'] }
+    { id:'stewardship', title:'07 Antimicrobials, Vaccines, Travel & HAI', blocks:['L17','L18','L21','L27','L29','L32','L42'] }
   ];
   const sbCollapsedDomains = new Set(['bacterial','parasitic','viral','fungal','syndrome','stewardship']);
 
@@ -2488,7 +2491,7 @@ const SB_BLOCKS = [
       el.checked = isAll;
       el.indeterminate = isPart;
     });
-    const matched = sbAllBankCache ? getMatchingPool().length : 876;
+    const matched = sbAllBankCache ? getMatchingPool().length : 906;
     ['sbYear1Count', 'sbCohort10Count', 'sbIdCourseCount'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.textContent = `${matched} Qs`;
