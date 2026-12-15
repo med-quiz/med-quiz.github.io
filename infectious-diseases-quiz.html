@@ -399,6 +399,17 @@
     transition: background-color 120ms ease, color 120ms ease;
   }
   .amb-exit-btn:hover { background: var(--content); color: var(--foreground); }
+/* Question Card Text Size Modes (AA / AA+ / AA++) */
+#questionContainer[data-text-size="1"] #qPrompt { font-size: 18.5px !important; line-height: 1.65 !important; }
+#questionContainer[data-text-size="1"] #qOptions .opt-text,
+#questionContainer[data-text-size="1"] #qOptions button { font-size: 16.5px !important; line-height: 1.55 !important; }
+#questionContainer[data-text-size="1"] #qOptions .amb-opt-exp,
+#questionContainer[data-text-size="1"] #qExplanation { font-size: 15.5px !important; line-height: 1.65 !important; }
+#questionContainer[data-text-size="2"] #qPrompt { font-size: 21.5px !important; line-height: 1.7 !important; }
+#questionContainer[data-text-size="2"] #qOptions .opt-text,
+#questionContainer[data-text-size="2"] #qOptions button { font-size: 18.5px !important; line-height: 1.6 !important; }
+#questionContainer[data-text-size="2"] #qOptions .amb-opt-exp,
+#questionContainer[data-text-size="2"] #qExplanation { font-size: 17.5px !important; line-height: 1.7 !important; }
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -591,9 +602,9 @@
         </div>
 
         <div id="questionContainer" class="space-y-4">
-          <!-- META ROW -->
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <!-- META ROW (badges wrap on left; Q language + AA stay pinned top-right) -->
+          <div class="flex flex-nowrap items-start justify-between gap-3">
+            <div class="flex-1 min-w-0 flex flex-wrap items-center gap-1.5 text-xs">
               <span id="qCounter" class="font-mono font-bold px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Q1 / 12</span>
               <span id="qHammerBadge" class="hammer-group" title="Difficulty"></span>
               <span id="qSourceBadge" class="px-2 py-0.5 rounded font-semibold"></span>
@@ -601,9 +612,9 @@
               <span id="qFormatBadge" class="hidden badge-multi px-2 py-0.5 rounded font-semibold"></span>
               <span id="qTopicTag" class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
             </div>
-            <div class="flex items-center flex-wrap gap-1.5">
+            <div class="shrink-0 flex items-center flex-nowrap gap-1.5">
               <select id="qLangSelect" class="lang-pill-select" title="Question & Options Language (manual, independent from site UI)"></select>
-              <button id="fontSizeBtn" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold hover:border-[var(--primary)]" title="Cycle text size">AA</button>
+              <button id="fontSizeBtn" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold hover:border-[var(--primary)] whitespace-nowrap" title="Cycle text size (Normal / Large / XL)">AA</button>
             </div>
           </div>
 
@@ -915,6 +926,7 @@ window.__DATA_MODE = 'split';
 window.DOMAIN_META = {"domains":{"overview":55,"bacterial":211,"parasitic":80,"viral":170,"fungal":44,"syndrome":204,"stewardship":142},"totalQuestions":906};
 const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = {};
+
 
 
 
@@ -4715,12 +4727,24 @@ const MATOME_CLIPS = {};
       btn.textContent = isShowing ? 'Show All Explanations' : 'Hide All Explanations';
     });
   }
-  let fontStep = 0;
+  let fontStep = parseInt(localStorage.getItem('med_quiz_text_size_v1') || '0', 10) || 0;
+  function applyQuestionTextSize(step, announce) {
+    fontStep = ((step % 3) + 3) % 3;
+    const labels = ['AA', 'AA+', 'AA++'];
+    const names = ['Normal', 'Large', 'Extra Large'];
+    if ($('questionContainer')) $('questionContainer').setAttribute('data-text-size', String(fontStep));
+    if ($('qPrompt')) $('qPrompt').style.fontSize = '';
+    if ($('fontSizeBtn')) {
+      $('fontSizeBtn').textContent = labels[fontStep];
+      $('fontSizeBtn').title = `Text size: ${names[fontStep]} (click to cycle)`;
+    }
+    try { localStorage.setItem('med_quiz_text_size_v1', String(fontStep)); } catch (_) {}
+    if (announce) showToast(`Text size: ${names[fontStep]}`);
+  }
+  applyQuestionTextSize(fontStep, false);
   if ($('fontSizeBtn')) {
     $('fontSizeBtn').addEventListener('click', () => {
-      fontStep = (fontStep + 1) % 3;
-      const sizes = ['15.5px', '17.5px', '19.5px'];
-      if ($('qPrompt')) $('qPrompt').style.fontSize = sizes[fontStep];
+      applyQuestionTextSize(fontStep + 1, true);
     });
   }
 
