@@ -3897,22 +3897,26 @@ const MATOME_CLIPS = {};
             headers: hdrs,
             body: JSON.stringify({
               mode: 'translate',
-              contents: [{
-                role: 'user',
-                parts: [
-                  { text: `Transcribe this medical question audio accurately in ${langNames[langCode] || 'the spoken language'} (supported: English, Vietnamese, Japanese, Korean, Chinese, Lao). Return ONLY the exact transcribed text, nothing else.` },
-                  { inlineData: { mimeType: mime.split(';')[0], data: b64 } }
-                ]
-              }],
-              generationConfig: { temperature: 0 }
+              body: {
+                contents: [{
+                  role: 'user',
+                  parts: [
+                    { inlineData: { mimeType: mime.split(';')[0], data: b64 } },
+                    { text: `Transcribe this medical question audio accurately into text in ${langNames[langCode] || 'the spoken language'} (supported: English, Vietnamese, Japanese, Korean, Chinese, Lao). Preserve medical terms accurately. Return ONLY the exact transcribed text, nothing else.` }
+                  ]
+                }],
+                generationConfig: { temperature: 0 }
+              }
             })
           });
-          const data = await res.json();
-          const transcript = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          const transcript = (data?.text || data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
           if (transcript) {
-            inputEl.value = transcript;
-            sendAiChat(transcript);
-            inputEl.value = '';
+            const cur = (inputEl.value || '').trim();
+            inputEl.value = cur ? `${cur} ${transcript}` : transcript;
+            inputEl.focus();
+            showToast('Voice converted to text. Press Enter or Send.');
           } else {
             showToast('Could not transcribe audio. Try speaking closer to the mic.');
           }
@@ -3980,8 +3984,8 @@ const MATOME_CLIPS = {};
           if (fallbackTriggered) return;
           const spoken = ($('aiChatInput').value || '').trim();
           if (spoken) {
-            $('aiChatInput').value = '';
-            sendAiChat(spoken);
+            $('aiChatInput').focus();
+            showToast('Voice converted to text. Press Enter or Send.');
           }
         };
         try { rec.start(); } catch (e) {

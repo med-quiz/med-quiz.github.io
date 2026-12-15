@@ -509,7 +509,7 @@
     transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
   }
   .mic-btn:hover { background: var(--surface-hover); border-color: var(--fg); }
-  .mic-btn.recording { border-color: var(--error); color: var(--error); background: color-mix(in srgb, var(--error) 14%, var(--surface)); }
+  .mic-btn.recording { border-color: var(--error); color: var(--error); background: color-mix(in srgb, var(--error) 14%, var(--surface)); animation: hubMicPulse 1.1s ease-in-out infinite; }
   .hero-mic-btn {
     width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border-strong);
     background: var(--surface); color: var(--fg);
@@ -517,7 +517,10 @@
     transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
   }
   .hero-mic-btn:hover { background: var(--surface-hover); border-color: var(--fg); }
-  .hero-mic-btn.recording { border-color: var(--error); color: var(--error); background: color-mix(in srgb, var(--error) 14%, var(--surface)); }
+  .hero-mic-btn.recording { border-color: var(--error); color: var(--error); background: color-mix(in srgb, var(--error) 14%, var(--surface)); animation: hubMicPulse 1.1s ease-in-out infinite; }
+  @keyframes hubMicPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.38); } 50% { box-shadow: 0 0 0 6px rgba(220,38,38,0); } }
+  #hubToast { position: fixed; bottom: 20px; right: 20px; z-index: 9999; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 0.78rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.16); opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .18s, transform .18s; max-width: 340px; }
+  #hubToast.show { opacity: 1; transform: translateY(0); }
   .ai-send-btn {
     height: 40px; padding: 0 18px; border-radius: 10px; border: none; flex-shrink: 0;
     background: var(--primary); color: var(--primary-fg);
@@ -1021,6 +1024,8 @@
   MED-QUIZ · Medical Quiz Hub · 100% Free Hybrid RAG · Zinc Design System
 </footer>
 
+<div id="hubToast" role="status" aria-live="polite"></div>
+
 <!-- AI ACCESS MODAL -->
 <div id="aiModal" class="modal-bg">
   <div class="modal-box" onclick="event.stopPropagation()">
@@ -1059,7 +1064,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v40';
+const QUIZ_VER = 'v41';
 
 const HUB_I18N = {
   en: {
@@ -1773,99 +1778,211 @@ const SB_BLOCKS = [
   document.getElementById('aiPageStopBtn').addEventListener('click', () => { if (aiPageAbort) aiPageAbort.abort(); });
   document.getElementById('aiPageClearBtn').addEventListener('click', startNewAiChat);
 
-  // 6-Language Voice Input (Shared by AI Mode page AND Homepage Search/AI Hero!)
+  // Hub Toast helper (for voice-to-text status & errors)
+  let hubToastTimer = null;
+  function showHubToast(msg, ms = 3200) {
+    const el = document.getElementById('hubToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(hubToastTimer);
+    hubToastTimer = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  // 6-Language Dual-Engine Voice-to-Text Input (Web Speech API + MediaRecorder -> Gemini Audio STT fallback)
   const SPEECH_LOCALE = { en:'en-US', vi:'vi-VN', ja:'ja-JP', ko:'ko-KR', 'zh-CN':'zh-CN', lo:'lo-LA' };
-  function bindVoiceInput(btn, inputEl, getLangFn, onFinalTranscript) {
+  const LANG_DISPLAY = { en:'English', vi:'Tiếng Việt', ja:'日本語', ko:'한국어', 'zh-CN':'中文', lo:'ລາວ' };
+  function bindVoiceInput(btn, inputEl, getLangFn, onTextReady) {
     if (!btn || !inputEl) return;
-    let mediaRec = null, speechRec = null;
-    async function startFallback(langCode) {
-      if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); return; }
+    let mediaRec = null, mediaStream = null, speechRec = null;
+
+    function pickAudioMime() {
+      const cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+      for (const m of cands) { if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) return m; }
+      return '';
+    }
+
+    function applyTranscriptToInput(txt, prefix) {
+      const clean = (txt || '').trim();
+      if (!clean) return;
+      inputEl.removeAttribute('readonly');
+      inputEl.value = prefix ? `${prefix} ${clean}` : clean;
+      inputEl.focus();
+      inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+      if (typeof onTextReady === 'function') onTextReady(inputEl.value);
+    }
+
+    async function startRecorderFallback(langCode, existingPrefix) {
+      if (mediaRec && mediaRec.state === 'recording') {
+        try { mediaRec.stop(); } catch (_) {}
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        showHubToast('Microphone recording is not supported in this browser.');
+        return;
+      }
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const chunks = [];
-        const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
-        mediaRec = new MediaRecorder(stream, { mimeType: mime });
-        btn.classList.add('recording');
-        mediaRec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-        mediaRec.onstop = async () => {
-          btn.classList.remove('recording');
-          stream.getTracks().forEach(t => t.stop());
-          const blob = new Blob(chunks, { type: mime });
-          const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-          inputEl.removeAttribute('readonly');
-          inputEl.value = 'Transcribing voice...';
-          try {
-            const ownerTok = (localStorage.getItem(OWNER_KEY) || '').trim();
-            const headers = { 'Content-Type': 'application/json' };
-            if (ownerTok) headers['X-Owner-Token'] = ownerTok;
-            const r = await fetch(DEFAULT_PROXY, {
-              method: 'POST', headers,
-              body: JSON.stringify({
-                mode: 'translate', effort: 'low',
-                body: { contents: [{ parts: [{ inlineData: { mimeType: mime, data: b64 } }, { text: `Transcribe this spoken audio accurately in its spoken language (English, Vietnamese, Japanese, Korean, Chinese, or Lao). Return ONLY the exact transcribed text.` }] }] }
-              })
-            });
-            const d = await r.json();
-            const txt = (d.text || '').trim();
-            inputEl.value = txt;
-            if (txt) onFinalTranscript(txt);
-          } catch(_) { inputEl.value = ''; }
-        };
-        mediaRec.start();
-      } catch(_) { btn.classList.remove('recording'); }
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        btn.classList.remove('recording');
+        showHubToast('Microphone permission denied. Please allow mic access in your browser.');
+        return;
+      }
+      const chunks = [];
+      const mime = pickAudioMime();
+      try {
+        mediaRec = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream);
+      } catch (_) {
+        mediaRec = new MediaRecorder(mediaStream);
+      }
+      const cleanMime = (mediaRec.mimeType || mime || 'audio/webm').split(';')[0];
+      btn.classList.add('recording');
+      showHubToast(`Recording (${LANG_DISPLAY[langCode] || 'Voice'})... click mic again to convert to text`, 6000);
+      mediaRec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      mediaRec.onstop = async () => {
+        btn.classList.remove('recording');
+        try { if (mediaStream) mediaStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        mediaStream = null;
+        mediaRec = null;
+        const blob = new Blob(chunks, { type: cleanMime });
+        if (blob.size < 250) { showHubToast('No audio captured. Try speaking closer to the mic.'); return; }
+        const oldPh = inputEl.placeholder;
+        inputEl.placeholder = 'Transcribing voice to text...';
+        showHubToast('Transcribing voice to text...', 5000);
+        try {
+          const b64 = await new Promise((res, rej) => {
+            const fr = new FileReader();
+            fr.onload = () => res(String(fr.result || '').split(',')[1] || '');
+            fr.onerror = rej;
+            fr.readAsDataURL(blob);
+          });
+          const ownerTok = (localStorage.getItem(OWNER_KEY) || '').trim();
+          const headers = { 'Content-Type': 'application/json' };
+          if (ownerTok) headers['X-Owner-Token'] = ownerTok;
+          const r = await fetch(DEFAULT_PROXY, {
+            method: 'POST', headers,
+            body: JSON.stringify({
+              mode: 'translate',
+              body: {
+                contents: [{
+                  role: 'user',
+                  parts: [
+                    { inlineData: { mimeType: cleanMime, data: b64 } },
+                    { text: `Transcribe this spoken audio accurately into text in ${LANG_DISPLAY[langCode] || 'its spoken language'} (supported: English, Vietnamese, Japanese, Korean, Chinese, Lao). Preserve medical terms accurately. Return ONLY the exact transcribed text with no quotes or explanation.` }
+                  ]
+                }],
+                generationConfig: { temperature: 0 }
+              }
+            })
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+          const txt = (d.text || d?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+          if (txt) {
+            applyTranscriptToInput(txt, existingPrefix);
+            showHubToast('Voice converted to text. Press Enter or Send.', 2500);
+          } else {
+            showHubToast('Could not detect speech. Please try again.');
+          }
+        } catch (err) {
+          showHubToast('Voice-to-text failed: ' + (err.message || err), 4500);
+        } finally {
+          inputEl.placeholder = oldPh;
+        }
+      };
+      mediaRec.start();
     }
 
     btn.addEventListener('click', () => {
       const lc = getLangFn() || 'en';
+      if (mediaRec && mediaRec.state === 'recording') {
+        try { mediaRec.stop(); } catch (_) {}
+        return;
+      }
+      if (speechRec) {
+        try { speechRec.stop(); } catch (_) {}
+        return;
+      }
+      const existingPrefix = (inputEl.value || '').trim();
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR || lc === 'lo') { startFallback(lc); return; }
-      if (speechRec) { try { speechRec.stop(); } catch(_) {} return; }
+      if (!SR || lc === 'lo') {
+        startRecorderFallback(lc, existingPrefix);
+        return;
+      }
       inputEl.removeAttribute('readonly');
-      const rec = new SR(); speechRec = rec;
-      rec.lang = SPEECH_LOCALE[lc] || 'en-US'; rec.interimResults = true; rec.continuous = false;
+      const rec = new SR();
+      speechRec = rec;
+      rec.lang = SPEECH_LOCALE[lc] || 'en-US';
+      rec.interimResults = true;
+      rec.continuous = false;
       btn.classList.add('recording');
+      showHubToast(`Listening (${LANG_DISPLAY[lc] || lc})... speak now`, 4000);
       let fin = '';
+      let switchedToFallback = false;
       rec.onresult = ev => {
         let intr = '';
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
           if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
           else intr += ev.results[i][0].transcript;
         }
-        inputEl.value = (fin || intr).trim();
+        const live = (fin || intr).trim();
+        inputEl.value = existingPrefix ? `${existingPrefix} ${live}` : live;
         if (inputEl === searchBox) { searchQuery = inputEl.value; syncGlowUi(); }
       };
       rec.onerror = ev => {
-        btn.classList.remove('recording'); speechRec = null;
-        if (ev.error === 'language-not-supported' || ev.error === 'service-not-allowed') startFallback(lc);
+        btn.classList.remove('recording');
+        speechRec = null;
+        if (ev.error === 'network' || ev.error === 'language-not-supported' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture') {
+          switchedToFallback = true;
+          startRecorderFallback(lc, existingPrefix);
+        } else if (ev.error === 'not-allowed') {
+          showHubToast('Microphone permission denied. Allow mic access in browser settings.', 4500);
+        } else if (ev.error === 'no-speech') {
+          showHubToast('No speech detected. Try speaking again.', 2500);
+        } else if (ev.error !== 'aborted') {
+          showHubToast('Mic error: ' + ev.error, 3500);
+        }
       };
       rec.onend = () => {
-        btn.classList.remove('recording'); speechRec = null;
+        btn.classList.remove('recording');
+        speechRec = null;
+        if (switchedToFallback) return;
         const v = (inputEl.value || '').trim();
-        if (v) onFinalTranscript(v);
+        if (v) {
+          inputEl.focus();
+          inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+          if (typeof onTextReady === 'function') onTextReady(v);
+        }
       };
-      try { rec.start(); } catch(_) { btn.classList.remove('recording'); speechRec = null; startFallback(lc); }
+      try {
+        rec.start();
+      } catch (_) {
+        btn.classList.remove('recording');
+        speechRec = null;
+        startRecorderFallback(lc, existingPrefix);
+      }
     });
   }
 
-  // Bind Voice Input on dedicated AI Mode page
+  // Bind Voice-to-Text on dedicated AI Mode page (dictates directly into input box; user can edit or press Enter/Send)
   bindVoiceInput(
     document.getElementById('aiPageMicBtn'),
     aiPageInputEl,
     () => (aiPageLangSel.value === 'auto' ? curLang : aiPageLangSel.value),
-    txt => { aiPageInputEl.value = ''; aiPageInputEl.style.height = '40px'; sendAiPageMsg(txt); }
+    () => {
+      aiPageInputEl.style.height = 'auto';
+      aiPageInputEl.style.height = Math.min(aiPageInputEl.scrollHeight, 120) + 'px';
+    }
   );
 
-  // Bind Voice Input on Homepage Hero (Search mode routes to filtered Question Bank; AI Mode routes to AI Mode tab!)
+  // Bind Voice-to-Text on Homepage Hero (dictates directly into Search / AI Mode bar; pressing Enter or Send submits!)
   bindVoiceInput(
     document.getElementById('heroMicBtn'),
     searchBox,
     () => curLang,
     txt => {
-      if (searchMode === 'ai') {
-        submitHeroToAiMode(txt);
-      } else {
-        submitHeroSearch(txt);
-      }
+      searchQuery = txt;
+      syncGlowUi();
     }
   );
 
