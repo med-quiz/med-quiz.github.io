@@ -3215,6 +3215,10 @@ const MATOME_CLIPS = {};
       try {
         const headers = { 'Content-Type': 'application/json' };
         if (ownerTok) headers['X-Owner-Token'] = ownerTok;
+        try {
+          const zkS = JSON.parse(localStorage.getItem('med_quiz_zk_session_v1') || 'null');
+          if (zkS && zkS.token) headers['Authorization'] = 'Bearer ' + zkS.token;
+        } catch (_) {}
         const pRes = await fetch(proxyUrl, {
           method: 'POST',
           headers,
