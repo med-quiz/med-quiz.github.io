@@ -1,5 +1,6 @@
 // Retired duplicates mapped to the retained question in the bank.
 const retiredQuestions = Object.freeze({
+  "L35-P02": "L11-Q07",
   "L16-Q02": "L04-Q09",
   "L16-Q11": "L05-Q04",
   "L04-Q03": "L34-Q01",
@@ -107,7 +108,9 @@ function currentAnswers(saved = {}) {
   const answers = {...saved};
   for (const [oldId, id] of Object.entries(retiredQuestions)) {
     const old = answers[oldId];
-    if (old?.checked && !answers[id]) {
+    if (oldId === 'L35-P02' && old && !answers[id]) {
+      answers[id] = old;
+    } else if (old?.checked && !answers[id]) {
       answers[id] = {...old, selected: [], migrated: true};
     }
     delete answers[oldId];

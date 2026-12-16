@@ -1,0 +1,43 @@
+// Run with Playwright and Edge installed. No login or external requests.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const fs=require('node:fs'), path=require('node:path'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:'msedge'});
+ try {
+  const p=await browser.newPage(),errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('dialog',d=>d.accept());
+  await p.route('**/*',r=>{
+    const u=new URL(r.request().url()), file=u.pathname.slice(1);
+    if(u.hostname==='mq.test' && fs.existsSync(file)) return r.fulfill({path:file});
+    return r.abort();
+  });
+  await p.goto('https://mq.test/index.html');
+  const ids=await p.evaluate(async()=>{
+    const data=await Promise.all(['overview','bacterial','parasitic','viral','fungal','syndrome','stewardship'].map(d=>fetch('./data/'+d+'.json').then(r=>r.json())));
+    return data.flat().flatMap(courseQuestions).map(q=>q.id);
+  });
+  assert.equal(new Set(ids).size,ids.length);
+  assert(ids.length>=50);
+  await p.evaluate(qIds=>localStorage.iuhw_sessions_v1=JSON.stringify([{id:'test',qIds,quizMode:'batch'}]),ids.slice(0,50));
+  await p.goto('https://mq.test/infectious-diseases-quiz.html#session/test');
+  await p.waitForSelector('.opt-btn');
+  await p.click('#flagBtn');
+  await p.keyboard.press('2');
+  assert(!await p.isVisible('#qExplanation'));
+  await p.click('#submitAllBtn');
+  await p.waitForSelector('#batchScore');
+  await p.reload();
+  await p.waitForSelector('#batchScore');
+  assert.equal(await p.getAttribute('#flagBtn','aria-pressed'),'true');
+  assert.match(await p.innerText('#batchScore'),/\/50/);
+  await p.locator('#navResize').press('ArrowRight');
+  assert.equal(await p.evaluate(()=>localStorage.mqNavWidth),'336');
+  for(const width of [320,390,768]){
+    await p.setViewportSize({width,height:800});
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+  }
+  assert.deepEqual(errors,[]);
+  console.log(ids.length,'questions loaded. Batch, reload, flag, resizing and mobile widths passed.');
+ } finally {await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

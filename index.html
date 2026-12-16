@@ -591,7 +591,17 @@
   @media (max-width: 820px) { .dash-grid, .sb-body { grid-template-columns: 1fr; } .sb-left { border-right: none; border-bottom: 1px solid var(--border); } }
   @media (max-width: 560px) { .theme-lbl { display: none; } main { padding-top: 24px; } }
 </style>
-<script src="./question-ids.js?v=62"></script>
+<script src="./question-ids.js?v=66"></script>
+<script src="./course.js?v=66"></script>
+<script src="./quiz-markdown.js?v=63"></script>
+<style>
+.ai-msg-bot,.ai-bubble-bot { min-width:0; overflow-wrap:anywhere; white-space:normal; }
+.ai-table { overflow-x:auto; margin:10px 0; max-width:100%; }
+.ai-table table { border-collapse:collapse; font-size:inherit; width:100%; }
+.ai-table th,.ai-table td { padding:6px 9px; border:1px solid var(--border); text-align:left; min-width:85px; }
+.ai-table th { background:var(--card); }
+.ai-msg-bot pre,.ai-bubble-bot pre { white-space:pre-wrap; }
+</style>
 </head>
 <body>
 
@@ -679,7 +689,7 @@
       <div id="aiPromoStrip" class="ai-promo-strip">
         <div>
           <strong id="aiPromoTitle">Switch to AI Mode Learning for tailored answers</strong>
-          <span id="aiPromoSub">Ask clinical questions grounded in your 40 lectures and matome PDFs.</span>
+          <span id="aiPromoSub">Explore study guides for 40 lectures.</span>
         </div>
         <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </div>
@@ -887,7 +897,7 @@
                       <input id="sbYear1Chk" type="checkbox" checked style="accent-color:var(--accent-teal); cursor:pointer;" />
                       <button type="button" class="sb-tree-toggle" data-tree-toggle="sbYear1Body"><span>▾</span><span style="color:var(--fg);">1年</span></button>
                     </span>
-                    <span id="sbYear1Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">808 Qs</span>
+                    <span id="sbYear1Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">821 Qs</span>
                   </div>
                   <div id="sbYear1Body" class="sb-tree-body">
                     <!-- 10期 inside 1年 -->
@@ -897,7 +907,7 @@
                           <input id="sbCohort10Chk" type="checkbox" checked style="accent-color:var(--accent-teal); cursor:pointer;" />
                           <button type="button" class="sb-tree-toggle" data-tree-toggle="sbCohort10Body"><span>▾</span><span style="color:var(--fg);">10期</span></button>
                         </span>
-                        <span id="sbCohort10Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">808 Qs</span>
+                        <span id="sbCohort10Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">821 Qs</span>
                       </div>
                       <div id="sbCohort10Body" class="sb-tree-body" style="background:var(--surface);">
                         <!-- Infectious Diseases inside 10期 (with 7 collapsible study blocks!) -->
@@ -907,7 +917,7 @@
                               <input id="sbIdCourseChk" type="checkbox" checked style="accent-color:var(--accent-teal); cursor:pointer;" />
                               <button type="button" class="sb-tree-toggle" data-tree-toggle="sbIdCourseBody"><span>▾</span><span style="color:var(--fg);">Infectious Diseases (感染症 · 7 Blocks)</span></button>
                             </span>
-                            <span id="sbIdCourseCount" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700; flex-shrink:0;">808 Qs</span>
+                            <span id="sbIdCourseCount" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700; flex-shrink:0;">821 Qs</span>
                           </div>
                           <div id="sbIdCourseBody" class="sb-tree-body" style="padding:6px 8px 8px 12px;">
                             <div id="sbCohortLectureList" class="sb-lec-list" style="margin-top:0; max-height:300px;"></div>
@@ -933,7 +943,7 @@
           </div>
           <div class="sb-acc open" data-acc="disciplines">
             <button type="button" class="sb-acc-btn">
-              <span>Disciplines <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(Microbiology · 808 Qs)</span></span>
+              <span>Disciplines <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(Lecture review · 821 Qs)</span></span>
               <span class="sb-plus">−</span>
             </button>
             <div class="sb-acc-body">
@@ -955,11 +965,11 @@
           <div class="sb-acc open" data-acc="status">
             <button type="button" class="sb-acc-btn"><span>Question Status &amp; Source</span><span class="sb-plus">−</span></button>
             <div class="sb-acc-body">
+              <label class="sb-chk-row" id="slideScope"><input type="checkbox" id="slidesOnly"> Only questions linked to original slides</label>
               <div id="sbStatusRow" class="sb-chip-row">
                 <button type="button" class="sb-chip on" data-sb-status="all">All</button>
                 <button type="button" class="sb-chip" data-sb-status="unanswered">Unanswered</button>
                 <button type="button" class="sb-chip" data-sb-status="missed">Incorrect / Flagged</button>
-                <button type="button" class="sb-chip" data-sb-status="past">References</button>
                 <button type="button" class="sb-chip" data-sb-status="starred">Starred High-Yield</button>
                 <button type="button" class="sb-chip" data-sb-status="flagged">Flagged</button>
               </div>
@@ -987,8 +997,8 @@
           </div>
 
           <div class="sb-count-card">
-            <div id="sbMatchCount" class="sb-count-num">808</div>
-            <div class="sb-count-lbl">Questions matching filters</div>
+            <div id="sbMatchCount" class="sb-count-num">821</div>
+            <div class="sb-count-lbl">Matching lecture questions</div>
           </div>
 
           <div>
@@ -999,7 +1009,7 @@
               <button type="button" class="sb-chip on" data-sb-lim="40">40</button>
               <button type="button" class="sb-chip" data-sb-lim="50">50</button>
               <button type="button" class="sb-chip" data-sb-lim="0">All</button>
-              <input id="sbCustomLimit" type="number" min="1" max="808" value="40" class="sb-num-input" title="Enter any custom question count" />
+              <input id="sbCustomLimit" type="number" min="1" max="821" value="40" class="sb-num-input" title="Enter any custom question count" />
             </div>
           </div>
 
@@ -1068,7 +1078,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v62';
+const QUIZ_VER = 'v67';
 
 const HUB_I18N = {
   en: {
@@ -1078,7 +1088,7 @@ const HUB_I18N = {
     searchPh: 'Search your sessions...',
     aiPh: 'Ask AI Mode Learning about any infectious disease, pathogen, or drug...',
     promoTitle: 'Switch to AI Mode Learning for tailored answers',
-    promoSub: 'Ask clinical questions grounded in your 40 lectures and matome PDFs.',
+    promoSub: 'Explore study guides for 40 lectures.',
     startStudy: 'Start studying for', continueStudy: 'Continue your study for',
     noSessMsg: 'Reach your study goal by creating a question session.',
     createSess: 'Create a question session',
@@ -1092,7 +1102,7 @@ const HUB_I18N = {
     searchPh: 'Tìm phiên luyện đề của bạn...',
     aiPh: 'Hỏi AI Mode về vi sinh, bệnh truyền nhiễm, phác đồ hoặc cơ chế...',
     promoTitle: 'Chuyển sang AI Mode để hỏi đáp y khoa trực tiếp',
-    promoSub: 'Trả lời bám sát 40 bài giảng, tài liệu まとめ và nguồn y khoa chuẩn.',
+    promoSub: 'Ôn tập với ghi chú của 40 bài.',
     startStudy: 'Bắt đầu ôn tập cho', continueStudy: 'Tiếp tục ôn tập cho',
     noSessMsg: 'Đạt mục tiêu học tập bằng cách tạo một phiên luyện đề mới.',
     createSess: 'Tạo phiên luyện đề',
@@ -1106,7 +1116,7 @@ const HUB_I18N = {
     searchPh: 'セッションを検索...',
     aiPh: '感染症・微生物・抗菌薬について AI Mode に質問...',
     promoTitle: 'AI Mode に切り替えて講義ベースの解説を取得',
-    promoSub: '40講義とまとめPDFに基づいた解説を即座に表示します。',
+    promoSub: '40講義の復習ノートを参照します。',
     startStudy: '学習を始める:', continueStudy: '学習を続ける:',
     noSessMsg: '問題セッションを作成して学習目標を達成しましょう。',
     createSess: '問題セッションを作成',
@@ -1301,24 +1311,7 @@ const SB_BLOCKS = [
   });
 
   function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function renderMd(md) {
-    const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
-    let html = '', inUl = false, inOl = false;
-    const closeL = () => { if (inUl) { html += '</ul>'; inUl = false; } if (inOl) { html += '</ol>'; inOl = false; } };
-    const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
-    lines.forEach(raw => {
-      const ln = raw.trim();
-      if (!ln) { closeL(); return; }
-      const ul = ln.match(/^[-*•]\s+(.*)$/);
-      if (ul) { if (inOl) { html += '</ol>'; inOl = false; } if (!inUl) { html += '<ul>'; inUl = true; } html += `<li>${inline(ul[1])}</li>`; return; }
-      const ol = ln.match(/^\d+\.\s+(.*)$/);
-      if (ol) { if (inUl) { html += '</ul>'; inUl = false; } if (!inOl) { html += '<ol>'; inOl = true; } html += `<li>${inline(ol[1])}</li>`; return; }
-      closeL();
-      html += `<p>${inline(ln.replace(/^#{1,4}\s+/, ''))}</p>`;
-    });
-    closeL();
-    return html;
-  }
+  const renderMd = window.renderQuizMarkdown;
 
   // 4. SPA View Switching (Overview | AI Mode | Analysis | Question Bank | Session History Sub-page)
   let activeView = 'overview'; // 'overview' | 'ai-page' | 'analysis' | 'qbank' | 'session-history'
@@ -1519,11 +1512,11 @@ const SB_BLOCKS = [
       if (zkS && zkS.token) headers['Authorization'] = 'Bearer ' + zkS.token;
     } catch (_) {}
     const budget = effort === 'high' ? 4096 : (effort === 'med' ? 1024 : 0);
-    const ragBlock = ragContext ? `\n\nGROUNDING CONTEXT FROM STUDENT'S 40 LECTURE まとめ.pdf NOTES (prioritize these facts and cite lecture/page when relevant, e.g., L05 p.3):\n${ragContext}` : '';
+    const ragBlock = ragContext ? `\n\nSTUDY GUIDE NOTES (not original lecture slides, cite only the supplied guide titles):\n${ragContext}` : '';
     const payload = JSON.stringify({
       mode: 'tutor', effort: effort || 'low', cacheKey: cacheKey || '',
       body: {
-        systemInstruction: { parts: [{ text: `You are a board-certified Infectious Diseases and Microbiology tutor. Give direct, accurate clinical answers using bullet points where helpful. Omit chatbot openers, closers, and emojis. ${langRule}${ragBlock}` }] },
+        systemInstruction: { parts: [{ text: `You are an educational AI tutor for infectious diseases and microbiology. Give direct, accurate clinical answers using bullet points where helpful. Omit chatbot openers, closers, and emojis. ${langRule}${ragBlock}` }] },
         contents: messages,
         generationConfig: { temperature: 0.2, thinkingConfig: { thinkingBudget: budget } }
       }
@@ -2637,7 +2630,7 @@ const SB_BLOCKS = [
         </div>`}`;
 
     // Completion 4 KPI Cards
-    const rUnique = new Set(rangedRecs.map(r => r.qid)).size;
+    const rUnique = new Set(rangedRecs.map(r => currentId(r.qid)).filter(id => courseIds.has(id))).size;
     const rCorrect = rangedRecs.filter(r => r.correct).length;
     const rAcc = rangedRecs.length ? Math.round((rCorrect / rangedRecs.length) * 100) : 0;
     const rTotalMs = rangedRecs.reduce((s, r) => s + (r.timeMs || 0), 0);
@@ -2646,8 +2639,8 @@ const SB_BLOCKS = [
     document.getElementById('anKpiMount').innerHTML = `
       <div class="an-kpi">
         <div class="an-kpi-lbl">Questions Answered</div>
-        <div class="an-kpi-val">${rUnique}<span style="font-size:0.92rem; color:var(--muted); font-weight:600;"> / 808</span></div>
-        <div class="an-kpi-sub">${Math.round((rUnique / 808) * 100)}% of Question Bank completed</div>
+        <div class="an-kpi-val">${rUnique}<span style="font-size:0.92rem; color:var(--muted); font-weight:600;"> / ${courseIds.size}</span></div>
+        <div class="an-kpi-sub">${Math.round((rUnique / courseIds.size) * 100)}% of Question Bank completed</div>
       </div>
       <div class="an-kpi">
         <div class="an-kpi-lbl">Answered Correctly</div>
@@ -2714,7 +2707,7 @@ const SB_BLOCKS = [
       if (len > 360) s++;
 
       if (q.isStarred && len > 200) s = Math.min(5, s + 1);
-      if (!q.isStarred && !q.isPastExam && len < 140) s = 1;
+      if (!q.isStarred && len < 140) s = 1;
     }
     return Math.max(1, Math.min(5, s));
   }
@@ -2728,7 +2721,7 @@ const SB_BLOCKS = [
         const res = await fetch(`./data/${d}.json?v=${QUIZ_VER}`);
         if (!res.ok) return;
         const blocks = await res.json();
-        (blocks || []).forEach(b => (b.questions || []).forEach(q => all.push({ ...q, _blockId: b.id })));
+        (blocks || []).forEach(b => courseQuestions(b).forEach(q => all.push({ ...q, _blockId: b.id })));
       } catch(_) {}
     }));
     sbAllBankCache = all;
@@ -2741,18 +2734,19 @@ const SB_BLOCKS = [
     try { saved = JSON.parse(localStorage.getItem('iuhw_id_quiz_progress_v3') || '{}'); } catch(_) {}
     const ans = currentAnswers(saved.answers), flg = currentFlags(saved.flags);
     return sbAllBankCache.filter(q => {
+      if (document.getElementById("slidesOnly").checked && !q.slideRef) return false;
       if (!sbSelectedBlocks.has(q._blockId)) return false;
       if (!sbHammers.has(calcHammers(q))) return false;
       const r = ans[q.id];
       if (sbStatus === 'unanswered' && r && r.checked) return false;
       if (sbStatus === 'missed' && !((r && r.checked && !r.correct) || flg[q.id])) return false;
-      if (sbStatus === 'past' && !q.isPastExam) return false;
       if (sbStatus === 'starred' && !q.isStarred) return false;
       if (sbStatus === 'flagged' && !flg[q.id]) return false;
       return true;
     });
   }
 
+  document.getElementById('slidesOnly').addEventListener('change', updateSbCount);
   function updateSbCount() {
     const countEl = document.getElementById('sbMatchCount');
     if (!sbAllBankCache) { countEl.textContent = '...'; return; }
@@ -2787,7 +2781,7 @@ const SB_BLOCKS = [
       el.checked = isAll;
       el.indeterminate = isPart;
     });
-    const matched = sbAllBankCache ? getMatchingPool().length : 808;
+    const matched = sbAllBankCache ? getMatchingPool().length : courseIds.size;
     ['sbYear1Count', 'sbCohort10Count', 'sbIdCourseCount'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.textContent = `${matched} Qs`;

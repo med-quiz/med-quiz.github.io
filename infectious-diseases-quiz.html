@@ -184,8 +184,7 @@
   }
   .title-gradient { color: var(--foreground); letter-spacing: -0.025em; }
   .opt-btn { transition: background-color 140ms var(--ease), border-color 140ms var(--ease), opacity 140ms var(--ease), transform 130ms var(--ease), box-shadow 140ms var(--ease); }
-  .opt-btn:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-1px); box-shadow: 0 4px 12px -6px rgba(0,0,0,0.18); }
-  .opt-btn:active:not(:disabled) { transform: scale(0.992); }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary);  box-shadow: 0 4px 12px -6px rgba(0,0,0,0.18); }
   .preset-btn { transition: border-color 140ms var(--ease), background-color 140ms var(--ease), transform 130ms var(--ease); }
   .preset-btn:hover { border-color: var(--primary); transform: translateY(-1px); }
   .lang-pill-select {
@@ -280,7 +279,6 @@
   .pill-scroll::-webkit-scrollbar { height: 5px; width: 5px; }
   .pill-scroll::-webkit-scrollbar-thumb { background: var(--border, #cbd5e1); border-radius: 999px; }
   .opt-btn { transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease; }
-  .opt-btn:active { transform: scale(0.995); }
   .opt-eliminated { opacity: 0.45 !important; }
   .opt-eliminated .opt-text { text-decoration: line-through; }
   mark.q-hl { background: #fef08a; color: #0f172a; padding: 0 2px; border-radius: 3px; cursor: pointer; }
@@ -414,8 +412,36 @@
 #questionContainer[data-text-size="2"] #qOptions button { font-size: 18.5px !important; line-height: 1.6 !important; }
 #questionContainer[data-text-size="2"] #qOptions .amb-opt-exp,
 #questionContainer[data-text-size="2"] #qExplanation { font-size: 17.5px !important; line-height: 1.7 !important; }
+  #qOptions .opt-btn { min-width:0; transform:none; }
+  #qOptions .opt-text, .amb-opt-exp, #qCoreTakeaway { overflow-wrap:anywhere; min-width:0; white-space:normal; }
+  #qCoreTakeaway { white-space:pre-line; font-size:14px; line-height:1.65; }
+  #aiChatMessages > * { flex-shrink:0; min-width:0; overflow-wrap:anywhere; }
+  @media(max-width:767px) {
+    #app header { position:relative; }
+    .quiz-tools { flex-wrap:nowrap !important; overflow-x:auto; max-width:100%; padding:4px 0; }
+    .quiz-tools > * { flex-shrink:0; }
+    #mainArea { padding:8px 8px 88px; min-width:0; }
+    #questionContainer { padding:12px; }
+    #questionContainer .amb-opt-exp { padding:4px 12px 12px; font-size:14px; }
+    #qOptions .opt-btn { min-height:48px; font-size:14px; gap:8px; }
+    #questionContainer > div, #qExplanation > div, #filterChips { max-width:100%; min-width:0; flex-wrap:wrap; }
+    #questionContainer .amb-act-btn { min-height:38px; }
+    #aiChatDrawer { width:100vw; max-width:100vw; height:100dvh; }
+    #aiChatInput { min-width:0; font-size:16px; }
+    #ambossFabAi { bottom:calc(10px + env(safe-area-inset-bottom)); right:10px; }
+  }
 </style>
-<script src="./question-ids.js?v=62"></script>
+<script src="./question-ids.js?v=66"></script>
+<script src="./course.js?v=66"></script>
+<script src="./quiz-markdown.js?v=63"></script>
+<style>
+.ai-msg-bot,.ai-bubble-bot { min-width:0; overflow-wrap:anywhere; white-space:normal; }
+.ai-table { overflow-x:auto; margin:10px 0; max-width:100%; }
+.ai-table table { border-collapse:collapse; font-size:inherit; width:100%; }
+.ai-table th,.ai-table td { padding:6px 9px; border:1px solid var(--border); text-align:left; min-width:85px; }
+.ai-table th { background:var(--card); }
+.ai-msg-bot pre,.ai-bubble-bot pre { white-space:pre-wrap; }
+</style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
 <svg style="display:none" aria-hidden="true"><symbol id="ambHmr" viewBox="0 0 24 24" fill="currentColor"><path d="M14.7 3.3a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4l-2.3 2.3a1 1 0 0 1-1.4 0l-1-1-8.7 8.7a1.5 1.5 0 0 1-2.1 0l-.5-.5a1.5 1.5 0 0 1 0-2.1l8.7-8.7-1-1a1 1 0 0 1 0-1.4l2.3-2.3Z"/></symbol></svg>
@@ -446,7 +472,7 @@
         </div>
       </div>
 
-      <div class="flex items-center flex-wrap gap-2 text-xs">
+      <div class="quiz-tools flex items-center flex-wrap gap-2 text-xs">
         <select id="siteLangSelect" class="lang-pill-select" title="Global Site UI Language (synced across all pages)"></select>
         <div id="themeSwitcher" class="theme-seg" role="group" aria-label="Color theme">
           <button type="button" class="theme-btn" data-theme-set="light" title="Light Mode"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="theme-lbl">Light</span></button>
@@ -458,7 +484,7 @@
           <span title="Accuracy">Acc <strong id="statAcc" class="text-[var(--success)]">—</strong></span>
           <span title="Flagged" class="inline-flex items-center gap-1"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg><strong id="statFlag" class="text-[var(--warning)]">0</strong></span>
         </div>
-        <button id="qbankSearchBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:opacity-90 flex items-center gap-1.5" title="Search all 808 questions (Ctrl+K)">
+        <button id="qbankSearchBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:opacity-90 flex items-center gap-1.5" title="Search all course questions (Ctrl+K)">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="theme-lbl">Search</span>
         </button>
         <button id="progressBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)] flex items-center gap-1.5" title="Save, export, or restore progress">
@@ -469,6 +495,9 @@
           <span id="localMatomeDot" class="w-2 h-2 rounded-full inline-block" style="background:var(--muted-foreground)"></span>
           <span id="localMatomeLbl">Local まとめ</span>
         </button>
+        <a class="amb-act-btn" href="./public-clean/index.html" target="_blank" rel="noopener">Study guides ↗</a>
+        <button id="pickMatomeFiles" type="button" class="amb-act-btn" title="Choose one or more personal まとめ PDFs on this device">+ PDF</button>
+        <input id="matomeFiles" class="hidden" type="file" accept=".pdf" multiple>
         <input id="localMatomeFallbackInput" type="file" webkitdirectory multiple accept=".pdf" class="hidden" />
         <button id="blueprintBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)] inline-flex items-center gap-1.5">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg> Blueprint
@@ -485,14 +514,14 @@
     <div class="max-w-[1440px] mx-auto space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-bold">IUHW Past-Exam Blueprint &amp; Block Weight Analysis (1期–9期)</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Each exam consists of 50 questions (60 min) spanning single-best 5-choice MCQs, Choose-TWO (multi2) items, and A–E statement-combination MCQs (especially Lectures 30–31). Student answer keys were audited and corrected medically against lecture slides.</p>
+          <h2 class="text-sm font-bold">Question bank overview</h2>
+          <p>Questions by subject and format</p>
         </div>
         <button id="closeBlueprintBtn" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold">Close ✕</button>
       </div>
-      <div id="blueprintSummaryCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      <div id="blueprintSummaryCards" class="grid grid-cols-2 sm:grid-cols-2 gap-2.5"></div>
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
-        <div class="text-xs font-semibold mb-2 text-[var(--muted-foreground)]">Question Allocation &amp; Mastery by Lecture Block (Weighted by Past-Exam Frequency)</div>
+        <div>Questions by subject</div>
         <div id="blueprintBars" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1.5 text-xs"></div>
       </div>
     </div>
@@ -523,8 +552,6 @@
         <div id="blockDrawerWrap" class="hidden pt-2 border-t border-[var(--border)] space-y-2">
           <input id="blockSearch" type="search" placeholder="Search study block or topic..." class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
           <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-            <button data-preset="PRED_ALL" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Predicted High-Yield</button>
-            <button data-preset="PAST_ALL" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">References</button>
 
             <button data-preset="STAR_ALL" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">High-Yield Core</button>
             <button data-preset="MOCK_50" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">50Q Timed Mock</button>
@@ -586,10 +613,6 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
           <div id="filterChips" class="flex items-center gap-1.5 overflow-x-auto pill-scroll pb-0.5 text-xs">
             <button data-filter="all" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">All</button>
-            <button data-filter="pred" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">Predicted</button>
-            <button data-filter="past" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">References</button>
-
-            <button data-filter="starred" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">High-Yield</button>
             <button data-filter="unanswered" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">Unanswered</button>
             <button data-filter="missed" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">Missed / Flagged</button>
           </div>
@@ -613,13 +636,10 @@
             <div class="flex-1 min-w-0 flex flex-wrap items-center gap-1.5 text-xs">
               <span id="qCounter" class="font-mono font-bold px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Q1 / 12</span>
               <span id="qHammerBadge" class="hammer-group" title="Difficulty"></span>
-              <span id="qSourceBadge" class="px-2 py-0.5 rounded font-semibold"></span>
-              <span id="qStarBadge" class="hidden badge-star px-2 py-0.5 rounded font-semibold">★ Starred Slide</span>
               <span id="qFormatBadge" class="hidden badge-multi px-2 py-0.5 rounded font-semibold"></span>
-              <span id="qTopicTag" class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
             </div>
             <div class="shrink-0 flex items-center flex-nowrap gap-1.5">
-              <select id="qLangSelect" class="lang-pill-select" title="Question & Options Language (manual, independent from site UI)"></select>
+              <select id="qLangSelect" class="lang-pill-select" title="Translate question, choices and explanations"></select>
               <button id="fontSizeBtn" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold hover:border-[var(--primary)] whitespace-nowrap" title="Cycle text size (Normal / Large / XL)">AA</button>
             </div>
           </div>
@@ -686,7 +706,6 @@
               <div id="qVerdict" class="font-bold text-sm"></div>
               <div class="flex items-center flex-wrap gap-1.5">
                 <select id="expLangSelect" class="lang-pill-select" title="Explanation Language (independent from Question)"></select>
-                <span id="qStudyRefBadge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]"></span>
               </div>
             </div>
             <div id="qCoreTakeawayBox" class="hidden rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 space-y-2">
@@ -694,13 +713,6 @@
               <div id="qCoreTakeaway" class="text-xs text-[var(--foreground)] leading-relaxed"></div>
               <div id="qPdfReadersWrap" class="hidden pt-2 border-t border-[var(--border)]"></div>
               <div id="qMainClipWrap" class="hidden"></div>
-            </div>
-            <div id="qExpBody" class="whitespace-pre-line text-[var(--foreground)]"></div>
-            <div id="qOptionBreakdownWrap" class="hidden space-y-1.5 pt-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Option-by-Option Breakdown &amp; References</span>
-              </div>
-              <div id="qOptionBreakdown" class="space-y-1.5"></div>
             </div>
           </div>
         </div>
@@ -792,7 +804,7 @@
   <div class="max-w-2xl w-full bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
     <div class="p-3 border-b border-[var(--border)] flex items-center gap-2 bg-[var(--content)]">
       <svg class="ico text-[var(--muted-foreground)]" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="qSearchInput" type="search" autocomplete="off" placeholder="Search all 808 questions by pathogen, drug, keyword, or ID (e.g. MRSA, TB, L42, L43)..." class="flex-1 bg-transparent text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none" />
+      <input id="qSearchInput" type="search" autocomplete="off" placeholder="Search all course questions by pathogen, drug, keyword, or ID (e.g. MRSA, TB, L42, L43)..." class="flex-1 bg-transparent text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none" />
       <span id="qSearchCount" class="text-[11px] font-mono text-[var(--muted-foreground)] shrink-0"></span>
       <button id="closeQSearchModal" type="button" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-semibold">Esc</button>
     </div>
@@ -924,7 +936,8 @@ const QUIZ_BANKS = [];
 
 
 window.__DATA_MODE = 'split';
-window.DOMAIN_META = {"domains":{"bacterial":184,"fungal":43,"overview":52,"parasitic":69,"stewardship":117,"syndrome":182,"viral":161},"totalQuestions":808};
+window.DOMAIN_META = {"domains":{"bacterial":184,"fungal":43,"overview":52,"parasitic":69,"stewardship":117,"syndrome":182,"viral":160},"totalQuestions":807};
+window.COURSE_META = {"domains":{"bacterial":189,"fungal":44,"overview":52,"parasitic":68,"stewardship":120,"syndrome":187,"viral":161},"totalQuestions":821};
 const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = {};
 
@@ -993,7 +1006,15 @@ const MATOME_CLIPS = {};
   const ALL_QUESTIONS = [];
   const Q_MAP = {};
   const LOADED_DOMAINS = {};
-  const DOMAIN_META = (typeof window !== 'undefined' && window.DOMAIN_META) ? window.DOMAIN_META : { totalQuestions: 0, domains: {} };
+  const sessionArchive = new Map();
+  const DOMAIN_META = window.COURSE_META;
+
+  function answerText(value) {
+    return String(value || '')
+      .split(/\s+(?:why (?:others|[A-E]\b)[^:\n]{0,40}wrong[^:\n]{0,24}:|(?:ref(?:erence)?s?|source)\s*:)/i)[0]
+      .replace(/(?:\(\s*|;\s*)★?\s*(?:L\d+\s+)?(?:slides?\s*★?\s*|★)\d+(?:[\s,–\-&/]+\d+)*\s*\)/gi, part => part.startsWith(';') ? ')' : '')
+      .replace(/\s+\./g,'.').trim();
+  }
 
   function registerBlocks(arr) {
     (arr || []).forEach(block => {
@@ -1003,13 +1024,22 @@ const MATOME_CLIPS = {};
       BLOCK_MAP[block.id] = block;
       const dom = DOMAINS.find(d => d.blocks.includes(block.id));
       block._domainId = dom ? dom.id : 'stewardship';
-      block.questions.forEach(q => {
+      const archived = block.questions.filter(q => !courseIds.has(q.id));
+      block.questions = courseQuestions(block);
+      block.pastExamCount = block.questions.filter(q => q.isPastExam).length;
+      [...block.questions, ...archived].forEach(q => {
+        q.explanation = answerText(q.explanation);
+        q.optionDetails = q.optionDetails.map(d => ({...d, why:answerText(d.why)}));
         q._blockId = block.id;
         q._blockTitle = block.title;
         q._blockShort = block.shortTitle;
         q._domainId = block._domainId;
         q.answer = Array.isArray(q.answer) ? q.answer.map(Number) : [Number(q.answer)];
         q.options = Array.isArray(q.options) ? q.options : [];
+        if (!courseIds.has(q.id)) {
+          sessionArchive.set(q.id, q);
+          return;
+        }
         if (!Q_MAP[q.id]) {
           ALL_QUESTIONS.push(q);
           Q_MAP[q.id] = q;
@@ -1034,6 +1064,7 @@ const MATOME_CLIPS = {};
     const dot = document.getElementById('localMatomeDot');
     const lbl = document.getElementById('localMatomeLbl');
     if (dot) dot.style.background = cnt > 0 ? 'var(--success)' : 'var(--muted-foreground)';
+    if (lbl) lbl.closest('button').title = 'PDFs are stored only in this browser. Link them once per device.';
     if (lbl) lbl.textContent = cnt > 0 ? `Local まとめ (${cnt})` : 'Local まとめ';
   }
   function openLocalPdfIdb() {
@@ -1051,14 +1082,15 @@ const MATOME_CLIPS = {};
     });
   }
   async function saveLocalPdfBlobIdb(lid, name, blob) {
+    if (!await pdfMatches(lid, await blob.arrayBuffer())) return false;
     const db = await openLocalPdfIdb();
-    if (!db) return;
+    if (!db) return false;
     return new Promise(res => {
       try {
         const tx = db.transaction('pdfs', 'readwrite');
         tx.objectStore('pdfs').put({ name, blob }, lid);
         tx.oncomplete = () => res(true);
-        tx.onerror = () => res(false);
+        tx.onerror = tx.onabort = () => res(false);
       } catch (_) { res(false); }
     });
   }
@@ -1094,7 +1126,7 @@ const MATOME_CLIPS = {};
         const lid = parseLecIdFromFilename(entry.name);
         if (lid) {
           const fObj = await entry.getFile();
-          await saveLocalPdfBlobIdb(lid, entry.name, fObj);
+          if (!await saveLocalPdfBlobIdb(lid, entry.name, fObj)) continue;
           localPdfFileMap[lid] = { kind: 'idb', name: entry.name };
           delete pdfDocCache[lid];
           added++;
@@ -1122,7 +1154,7 @@ const MATOME_CLIPS = {};
       if (curQ && expEl && !expEl.classList.contains('hidden')) renderMainPdfReaders(curQ);
     }
   }
-  tryRestoreLocalDirHandle();
+  tryRestoreLocalDirHandle().catch(() => updateLocalMatomeBtnUi());
 
   const _lmBtn = document.getElementById('localMatomeBtn');
   const _lmFallback = document.getElementById('localMatomeFallbackInput');
@@ -1134,7 +1166,7 @@ const MATOME_CLIPS = {};
           localDirHandle = h;
           await saveLocalDirHandleIdb(h);
           const n = await scanLocalDirHandle(h);
-          showToast(n > 0 ? `Saved ${n} local まとめ.pdf files permanently on this PC (no re-sync needed!).` : 'No まとめ.pdf files found in selected folder.');
+          showToast(n > 0 ? `Linked ${n} PDFs on this device.` : 'No matching PDFs saved. Check the edition and browser storage.');
           const curQ = state.queue[state.currentIdx];
           if (curQ && !document.getElementById('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
         } catch (err) {
@@ -1146,7 +1178,8 @@ const MATOME_CLIPS = {};
     });
   }
   if (_lmFallback) {
-    _lmFallback.addEventListener('change', async (e) => {
+    document.getElementById('pickMatomeFiles').onclick = () => document.getElementById('matomeFiles').click();
+    async function importMatome(e) {
       const files = Array.from(e.target.files || []);
       let n = 0;
       showToast('Saving local まとめ.pdf files to browser cache (1-time setup)...');
@@ -1154,7 +1187,7 @@ const MATOME_CLIPS = {};
         if (/\.pdf$/i.test(f.name) && /まとめ/i.test(f.name)) {
           const lid = parseLecIdFromFilename(f.name);
           if (lid) {
-            await saveLocalPdfBlobIdb(lid, f.name, f);
+            if (!await saveLocalPdfBlobIdb(lid, f.name, f)) continue;
             localPdfFileMap[lid] = { kind: 'idb', name: f.name };
             delete pdfDocCache[lid];
             n++;
@@ -1162,15 +1195,18 @@ const MATOME_CLIPS = {};
         }
       }
       updateLocalMatomeBtnUi();
-      showToast(n > 0 ? `Saved ${n} local まとめ.pdf files permanently on this PC (no re-sync needed!).` : 'No まとめ.pdf files found in selected folder.');
+      showToast(n > 0 ? `Linked ${n} PDFs on this device.` : 'No matching PDFs saved. Check the edition and browser storage.');
       const curQ = state.queue[state.currentIdx];
       if (curQ && !document.getElementById('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
-    });
+      e.target.value = '';
+    }
+    _lmFallback.addEventListener('change', importMatome);
+    document.getElementById('matomeFiles').addEventListener('change', importMatome);
   }
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v62');
+      const res = await fetch('./pdfs/manifest.json?v=v67');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1186,7 +1222,7 @@ const MATOME_CLIPS = {};
       LOADED_DOMAINS[domId] = true;
       return;
     }
-    const cacheKey = `med_quiz_dom_v62_${domId}`;
+    const cacheKey = `med_quiz_dom_v67_${domId}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -1196,7 +1232,7 @@ const MATOME_CLIPS = {};
       }
     } catch (_) {}
     try {
-      const res = await fetch(`./data/${domId}.json?v=v62`);
+      const res = await fetch(`./data/${domId}.json?v=v67`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const rawTxt = await res.text();
       const blocksArr = JSON.parse(rawTxt);
@@ -1231,7 +1267,7 @@ const MATOME_CLIPS = {};
     highlights: {},      // { [qId]: string[] } (list of highlighted exact phrases)
     collapsedDomains: {},// { [domainId]: boolean }
     hlMode: false,
-    activeMode: 'domain', // 'domain' | 'PRED_ALL' | 'PAST_ALL' | 'IMG_ALL' | 'STAR_ALL' | 'MOCK_50' | 'REVIEW_QUEUE'
+    activeMode: 'domain', // 'domain' | 'STAR_ALL' | 'MOCK_50' | 'REVIEW_QUEUE'
     activeDomainId: DOMAINS[0].id,
     activeBlockId: BLOCKS[0] ? BLOCKS[0].id : null,
     filter: 'all',
@@ -1372,15 +1408,15 @@ const MATOME_CLIPS = {};
     state.hintsUsed = nextHints;
 
     if (!merge) {
-      const validModes = ['domain', 'PRED_ALL', 'PAST_ALL', 'STAR_ALL', 'MOCK_50', 'REVIEW_QUEUE'];
+      const validModes = ['domain', 'STAR_ALL', 'MOCK_50', 'REVIEW_QUEUE'];
       if (data.activeMode && validModes.includes(data.activeMode)) state.activeMode = data.activeMode;
       else if (data.activeMode === 'block') state.activeMode = 'domain';
       if (data.activeDomainId && DOMAINS.some(d => d.id === data.activeDomainId)) state.activeDomainId = data.activeDomainId;
       if (data.activeBlockId) state.activeBlockId = data.activeBlockId;
-      const validFilters = ['all', 'pred', 'past', 'starred', 'unanswered', 'missed'];
+      const validFilters = ['all', 'unanswered', 'missed'];
       if (data.filter && validFilters.includes(data.filter)) state.filter = data.filter;
       if (data.quizMode === 'study' || data.quizMode === 'exam') state.quizMode = data.quizMode;
-      if (Array.isArray(data.mockIds)) state.mockIds = currentIds(data.mockIds);
+      if (Array.isArray(data.mockIds) && data.mockIds.every(id => courseIds.has(currentId(id)))) state.mockIds = currentIds(data.mockIds);
       if (typeof data.mockSubmitted === 'boolean') state.mockSubmitted = data.mockSubmitted;
       if (typeof data.mockSecondsLeft === 'number' && data.mockSecondsLeft >= 0) state.mockSecondsLeft = data.mockSecondsLeft;
       state.pendingRestoreQId = data.currentQId ? String(data.currentQId) : null;
@@ -1540,6 +1576,15 @@ const MATOME_CLIPS = {};
     for (let i = 0; i < heavyPool.length && selected.length < 50; i++) {
       selected.push(heavyPool[i].id); used.add(heavyPool[i].id);
     }
+    for (const q of shuffleArray(ALL_QUESTIONS)) {
+      if (selected.length >= 50) break;
+      if (!used.has(q.id)) { selected.push(q.id); used.add(q.id); }
+    }
+    if (selected.length < 50) {
+      showToast('Some lectures could not load. Retry the exam when connected.');
+      state.activeMode = 'domain';
+      return;
+    }
     state.mockIds = shuffleArray(selected);
     state.mockSubmitted = false;
     state.mockSecondsLeft = 3600;
@@ -1570,9 +1615,6 @@ const MATOME_CLIPS = {};
 
   function sortQuestionsPriority(list) {
     return [...list].sort((a, b) => {
-      const pa = a.isPastExam ? 1 : 0;
-      const pb = b.isPastExam ? 1 : 0;
-      if (pa !== pb) return pa - pb;
       const sa = a.isStarred ? 0 : 1;
       const sb = b.isStarred ? 0 : 1;
       return sa - sb;
@@ -1581,8 +1623,6 @@ const MATOME_CLIPS = {};
 
   function getBaseQuestions() {
     if (state.activeMode === 'SAVED_SESSION') return state.sessionPool || [];
-    if (state.activeMode === 'PRED_ALL') return ALL_QUESTIONS.filter(q => !q.isPastExam);
-    if (state.activeMode === 'PAST_ALL') return ALL_QUESTIONS.filter(q => q.isPastExam);
 
     if (state.activeMode === 'STAR_ALL') return ALL_QUESTIONS.filter(q => q.isStarred);
     if (state.activeMode === 'MOCK_50') return state.mockIds.map(id => Q_MAP[id]).filter(Boolean);
@@ -1605,10 +1645,7 @@ const MATOME_CLIPS = {};
     const prevId = currentId(state.pendingRestoreQId) || (keepCurrentId && state.queue[state.currentIdx] ? state.queue[state.currentIdx].id : null);
     state.pendingRestoreQId = null;
     let list = getBaseQuestions();
-    if (state.filter === 'past') list = list.filter(q => q.isPastExam);
-    else if (state.filter === 'pred') list = list.filter(q => !q.isPastExam);
-
-    else if (state.filter === 'starred') list = list.filter(q => q.isStarred);
+    if (state.filter === 'starred') list = list.filter(q => q.isStarred);
     else if (state.filter === 'unanswered') list = list.filter(q => !(state.answers[q.id] && state.answers[q.id].checked));
     else if (state.filter === 'missed') {
       list = list.filter(q => {
@@ -1626,13 +1663,15 @@ const MATOME_CLIPS = {};
   }
 
   function renderHeaderStats() {
-    const total = DOMAIN_META.totalQuestions || ALL_QUESTIONS.length;
+    const scope = state.activeMode === 'SAVED_SESSION' ? new Set(state.sessionPool.map(q => q.id)) : courseIds;
+    const total = scope.size;
     let done = 0, correct = 0;
     Object.keys(state.answers).forEach(k => {
+      if (!scope.has(k)) return;
       const r = state.answers[k];
       if (r && r.checked) { done++; if (r.correct) correct++; }
     });
-    const flagged = Object.keys(state.flags).filter(k => state.flags[k]).length;
+    const flagged = Object.keys(state.flags).filter(k => scope.has(k) && state.flags[k]).length;
     $('statDone').textContent = `${done}/${total}`;
     $('statAcc').textContent = done ? `${Math.round((correct / done) * 100)}%` : '—';
     $('statFlag').textContent = String(flagged);
@@ -1710,26 +1749,13 @@ const MATOME_CLIPS = {};
   }
 
   function renderBlueprint() {
-    const pastTotal = ALL_QUESTIONS.filter(q => q.isPastExam).length;
-    const predTotal = ALL_QUESTIONS.length - pastTotal;
-    const starTotal = ALL_QUESTIONS.filter(q => q.isStarred).length;
     const multiTotal = ALL_QUESTIONS.filter(q => q.format !== 'single').length;
 
     $('blueprintSummaryCards').innerHTML = `
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
-        <div class="text-xs text-[var(--muted-foreground)]">Total Verified Qs</div>
+        <div class="text-xs text-[var(--muted-foreground)]">Total questions</div>
         <div class="text-lg font-bold font-mono">${ALL_QUESTIONS.length}</div>
         <div class="text-xs text-[var(--muted-foreground)]">7 Domains · ${BLOCKS.length} Lectures</div>
-      </div>
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
-        <div class="text-xs text-[var(--muted-foreground)]">References</div>
-        <div class="text-lg font-bold font-mono" style="color:var(--chart-1)">${pastTotal}</div>
-        <div class="text-xs text-[var(--muted-foreground)]">1期·4期·6期·8期·8期再·9期</div>
-      </div>
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
-        <div class="text-xs text-[var(--muted-foreground)]">Predicted High-Yield</div>
-        <div class="text-lg font-bold font-mono" style="color:var(--chart-2)">${predTotal}</div>
-        <div class="text-xs text-[var(--muted-foreground)]">${starTotal} tagged ★ Starred Slide</div>
       </div>
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
         <div class="text-xs text-[var(--muted-foreground)]">Multi-Select Qs</div>
@@ -1740,20 +1766,18 @@ const MATOME_CLIPS = {};
 
     const domStats = DOMAINS.map(d => {
       const qs = ALL_QUESTIONS.filter(q => d.blocks.includes(q._blockId));
-      return { title: `${d.icon} ${d.title}`, past: qs.filter(q => q.isPastExam).length, tot: qs.length };
+      return { title: `${d.icon} ${d.title}`, tot: qs.length };
     });
     const maxQ = Math.max(...domStats.map(d => d.tot), 1);
     $('blueprintBars').innerHTML = domStats.map(d => {
-      const pPct = Math.round((d.past / maxQ) * 100);
       const tPct = Math.round((d.tot / maxQ) * 100);
       return `
         <div class="flex items-center gap-2 py-0.5">
           <span class="w-44 truncate font-medium" title="${d.title}">${d.title}</span>
           <div class="flex-1 h-2.5 rounded bg-[var(--content)] relative overflow-hidden">
             <div class="h-full rounded" style="width:${tPct}%; background:color-mix(in srgb, var(--chart-2) 55%, transparent);"></div>
-            <div class="h-full rounded absolute inset-y-0 left-0" style="width:${pPct}%; background:var(--chart-1);"></div>
           </div>
-          <span class="w-16 text-right font-mono text-[11px] text-[var(--muted-foreground)]">${d.past}P/${d.tot}T</span>
+          <span class="w-16 text-right font-mono text-[11px] text-[var(--muted-foreground)]">${d.tot}</span>
         </div>
       `;
     }).join('');
@@ -1767,28 +1791,19 @@ const MATOME_CLIPS = {};
       $('activeStarredSummary').textContent = blk.starredSummary || '';
       wBadge.textContent = `Exam Priority: ${blk.examWeight}`;
       wBadge.className = `text-xs font-semibold px-2 py-0.5 rounded-full ${blk.examWeight === 'Very High' ? 'weight-vhigh' : blk.examWeight === 'High' ? 'weight-high' : 'weight-med'}`;
-      wBadge.classList.remove('hidden');
+      wBadge.classList.toggle('hidden', !blk.examWeight);
     } else if (state.activeMode === 'domain') {
       const dom = DOMAINS.find(d => d.id === state.activeDomainId) || DOMAINS[0];
       $('activeTitle').textContent = `${dom.icon} ${dom.title}`;
       $('activeStarredSummary').textContent = `${dom.desc} (${dom.blocks.join(', ')})`;
-      wBadge.classList.add('hidden');
-    } else if (state.activeMode === 'PRED_ALL') {
-      $('activeTitle').textContent = 'Predicted High-Yield Slide-Mastery Bank';
-      $('activeStarredSummary').textContent = 'Slide-focused questions targeting ★ starred slides and high-yield objectives across all 40 lectures.';
-      wBadge.classList.add('hidden');
-
-    } else if (state.activeMode === 'PAST_ALL') {
-      $('activeTitle').textContent = 'All References (1期 – 9期)';
-      $('activeStarredSummary').textContent = 'Verified reference questions aligned with lecture slides.';
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'STAR_ALL') {
       $('activeTitle').textContent = 'All ★ Starred High-Yield Slide Questions';
       $('activeStarredSummary').textContent = 'Focused mastery set covering yellow-starred (★) slides and core exam objectives.';
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'MOCK_50') {
-      $('activeTitle').textContent = '50-Question Weighted Mock Exam (60 Minutes)';
-      $('activeStarredSummary').textContent = 'Simulates the official IUHW 50Q/60-min final exam weighted across all 40 lectures.';
+      $('activeTitle').textContent = '50-Question Mock Exam (60 Minutes)';
+      $('activeStarredSummary').textContent = 'Practice with questions covering all 40 lectures.';
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'REVIEW_QUEUE') {
       $('activeTitle').textContent = 'Missed & Flagged Review Queue';
@@ -1893,64 +1908,31 @@ const MATOME_CLIPS = {};
   }
 
   function parsePdfRefs(q) {
-    const manifest = pdfManifest || {};
-    const ordered = new Map();
-    const sources = [];
-    if (q.studyRef) sources.push(String(q.studyRef));
-    if (Array.isArray(q.optionDetails)) {
-      q.optionDetails.forEach(d => { if (d && d.ref) sources.push(String(d.ref)); });
-    }
-    const pdfRe = /(?:^|[^\d])(\d{1,2})\s*[-–—]\s*[^·\n]+?\.pdf/gi;
-    sources.forEach(str => {
-      const matches = [];
-      let m;
-      pdfRe.lastIndex = 0;
-      while ((m = pdfRe.exec(str)) !== null) {
-        matches.push({ num: parseInt(m[1], 10), end: m.index + m[0].length, start: m.index });
-      }
-      matches.forEach((hit, idx) => {
-        const lecId = 'L' + String(hit.num).padStart(2, '0');
-        if (!manifest[lecId]) return;
-        const segEnd = (idx + 1 < matches.length) ? matches[idx + 1].start : str.length;
-        const seg = str.slice(hit.end, segEnd);
-        const pages = [];
-        const pRe = /\bpp?\.\s*([\d,\s\-–—]+)/gi;
-        let pm;
-        while ((pm = pRe.exec(seg)) !== null) {
-          const rawList = pm[1].split(',');
-          rawList.forEach(tok => {
-            const range = tok.trim().match(/^(\d+)\s*[-–—]\s*(\d+)$/);
-            if (range) {
-              const a = parseInt(range[1], 10);
-              const b = Math.min(parseInt(range[2], 10), a + 12);
-              for (let p = a; p <= b; p++) if (p > 0) pages.push(p);
-            } else {
-              const single = tok.trim().match(/^(\d+)/);
-              if (single && parseInt(single[1], 10) > 0) pages.push(parseInt(single[1], 10));
-            }
-          });
-        }
-        if (!ordered.has(lecId)) ordered.set(lecId, new Set());
-        const set = ordered.get(lecId);
-        if (pages.length) pages.forEach(p => set.add(p));
-        else if (set.size === 0) set.add(1);
-      });
+    return Object.entries(q.readerPages || {}).flatMap(([lecId, indices]) => {
+      const info = pdfManifest?.[lecId];
+      const pages = indices.filter(p => Number.isInteger(p) && p > 0 && p <= info?.count);
+      return pages.length ? [{lecId, info, pages}] : [];
     });
-    if (ordered.size === 0 && q._blockId && manifest[q._blockId]) {
-      ordered.set(q._blockId, new Set([1]));
-    }
-    return Array.from(ordered.entries()).map(([lecId, pSet]) => ({
-      lecId,
-      info: manifest[lecId],
-      pages: Array.from(pSet).sort((a, b) => a - b)
-    }));
   }
 
-  async function loadPdfDocCached(lecId) {
-    if (pdfDocCache[lecId]) return pdfDocCache[lecId];
+  async function pdfMatches(lid, buffer) {
+    const expected = (await ensurePdfManifest())[lid]?.sha256;
+    if (!expected || !crypto.subtle) return false;
+    const digest = await crypto.subtle.digest('SHA-256', buffer);
+    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('') === expected;
+  }
+
+  async function loadPdfDocCached(lecId, publicCopy) {
+    const cacheId = publicCopy ? 'public-' + lecId : lecId;
+    if (pdfDocCache[cacheId]) return pdfDocCache[cacheId];
     if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js not loaded');
     if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    if (publicCopy) {
+      const doc = await pdfjsLib.getDocument({url: './public-clean/pdfs/' + lecId + '.pdf', isEvalSupported:false}).promise;
+      pdfDocCache[cacheId] = doc;
+      return doc;
     }
     const localEntry = localPdfFileMap[lecId];
     if (!localEntry) throw new Error('LOCAL_PDF_NOT_LINKED');
@@ -1965,7 +1947,8 @@ const MATOME_CLIPS = {};
     }
     if (!fObj) throw new Error('LOCAL_PDF_NOT_FOUND');
     const buf = await fObj.arrayBuffer();
-    const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+    if (!await pdfMatches(lecId, buf)) throw new Error('PDF_VERSION');
+    const doc = await pdfjsLib.getDocument({ data: buf, isEvalSupported:false }).promise;
     pdfDocCache[lecId] = doc;
     return doc;
   }
@@ -1977,24 +1960,18 @@ const MATOME_CLIPS = {};
     if (oldClipWrap) oldClipWrap.classList.add('hidden');
     if (!wrap) return;
     const seq = ++pdfRenderSeq;
+    wrap.replaceChildren();
     await ensurePdfManifest();
     if (seq !== pdfRenderSeq) return;
     const allRefs = parsePdfRefs(q);
     const refs = allRefs.filter(r => !!localPdfFileMap[r.lecId]);
-    if (!refs.length) {
-      if (allRefs.length) {
-        wrap.classList.remove('hidden', 'pdf-grid-1', 'pdf-grid-2', 'pdf-grid-odd');
-        wrap.innerHTML = `<div class="px-3 py-2 rounded-xl border border-dashed border-[var(--border)] bg-[var(--content)] text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-2 flex-wrap">
-          <span><strong>Personal Study Reference:</strong> ${allRefs.map(r => `${escapeHtml(r.info.title)} (${r.pages.map(p => 'p.' + p).join(', ')})`).join(' · ')}</span>
-          <button type="button" onclick="document.getElementById('localMatomeBtn').click()" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-semibold hover:border-[var(--primary)]">Link Local まとめ</button>
-        </div>`;
-      } else {
-        wrap.classList.add('hidden');
-        wrap.innerHTML = '';
-      }
-      return;
+    if (!refs.length && q.publicReader && pdfManifest[q.publicReader]) {
+      refs.push({lecId:q.publicReader, info:pdfManifest[q.publicReader], pages:[1], publicCopy:true});
     }
-    wrap.classList.remove('hidden', 'pdf-grid-1', 'pdf-grid-2', 'pdf-grid-odd');
+    wrap.classList.remove('pdf-grid-1', 'pdf-grid-2', 'pdf-grid-odd');
+    wrap.classList.toggle('hidden', !refs.length);
+    wrap.replaceChildren();
+    if (!refs.length) return;
     if (refs.length === 1) {
       wrap.classList.add('pdf-grid-1');
     } else {
@@ -2013,7 +1990,7 @@ const MATOME_CLIPS = {};
               <button type="button" class="pdf-prev px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)]">‹</button>
               <span class="pdf-page-ind font-mono text-[11px] text-[var(--muted-foreground)] px-1">p. ${firstPage}</span>
               <button type="button" class="pdf-next px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)]">›</button>
-              <span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[10px] font-semibold text-[var(--success)]">Local PC PDF</span>
+              <span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[10px] font-semibold text-[var(--success)]">${r.publicCopy ? 'Study guide' : 'Local'}</span>
             </div>
           </div>
           <div class="pdf-reader-body">
@@ -2033,10 +2010,11 @@ const MATOME_CLIPS = {};
       let curPage = r.pages[0] || 1;
       let totalPages = 0;
       let docRef = null;
-      let renderTask = null;
+      let renderTask = null, drawSeq = 0;
 
       async function drawPage(pg) {
         if (!docRef) return;
+        const draw = ++drawSeq;
         const clamped = Math.max(1, Math.min(pg, docRef.numPages));
         curPage = clamped;
         indEl.textContent = `p. ${clamped} / ${docRef.numPages}`;
@@ -2046,7 +2024,7 @@ const MATOME_CLIPS = {};
         try {
           if (renderTask) { try { renderTask.cancel(); } catch (_) {} }
           const page = await docRef.getPage(clamped);
-          if (seq !== pdfRenderSeq) return;
+          if (draw !== drawSeq || seq !== pdfRenderSeq) return;
           const bodyEl = card.querySelector('.pdf-reader-body');
           const availW = bodyEl ? bodyEl.clientWidth : 0;
           const bodyW = Math.max(240, Math.min(820, (availW > 60 ? availW : (refs.length > 1 ? 420 : 720)) - 20));
@@ -2066,7 +2044,7 @@ const MATOME_CLIPS = {};
           canvas.classList.remove('hidden');
         } catch (err) {
           if (err && err.name === 'RenderingCancelledException') return;
-          statusEl.textContent = 'Could not render page ' + clamped + '. Use "Open PDF ↗" above.';
+          statusEl.textContent = 'Could not render page ' + clamped + '.';
           statusEl.classList.remove('hidden');
           canvas.classList.add('hidden');
         }
@@ -2078,14 +2056,24 @@ const MATOME_CLIPS = {};
         btn.addEventListener('click', () => drawPage(parseInt(btn.dataset.pg, 10)));
       });
 
-      loadPdfDocCached(r.lecId).then(doc => {
+      loadPdfDocCached(r.lecId, r.publicCopy).then(doc => {
         if (seq !== pdfRenderSeq) return;
         docRef = doc;
         totalPages = doc.numPages;
+        if (curPage > totalPages) throw new Error('PDF_VERSION');
         drawPage(curPage);
-      }).catch(() => {
+      }).catch(err => {
         if (seq !== pdfRenderSeq) return;
-        statusEl.textContent = 'Could not load local PDF file. Re-link your local まとめ folder above.';
+        if (r.publicCopy) {
+          const link = document.createElement('a');
+          link.textContent = 'Open study guide';
+          link.href = './public-clean/pdfs/' + r.lecId + '.pdf';
+          link.target = '_blank';
+          link.rel = 'noopener';
+          statusEl.replaceChildren(link);
+        } else if (err.message === 'PDF_VERSION') {
+          statusEl.textContent = 'Different PDF edition. Re-link the matching file on this device.';
+        } else statusEl.textContent = 'Unable to display the local PDF. Check the viewer or link the file again.';
       });
     });
   }
@@ -2115,19 +2103,11 @@ const MATOME_CLIPS = {};
     const showFeedback = rec.checked && !isDeferredMock;
 
     $('qCounter').textContent = `Q${state.currentIdx + 1} / ${state.queue.length}`;
-    const srcBadge = $('qSourceBadge');
-    srcBadge.textContent = q.source;
-    srcBadge.className = `px-2 py-0.5 rounded font-semibold ${q.isPastExam ? 'badge-past' : 'badge-pred'}`;
 
-    $('qStarBadge').classList.toggle('hidden', !q.isStarred);
     const fmtBadge = $('qFormatBadge');
     if (q.format === 'multi2') { fmtBadge.textContent = 'Choose two'; fmtBadge.classList.remove('hidden'); }
     else if (q.format === 'multi_all') { fmtBadge.textContent = 'Choose all correct'; fmtBadge.classList.remove('hidden'); }
     else { fmtBadge.classList.add('hidden'); }
-    $('qTopicTag').textContent = showFeedback ? `${q._blockShort} · ${q.topicTag}` : q.topicTag;
-    $('qTopicTag').classList.toggle('hidden', !showFeedback);
-    srcBadge.classList.toggle('hidden', !showFeedback);
-    $('qStarBadge').classList.toggle('hidden', !showFeedback || !q.isStarred);
     $('submitAllBtn').classList.toggle('hidden', !inBatch() || state.batchSubmitted);
     $('batchScore').classList.toggle('hidden', !inBatch() || !state.batchSubmitted);
     if (inBatch()) {
@@ -2188,12 +2168,11 @@ const MATOME_CLIPS = {};
       btn.innerHTML = `${badgeHtml}<span class="opt-text flex-1 leading-snug">${escapeHtml(optText)}</span>${rightBadge}`;
 
       let expDiv = null;
-      if (showFeedback && det && (det.why || det.ref)) {
+      if (showFeedback && det?.why) {
         expDiv = document.createElement('div');
         expDiv.className = 'amb-opt-exp' + (isCorrectOpt || isSelected ? '' : ' hidden');
         expDiv.innerHTML = `
-          <div class="mb-1">${escapeHtml(det.why || '')}</div>
-          ${det.ref ? `<div class="text-[11px] text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Ref:</strong> ${escapeHtml(det.ref)}</div>` : ''}
+          <div class="mb-1" data-option-why="${idx}">${escapeHtml(det.why || '')}</div>
         `;
         btn.addEventListener('click', () => { expDiv.classList.toggle('hidden'); });
       } else {
@@ -2224,8 +2203,8 @@ const MATOME_CLIPS = {};
     const toggleAllBtn = $('toggleAllExpBtn');
     if (toggleAllBtn) {
       toggleAllBtn.classList.toggle('hidden', !showFeedback);
-      toggleAllBtn.dataset.expanded = '1';
-      toggleAllBtn.textContent = 'Hide All Explanations';
+      toggleAllBtn.dataset.expanded = '0';
+      toggleAllBtn.textContent = 'Show All Explanations';
     }
 
     $('prevBtn').disabled = state.currentIdx === 0;
@@ -2255,58 +2234,11 @@ const MATOME_CLIPS = {};
         : `✕ Incorrect — Correct Answer: ${ansLetters}`;
       $('qVerdict').style.color = rec.correct ? 'var(--success)' : 'var(--error)';
 
-      const refBadge = $('qStudyRefBadge');
-      if (q.studyRef) { refBadge.textContent = `📖 ${q.studyRef}`; refBadge.classList.remove('hidden'); }
-      else { refBadge.classList.add('hidden'); }
-
-      const takeawayBox = $('qCoreTakeawayBox');
-      if (q.coreTakeaway) {
-        $('qCoreTakeaway').textContent = q.coreTakeaway;
-        takeawayBox.classList.remove('hidden');
-        $('qExpBody').classList.add('hidden');
-      } else {
-        takeawayBox.classList.add('hidden');
-        $('qExpBody').textContent = q.explanation;
-        $('qExpBody').classList.remove('hidden');
-      }
-
-      const obWrap = $('qOptionBreakdownWrap');
-      const obList = $('qOptionBreakdown');
-      if (Array.isArray(q.optionDetails) && q.optionDetails.length === q.options.length) {
-        obWrap.classList.remove('hidden');
-        obList.innerHTML = q.options.map((optText, idx) => {
-          const det = q.optionDetails[idx] || {};
-          const isAns = q.answer.includes(idx);
-          const wasPicked = rec.selected.includes(idx);
-          const borderCol = isAns ? 'var(--success)' : (wasPicked ? 'var(--error)' : 'var(--border)');
-          const tagBg = isAns
-            ? 'color-mix(in srgb, var(--success) 16%, transparent)'
-            : (wasPicked ? 'color-mix(in srgb, var(--error) 15%, transparent)' : 'var(--content)');
-          const tagCol = isAns ? 'var(--success)' : (wasPicked ? 'var(--error)' : 'var(--muted-foreground)');
-          const tagText = isAns ? '✓ Correct' : (wasPicked ? '✕ Your Choice' : '✕ Distractor');
-          return `
-            <div class="rounded-lg border bg-[var(--card)] p-2.5 space-y-1" style="border-color:${borderCol};">
-              <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <div class="flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
-                  <span class="w-5 h-5 rounded font-mono text-[11px] font-bold flex items-center justify-center border border-[var(--border)] bg-[var(--content)] shrink-0">${letters[idx] || (idx + 1)}</span>
-                  <span class="opt-break-title">${escapeHtml(optText)}</span>
-                </div>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:${tagBg}; color:${tagCol};">${tagText}</span>
-              </div>
-              <div class="opt-why-text text-xs text-[var(--foreground)] leading-relaxed pl-6">${escapeHtml(det.why || '')}</div>
-              <div class="text-[11px] text-[var(--muted-foreground)] pl-6 pt-0.5 flex flex-wrap items-center justify-between gap-1.5">
-                ${det.ref ? `<span class="flex items-start gap-1"><span><strong class="text-[var(--foreground)]">Ref:</strong> ${escapeHtml(det.ref)}</span></span>` : '<span></span>'}
-              </div>
-            </div>
-          `;
-        }).join('');
-      } else {
-        obWrap.classList.add('hidden');
-        $('qExpBody').textContent = q.explanation;
-        $('qExpBody').classList.remove('hidden');
-      }
+      $('qCoreTakeaway').textContent = q.explanation || q.coreTakeaway;
+      $('qCoreTakeawayBox').classList.remove('hidden');
       renderMainClip(q);
     } else {
+      ++pdfRenderSeq;
       expBox.classList.add('hidden');
     }
 
@@ -2469,7 +2401,7 @@ const MATOME_CLIPS = {};
     rec.timeMs = elapsedMs;
     rec.ts = Date.now();
     rec.hammers = typeof getQuestionHammers === 'function' ? getQuestionHammers(q) : 2;
-    rec.highYield = !!(q.isStarred || q.isPastExam);
+    rec.highYield = !!(q.isStarred);
     try {
       const log = batchLog || JSON.parse(localStorage.getItem('iuhw_analysis_log_v1') || '[]');
       const curSessKey = state.activeSessionId || pageAttemptSessionKey;
@@ -3022,7 +2954,12 @@ const MATOME_CLIPS = {};
       sess.qIds = currentIds(sess.qIds);
       sess.lastQId = currentId(sess.lastQId);
       state.batchId = sess.quizMode === 'batch' ? sid : null;
-      state.batchAnswers = sess.batchAnswers || {};
+      state.batchAnswers = {...(sess.batchAnswers || {})};
+      // This pair has the same five options in the same order.
+      if (state.batchAnswers['L35-P02']) {
+        state.batchAnswers['L11-Q07'] ??= state.batchAnswers['L35-P02'];
+        delete state.batchAnswers['L35-P02'];
+      }
       state.batchSubmitted = !!sess.batchSubmitted;
       // If user last switched to a specific domain block inside this session, restore that exact domain & question!
       if (!state.batchId && sess.lastMode === 'domain' && sess.lastDomainId && DOMAINS.some(d => d.id === sess.lastDomainId)) {
@@ -3044,7 +2981,7 @@ const MATOME_CLIPS = {};
 
       await loadDomainsForQIds(sess.qIds);
       const qMap = new Map(ALL_QUESTIONS.map(q => [q.id, q]));
-      const pool = sess.qIds.map(id => qMap.get(id)).filter(Boolean);
+      const pool = sess.qIds.map(id => qMap.get(id) || sessionArchive.get(id)).filter(Boolean);
       if (!pool.length) return false;
       state.activeMode = 'SAVED_SESSION';
       state.sessionPool = pool;
@@ -3084,7 +3021,6 @@ const MATOME_CLIPS = {};
         const r = state.answers[q.id];
         if (cfg.status === 'unanswered' && r && r.checked) return false;
         if (cfg.status === 'missed' && !((r && r.checked && !r.correct) || state.flags[q.id])) return false;
-        if (cfg.status === 'past' && !q.isPastExam) return false;
         if (cfg.status === 'starred' && !q.isStarred) return false;
 
         return true;
@@ -3108,7 +3044,7 @@ const MATOME_CLIPS = {};
       return true;
     }
 
-    const presetModes = ['PRED_ALL', 'PAST_ALL', 'STAR_ALL', 'MOCK_50', 'REVIEW_QUEUE'];
+    const presetModes = ['STAR_ALL', 'MOCK_50', 'REVIEW_QUEUE'];
     if (DOMAINS.some(d => d.id === key)) {
       state.activeMode = 'domain';
       state.activeDomainId = key;
@@ -3151,7 +3087,7 @@ const MATOME_CLIPS = {};
       modeStudy: 'Mode: Study', modeExam: 'Mode: Exam',
       flag: 'Flag', flagged: 'Flagged', hlOn: 'Highlight: ON', hlOff: 'Highlight: OFF', clearHl: 'Clear HL', unstrike: 'Unstrike',
       saveLoad: 'Save / Load', reset: 'Reset', searchPh: 'Search study block or topic...', navTitle: 'Question Navigator',
-      presets: { PRED_ALL: 'Predicted High-Yield', PAST_ALL: 'References', IMG_ALL: 'Image & Stain Qs', STAR_ALL: 'High-Yield Core', MOCK_50: '50Q Timed Mock', REVIEW_QUEUE: 'Wrong / Flagged' },
+      presets: { IMG_ALL: 'Image & Stain Qs', STAR_ALL: 'High-Yield Core', MOCK_50: '50Q Timed Mock', REVIEW_QUEUE: 'Wrong / Flagged' },
       filters: { all: 'All', pred: 'Predicted', past: 'References', img: 'With Image', starred: 'High-Yield', unanswered: 'Unanswered', missed: 'Missed / Flagged' },
       coreTitle: 'Core Concept & Clinical Reasoning', optTitle: 'Option-by-Option Breakdown & References',
       viewExcerpt: 'View Excerpt', hideExcerpt: 'Hide Excerpt', clickZoom: 'Click excerpt to zoom', refLbl: 'Ref:'
@@ -3162,7 +3098,7 @@ const MATOME_CLIPS = {};
       modeStudy: 'Chế độ: Ôn tập', modeExam: 'Chế độ: Thi thử',
       flag: 'Đánh dấu', flagged: 'Đã đánh dấu', hlOn: 'Highlight: BẬT', hlOff: 'Highlight: TẮT', clearHl: 'Xóa HL', unstrike: 'Bỏ gạch',
       saveLoad: 'Lưu / Tải', reset: 'Đặt lại', searchPh: 'Tìm block hoặc chủ đề...', navTitle: 'Danh sách câu hỏi',
-      presets: { PRED_ALL: 'Câu hỏi trọng tâm', PAST_ALL: 'References', IMG_ALL: 'Câu có hình ảnh', STAR_ALL: 'Slide đánh dấu sao', MOCK_50: 'Thi thử 50 câu', REVIEW_QUEUE: 'Câu sai / Đánh dấu' },
+      presets: { IMG_ALL: 'Câu có hình ảnh', STAR_ALL: 'Slide đánh dấu sao', MOCK_50: 'Thi thử 50 câu', REVIEW_QUEUE: 'Câu sai / Đánh dấu' },
       filters: { all: 'Tất cả', pred: 'Trọng tâm', past: 'References', img: 'Có ảnh', starred: 'Cốt lõi', unanswered: 'Chưa làm', missed: 'Sai / Đánh dấu' },
       coreTitle: 'Kiến thức cốt lõi & Lập luận lâm sàng', optTitle: 'Giải thích từng đáp án & Tài liệu tham khảo',
       viewExcerpt: 'Xem trích đoạn', hideExcerpt: 'Ẩn trích đoạn', clickZoom: 'Bấm để phóng to', refLbl: 'Nguồn:'
@@ -3173,7 +3109,7 @@ const MATOME_CLIPS = {};
       modeStudy: 'モード: 学習', modeExam: 'モード: 試験',
       flag: 'フラグ', flagged: 'フラグ済', hlOn: 'マーカー: ON', hlOff: 'マーカー: OFF', clearHl: '消去', unstrike: '取消線解除',
       saveLoad: '保存 / 読込', reset: 'リセット', searchPh: 'ブロックやトピックを検索...', navTitle: '問題ナビゲーター',
-      presets: { PRED_ALL: '予想・高頻度問題', PAST_ALL: 'References', IMG_ALL: '画像・染色問題', STAR_ALL: '重要コア問題', MOCK_50: '50問模擬試験', REVIEW_QUEUE: '誤答・フラグ' },
+      presets: { IMG_ALL: '画像・染色問題', STAR_ALL: '重要コア問題', MOCK_50: '50問模擬試験', REVIEW_QUEUE: '誤答・フラグ' },
       filters: { all: 'すべて', pred: '予想', past: 'References', img: '画像あり', starred: '重要', unanswered: '未解答', missed: '誤答・フラグ' },
       coreTitle: '重要ポイント・臨床推論', optTitle: '選択肢ごとの解説・参照',
       viewExcerpt: '抜粋を表示', hideExcerpt: '抜粋を隠す', clickZoom: 'クリックで拡大', refLbl: '参照:'
@@ -3184,7 +3120,7 @@ const MATOME_CLIPS = {};
       modeStudy: '모드: 학습', modeExam: '모드: 시험',
       flag: '플래그', flagged: '플래그됨', hlOn: '형광펜: ON', hlOff: '형광펜: OFF', clearHl: '지우기', unstrike: '취소선 해제',
       saveLoad: '저장 / 불러오기', reset: '초기화', searchPh: '블록 또는 주제 검색...', navTitle: '문항 네비게이터',
-      presets: { PRED_ALL: '핵심 예상 문제', PAST_ALL: 'References', IMG_ALL: '이미지·염색 문제', STAR_ALL: '고빈도 핵심', MOCK_50: '50문항 모의고사', REVIEW_QUEUE: '오답 / 플래그' },
+      presets: { IMG_ALL: '이미지·염색 문제', STAR_ALL: '고빈도 핵심', MOCK_50: '50문항 모의고사', REVIEW_QUEUE: '오답 / 플래그' },
       filters: { all: '전체', pred: '예상', past: 'References', img: '이미지', starred: '핵심', unanswered: '미풀이', missed: '오답 / 플래그' },
       coreTitle: '핵심 개념 및 임상 추론', optTitle: '선택지별 해설 및 참고자료',
       viewExcerpt: '발췌 보기', hideExcerpt: '발췌 숨기기', clickZoom: '클릭하여 확대', refLbl: '참고:'
@@ -3195,7 +3131,7 @@ const MATOME_CLIPS = {};
       modeStudy: '模式: 学习', modeExam: '模式: 考试',
       flag: '标记', flagged: '已标记', hlOn: '高亮: 开', hlOff: '高亮: 关', clearHl: '清除高亮', unstrike: '取消划线',
       saveLoad: '保存 / 读取', reset: '重置', searchPh: '搜索模块或主题...', navTitle: '题目导航',
-      presets: { PRED_ALL: '高频预测题', PAST_ALL: 'References', IMG_ALL: '图像与染色题', STAR_ALL: '核心重点', MOCK_50: '50题模拟考', REVIEW_QUEUE: '错题 / 标记' },
+      presets: { IMG_ALL: '图像与染色题', STAR_ALL: '核心重点', MOCK_50: '50题模拟考', REVIEW_QUEUE: '错题 / 标记' },
       filters: { all: '全部', pred: '预测', past: 'References', img: '含图片', starred: '重点', unanswered: '未作答', missed: '错题 / 标记' },
       coreTitle: '核心概念与临床推理', optTitle: '逐项解析与参考文献',
       viewExcerpt: '查看截图', hideExcerpt: '隐藏截图', clickZoom: '点击放大', refLbl: '参考:'
@@ -3206,7 +3142,7 @@ const MATOME_CLIPS = {};
       modeStudy: 'ໂໝດ: ຮຽນ', modeExam: 'ໂໝດ: ສອບເສັງ',
       flag: 'ໝາຍໄວ້', flagged: 'ໝາຍໄວ້ແລ້ວ', hlOn: 'ໄຮໄລ້: ເປີດ', hlOff: 'ໄຮໄລ້: ປິດ', clearHl: 'ລຶບໄຮໄລ້', unstrike: 'ຍົກເລີກຂີດ',
       saveLoad: 'ບັນທຶກ / ໂຫຼດ', reset: 'ຣີເຊັດ', searchPh: 'ຄົ້ນຫາຫົວຂໍ້...', navTitle: 'ລາຍການຄຳຖາມ',
-      presets: { PRED_ALL: 'ຄຳຖາມສຳຄັນ', PAST_ALL: 'References', IMG_ALL: 'ຄຳຖາມມີຮູບ', STAR_ALL: 'ເນື້ອໃນຫຼັກ', MOCK_50: 'ສອບເສັງ 50 ຂໍ້', REVIEW_QUEUE: 'ຂໍ້ຜິດ / ໝາຍໄວ້' },
+      presets: { IMG_ALL: 'ຄຳຖາມມີຮູບ', STAR_ALL: 'ເນື້ອໃນຫຼັກ', MOCK_50: 'ສອບເສັງ 50 ຂໍ້', REVIEW_QUEUE: 'ຂໍ້ຜິດ / ໝາຍໄວ້' },
       filters: { all: 'ທັງໝົດ', pred: 'ສຳຄັນ', past: 'References', img: 'ມີຮູບ', starred: 'ຫຼັກ', unanswered: 'ຍັງບໍ່ເຮັດ', missed: 'ຜິດ / ໝາຍໄວ້' },
       coreTitle: 'ແນວຄວາມຄິດຫຼັກ ແລະ ການວິນິດໄສ', optTitle: 'ຄຳອະທິບາຍແຕ່ລະຕົວເລືອກ ແລະ ອ້າງອີງ',
       viewExcerpt: 'ເບິ່ງຮູບສະຫຼຸບ', hideExcerpt: 'ເຊື່ອງຮູບ', clickZoom: 'ກົດເພື່ອຂະຫຍາຍ', refLbl: 'ອ້າງອີງ:'
@@ -3244,15 +3180,8 @@ const MATOME_CLIPS = {};
     const t = QUIZ_UI_I18N[code] || QUIZ_UI_I18N.en;
     const coreH = $('qCoreTakeawayBox') ? $('qCoreTakeawayBox').querySelector('.uppercase') : null;
     if (coreH) coreH.textContent = t.coreTitle;
-    const optH = $('qOptionBreakdownWrap') ? $('qOptionBreakdownWrap').querySelector('.uppercase') : null;
-    if (optH) optH.textContent = t.optTitle;
     const zoomSpan = $('qMainClipWrap') ? $('qMainClipWrap').querySelector('.shrink-0') : null;
     if (zoomSpan) zoomSpan.textContent = t.clickZoom;
-    document.querySelectorAll('#qOptionBreakdown .opt-clip-toggle').forEach(btn => {
-      const box = btn.closest('.rounded-lg') ? btn.closest('.rounded-lg').querySelector('.opt-clip-box') : null;
-      const isOpen = box && !box.classList.contains('hidden');
-      btn.textContent = isOpen ? t.hideExcerpt : t.viewExcerpt;
-    });
   }
 
   const CHAT_I18N = {
@@ -3592,7 +3521,7 @@ const MATOME_CLIPS = {};
   // Expose active translated prompt so renderPromptWithHighlights NEVER resets back to English!
   window.__getActiveTranslatedPrompt = function (qId) {
     if (qLang === 'en') return null;
-    const cacheKey = `iuhw_tr_full_v4_${qId}_${qLang}`;
+    const cacheKey = `iuhw_tr_full_v7_${qId}_${qLang}`;
     let tr = trMemCache[cacheKey];
     if (!tr) {
       try { const s = localStorage.getItem(cacheKey); if (s) { tr = JSON.parse(s); trMemCache[cacheKey] = tr; } } catch(e) {}
@@ -3601,50 +3530,7 @@ const MATOME_CLIPS = {};
   };
 
   // Safe, clean Markdown renderer for AI Chatbot replies (**bold**, *italic*, bullets, numbered lists, `code`)
-  function renderChatMarkdown(md) {
-    const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
-    let html = '';
-    let inUl = false, inOl = false;
-    function closeLists() {
-      if (inUl) { html += '</ul>'; inUl = false; }
-      if (inOl) { html += '</ol>'; inOl = false; }
-    }
-    function formatInline(str) {
-      let s = escapeHtml(str);
-      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
-      s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-      s = s.replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
-      return s;
-    }
-    lines.forEach(raw => {
-      const line = raw.trim();
-      if (!line) { closeLists(); return; }
-      const hMatch = line.match(/^#{1,4}\s+(.*)$/);
-      if (hMatch) {
-        closeLists();
-        html += `<p><strong>${formatInline(hMatch[1])}</strong></p>`;
-        return;
-      }
-      const ulMatch = line.match(/^[-*•]\s+(.*)$/);
-      if (ulMatch) {
-        if (inOl) { html += '</ol>'; inOl = false; }
-        if (!inUl) { html += '<ul>'; inUl = true; }
-        html += `<li>${formatInline(ulMatch[1])}</li>`;
-        return;
-      }
-      const olMatch = line.match(/^\d+\.\s+(.*)$/);
-      if (olMatch) {
-        if (inUl) { html += '</ul>'; inUl = false; }
-        if (!inOl) { html += '<ol>'; inOl = true; }
-        html += `<li>${formatInline(olMatch[1])}</li>`;
-        return;
-      }
-      closeLists();
-      html += `<p>${formatInline(line)}</p>`;
-    });
-    closeLists();
-    return html || '<p></p>';
-  }
+  const renderChatMarkdown = window.renderQuizMarkdown;
 
   function parseJsonSafe(rawText) {
     const stripped = String(rawText || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
@@ -3671,7 +3557,7 @@ const MATOME_CLIPS = {};
 
   const inflightTr = {};
   async function getUnifiedTranslation(q, langCode) {
-    const cacheKey = `iuhw_tr_full_v4_${q.id}_${langCode}`;
+    const cacheKey = `iuhw_tr_full_v7_${q.id}_${langCode}`;
     let tr = trMemCache[cacheKey];
     if (tr) return tr;
     try { const s = localStorage.getItem(cacheKey); if (s) { tr = JSON.parse(s); trMemCache[cacheKey] = tr; return tr; } } catch(e) {}
@@ -3715,7 +3601,7 @@ const MATOME_CLIPS = {};
       return;
     }
     const targetLang = qLang;
-    const cacheKey = `iuhw_tr_full_v4_${q.id}_${targetLang}`;
+    const cacheKey = `iuhw_tr_full_v7_${q.id}_${targetLang}`;
     if (!trMemCache[cacheKey]) {
       $('qPrompt').innerHTML = `<span class="text-[var(--muted-foreground)] italic">Translating question to ${escapeHtml(getLangName(targetLang))}...</span>`;
     }
@@ -3729,6 +3615,7 @@ const MATOME_CLIPS = {};
         });
       }
     } catch(e) {
+      if (qLang !== targetLang || state.queue[state.currentIdx]?.id !== q.id) return;
       if (e.message !== 'NO_KEY') showToast('Translation error: ' + e.message);
       qLang = 'en'; qLangSel.value = 'en';
       renderPromptWithHighlights(q);
@@ -3740,58 +3627,34 @@ const MATOME_CLIPS = {};
 
   async function applyExplanationTranslation() {
     const q = state.queue[state.currentIdx];
-    applyExpUiI18n(expLang);
     if (!q || $('qExplanation').classList.contains('hidden')) return;
-    if (expLang === 'en') {
-      if ($('qCoreTakeaway')) $('qCoreTakeaway').textContent = q.coreTakeaway || '';
-      if ($('qExpBody')) $('qExpBody').textContent = q.explanation || '';
-      document.querySelectorAll('#qOptionBreakdown .opt-break-title').forEach((el, idx) => {
-        if (q.options[idx] !== undefined) el.textContent = q.options[idx];
+    const target = expLang;
+    const current = () => expLang === target && state.queue[state.currentIdx]?.id === q.id;
+    applyExpUiI18n(target);
+    function display(tr) {
+      $('qCoreTakeaway').textContent = tr?.explanation || tr?.coreTakeaway || q.explanation || q.coreTakeaway;
+      document.querySelectorAll('#qOptions [data-option-why]').forEach(node => {
+        const i = Number(node.dataset.optionWhy);
+        node.textContent = tr?.optionWhy?.[i] || q.optionDetails[i]?.why || '';
       });
-      if (Array.isArray(q.optionDetails)) {
-        document.querySelectorAll('#qOptionBreakdown .opt-why-text').forEach((whyDiv, idx) => {
-          if (q.optionDetails[idx]) whyDiv.textContent = q.optionDetails[idx].why || '';
-        });
-      }
-      return;
     }
-    const targetLang = expLang;
-    const cacheKey = `iuhw_tr_full_v4_${q.id}_${targetLang}`;
-    let hasCached = !!trMemCache[cacheKey];
-    if (!hasCached) { try { hasCached = !!localStorage.getItem(cacheKey); } catch(e) {} }
-    if (!hasCached) {
-      const waitMsg = `Translating explanation to ${getLangName(targetLang)}...`;
-      if ($('qCoreTakeaway') && $('qCoreTakeawayBox') && !$('qCoreTakeawayBox').classList.contains('hidden')) {
-        $('qCoreTakeaway').textContent = waitMsg;
-      } else if ($('qExpBody')) {
-        $('qExpBody').textContent = waitMsg;
-      }
-    }
+    display(null);
+    if (target === 'en') return;
     try {
-      const tr = await getUnifiedTranslation(q, targetLang);
-      if (expLang !== targetLang || !state.queue[state.currentIdx] || state.queue[state.currentIdx].id !== q.id) return;
-      if (tr.coreTakeaway && $('qCoreTakeaway')) $('qCoreTakeaway').textContent = tr.coreTakeaway;
-      if (tr.explanation) $('qExpBody').textContent = tr.explanation;
-      if (Array.isArray(tr.options)) {
-        document.querySelectorAll('#qOptionBreakdown .opt-break-title').forEach((el, idx) => {
-          if (tr.options[idx]) el.textContent = tr.options[idx];
-        });
-      }
-      if (Array.isArray(tr.optionWhy)) {
-        document.querySelectorAll('#qOptionBreakdown .opt-why-text').forEach((whyDiv, idx) => {
-          if (tr.optionWhy[idx]) whyDiv.textContent = tr.optionWhy[idx];
-        });
-      }
-    } catch(e) {
-      if (e.message !== 'NO_KEY') showToast('Explanation translation error: ' + e.message);
-      expLang = 'en'; expLangSel.value = 'en'; applyExpUiI18n('en');
-      if ($('qCoreTakeaway')) $('qCoreTakeaway').textContent = q.coreTakeaway || '';
-      if ($('qExpBody')) $('qExpBody').textContent = q.explanation || '';
+      const tr = await getUnifiedTranslation(q, target);
+      if (current()) display(tr);
+    } catch (err) {
+      if (!current()) return;
+      display(null);
+      if (err.message !== 'NO_KEY') showToast('Translation unavailable. Showing original explanations.');
     }
   }
 
   qLangSel.addEventListener('change', () => {
     qLang = qLangSel.value;
+    expLang = expLangSel.value = qLang;
+    try { localStorage.setItem(EXP_LANG_STORAGE, expLang); } catch (_) {}
+    applyExplanationTranslation();
     try { localStorage.setItem(Q_LANG_STORAGE, qLang); } catch(e) {}
     applyQuestionTranslation();
     applyChatUiI18n();
@@ -3861,7 +3724,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v62`);
+        const res = await fetch(`./rag/${domId}.json?v=v67`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -4505,7 +4368,7 @@ const MATOME_CLIPS = {};
     if (myCtrl.signal.aborted) { bDiv.textContent = 'Stopped.'; setChatBusy(false); return; }
 
     const slideRagBlock = slideHits.length
-      ? `\n\nRETRIEVED IUHW LECTURE SLIDE & まとめ / LIPPINCOTT / BOOTCAMP EXCERPTS (PRIMARY EXAM SOURCE OF TRUTH):\n` +
+      ? `\n\nRETRIEVED STUDY GUIDE NOTES:\n` +
         slideHits.map((c, i) => `[S${i + 1}: ${c.l}]\n${c.t.slice(0, maxChunkLen)}`).join('\n---\n')
       : '';
     const bankRagBlock = bankHits.length
@@ -4523,7 +4386,7 @@ const MATOME_CLIPS = {};
     if (q) {
       const targetTrLang = chatLang !== 'auto' ? chatLang : (expLang !== 'en' ? expLang : qLang);
       if (targetTrLang && targetTrLang !== 'en') {
-        const ck = `iuhw_tr_full_v4_${q.id}_${targetTrLang}`;
+        const ck = `iuhw_tr_full_v7_${q.id}_${targetTrLang}`;
         let cachedTr = trMemCache[ck];
         if (!cachedTr) { try { const s = localStorage.getItem(ck); if (s) cachedTr = JSON.parse(s); } catch(e) {} }
         if (cachedTr) {
@@ -4590,9 +4453,9 @@ const MATOME_CLIPS = {};
       `28. Write full sentences with articles and verbs. Spell out arrows and abbreviations in prose.`;
 
     const sysPrompt =
-      `You are a board-certified Infectious Diseases and Microbiology medical school tutor with Hybrid RAG for an IUHW medical student.\n` +
+      `You are an educational AI tutor in infectious diseases and microbiology for an IUHW medical student.\n` +
       `ACCURACY AND GROUNDING RULES:\n` +
-      `1. SLIDE RAG PRIORITY: Ground your explanation first in the retrieved IUHW lecture slide and matome excerpts and the verified Question and Option Breakdown below. Cite exact slide or page refs when used (for example, [L37 p.2]). Never contradict the verified answer key.\n` +
+      `1. Use the supplied study notes and option explanations as context. These are not original slides or independently validated answer keys. Identify uncertainty or conflicts. Do not invent slide or book citations.\n` +
       `${webRagRule}\n` +
       `3. Keep exact Latin organism binomials (*italicized*), drug names, units, and diagnostic thresholds.\n` +
       `4. LANGUAGE RULE: ${langRule}\n\n` +
@@ -4645,7 +4508,7 @@ const MATOME_CLIPS = {};
       if (slideHits.length) {
         slideHits.slice(0, 3).forEach(c => {
           const shortLbl = `${c.b} · p.${c.p}`;
-          chips.push(`<span class="rag-src-chip slide" title="${escapeHtml(c.l)}">Slide: ${escapeHtml(shortLbl)}</span>`);
+          chips.push(`<span class="rag-src-chip slide" title="${escapeHtml(c.l)}">Guide: ${escapeHtml(shortLbl)}</span>`);
         });
       }
       if (bankHits.length) {
@@ -4719,7 +4582,7 @@ const MATOME_CLIPS = {};
       if (len > 360) score += 1;
 
       if (q.isStarred && len > 200) score = Math.min(5, score + 1);
-      if (!q.isStarred && !q.isPastExam && len < 140) score = 1;
+      if (!q.isStarred && len < 140) score = 1;
     }
     return Math.max(1, Math.min(5, score));
   }
@@ -4742,8 +4605,8 @@ const MATOME_CLIPS = {};
     $('qSearchModal').classList.remove('hidden');
     $('qSearchInput').focus();
     $('qSearchInput').select();
-    if (ALL_QUESTIONS.length < (window.DOMAIN_META ? window.DOMAIN_META.totalQuestions : 800)) {
-      $('qSearchResults').innerHTML = '<div class="p-4 text-center text-[var(--muted-foreground)]">Loading all 808 questions for instant search...</div>';
+    if (ALL_QUESTIONS.length < courseIds.size) {
+      $('qSearchResults').innerHTML = '<div class="p-4 text-center text-[var(--muted-foreground)]">Loading course questions for instant search...</div>';
       await loadAllDomains();
     }
     renderQbankSearch($('qSearchInput').value);
@@ -4765,8 +4628,7 @@ const MATOME_CLIPS = {};
     resBox.innerHTML = matches.slice(0, 40).map(q => `
       <button type="button" class="q-search-item w-full text-left px-3.5 py-2.5 hover:bg-[var(--content)] transition-colors flex flex-col gap-1" data-jump-qid="${escapeHtml(q.id)}" data-jump-blk="${escapeHtml(q._blockId)}">
         <div class="flex items-center justify-between gap-2">
-          <span class="font-mono font-bold text-[11px] text-[var(--primary)]">${escapeHtml(q.id)} · ${escapeHtml(q.topicTag || q._blockShort || '')}</span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">${escapeHtml(q.source || '')}</span>
+          <span class="font-mono font-bold text-[11px] text-[var(--primary)]">${escapeHtml(q._blockShort || "")}</span>
         </div>
         <div class="text-xs text-[var(--foreground)] line-clamp-2 leading-snug">${escapeHtml((q.prompt || '').slice(0, 180))}</div>
       </button>
@@ -4816,9 +4678,7 @@ const MATOME_CLIPS = {};
     $('toggleAllExpBtn').addEventListener('click', () => {
       const btn = $('toggleAllExpBtn');
       const isShowing = btn.dataset.expanded === '1';
-      // Hide EVERYTHING (all inline option explanations + main explanation + PDF readers) or Show EVERYTHING!
       document.querySelectorAll('#qOptions .amb-opt-exp').forEach(el => el.classList.toggle('hidden', isShowing));
-      if ($('qExplanation')) $('qExplanation').classList.toggle('hidden', isShowing);
       btn.dataset.expanded = isShowing ? '0' : '1';
       btn.textContent = isShowing ? 'Show All Explanations' : 'Hide All Explanations';
     });

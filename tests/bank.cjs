@@ -46,3 +46,33 @@ for (const id of ['L39-P03', 'L39-P04']) {
   assert.doesNotMatch(bank.get(id).options.join(' '), /yeast|mould/i);
 }
 console.log(bank.size, 'questions checked,', Object.keys(ids).length, 'retired IDs mapped');
+
+const selectCourse = vm.runInNewContext(read('course.js') + '\ncourseQuestions');
+const course = JSON.parse(html.match(/window\.COURSE_META = (.*?);/)[1]);
+const manifest = JSON.parse(read('pdfs/manifest.json'));
+const active = new Set();
+for (const [domain, count] of Object.entries(course.domains)) {
+  const blocks = JSON.parse(read('data/' + domain + '.json'));
+  assert.equal(blocks.flatMap(selectCourse).length, count);
+  for (const block of blocks) for (const q of selectCourse(block)) {
+    assert(!active.has(q.id) && !q.outsideScope, q.id);
+    active.add(q.id);
+    assert.doesNotMatch(q.prompt, /\b(?:lecture|mnemonic)\b/i);
+    if (q.id === 'L11-P07') {
+      assert.equal(block.id, 'L35');
+      assert.deepEqual(q.readerPages, {L35:[3]});
+      assert.equal(q.slideRef, '35:17');
+    }
+    for (const [key, pages] of Object.entries(q.readerPages)) {
+      assert(pages.every(p => p > 0 && p <= manifest[key].count), q.id);
+    }
+    if (q.publicReader) assert(fs.existsSync('public-clean/pdfs/' + q.publicReader + '.pdf'));
+  }
+}
+assert.equal(active.size, course.totalQuestions);
+const legacy = [...bank.values()].filter(q => q.isPastExam);
+assert.equal(legacy.length, 208);
+assert(legacy.every(q => active.has(q.id)));
+assert(active.has('L11-P07') && active.has('L11-P03'));
+assert.doesNotMatch(html + read('index.html'), /qSourceBadge|data-preset="PAST_ALL"|data-sb-status="past"|Past Exams/i);
+console.log(active.size, 'active questions, including', legacy.length, 'retained without source labels');

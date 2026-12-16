@@ -1,158 +1,198 @@
 {
-    "L28":  {
-                "file":  "./pdfs/L28.pdf",
-                "title":  "28 - Urinary Tract Infections まとめ.pdf"
-            },
-    "L20":  {
-                "file":  "./pdfs/L20.pdf",
-                "title":  "20 - Central Nervous Systems Infections まとめ.pdf"
-            },
-    "L17":  {
-                "file":  "./pdfs/L17.pdf",
-                "title":  "17 - Antimicrobial Agents and Antimicrobial Stewardship.pdf"
-            },
-    "L39":  {
-                "file":  "./pdfs/L39.pdf",
-                "title":  "39 - Fungal Infections まとめ.pdf"
-            },
-    "L08":  {
-                "file":  "./pdfs/L08.pdf",
-                "title":  "8 - Helminthic Infections まとめ.pdf"
-            },
-    "L27":  {
-                "file":  "./pdfs/L27.pdf",
-                "title":  "27 - Travel Medicine まとめ.pdf"
-            },
-    "L09":  {
-                "file":  "./pdfs/L09.pdf",
-                "title":  "9 - Infectious Diarrhoea まとめ.pdf"
-            },
-    "L32":  {
-                "file":  "./pdfs/L32.pdf",
-                "title":  "32 - Antimicrobial Resistance まとめ.pdf"
-            },
-    "L33":  {
-                "file":  "./pdfs/L33.pdf",
-                "title":  "33 - Bloodstream Infections まとめ.pdf"
-            },
-    "L11":  {
-                "file":  "./pdfs/L11.pdf",
-                "title":  "11 - Overview of Viruses まとめ.pdf"
-            },
-    "L36":  {
-                "file":  "./pdfs/L36.pdf",
-                "title":  "36 - Rickettsia and Rickettsial Infections まとめ.pdf"
-            },
-    "L30":  {
-                "file":  "./pdfs/L30.pdf",
-                "title":  "30 - Respiratory Viral Infections まとめ.pdf"
-            },
-    "L04":  {
-                "file":  "./pdfs/L04.pdf",
-                "title":  "4 - Overview of bacteria (Classifications, Metabolism, and Pathogenesis) まとめ.pdf"
-            },
-    "L23":  {
-                "file":  "./pdfs/L23.pdf",
-                "title":  "23 - Practical training-Clinical cases まとめ.pdf"
-            },
-    "L14":  {
-                "file":  "./pdfs/L14.pdf",
-                "title":  "14 - Retroviruses まとめ.pdf"
-            },
-    "L37":  {
-                "file":  "./pdfs/L37.pdf",
-                "title":  "37 - Nontuberculosis Mycobacteria and Leprosy まとめ.pdf"
-            },
-    "L05":  {
-                "file":  "./pdfs/L05.pdf",
-                "title":  "5 - Characteristics of Major Gram Positive Bacteria まとめ.pdf"
-            },
-    "L13":  {
-                "file":  "./pdfs/L13.pdf",
-                "title":  "13 - Tuberculosis まとめ.pdf"
-            },
-    "L40":  {
-                "file":  "./pdfs/L40.pdf",
-                "title":  "40 - Skin and Soft Tissue Infections まとめ.pdf"
-            },
-    "L15":  {
-                "file":  "./pdfs/L15.pdf",
-                "title":  "15 - Atypical pathogen (Mycoplasma, Chlamydia and Legionella) まとめ.pdf"
-            },
-    "L34":  {
-                "file":  "./pdfs/L34.pdf",
-                "title":  "34 - Characteristics of Fungi まとめ.pdf"
-            },
-    "L06":  {
-                "file":  "./pdfs/L06.pdf",
-                "title":  "6 - Characteristics of Major Gram Negative Bacteria まとめ.pdf"
-            },
-    "L03":  {
-                "file":  "./pdfs/L03.pdf",
-                "title":  "3 - Pathophysiology of Infection \u0026 Transmission of Pathogen まとめ.pdf"
-            },
-    "L38":  {
-                "file":  "./pdfs/L38.pdf",
-                "title":  "38 - Intraabdominal Infections まとめ.pdf"
-            },
-    "L01":  {
-                "file":  "./pdfs/L01.pdf",
-                "title":  "1 - Approach to patients with infectious diseases まとめ.pdf"
-            },
-    "L12":  {
-                "file":  "./pdfs/L12.pdf",
-                "title":  "12 - Sexually Transmitted Infection (性感染症) まとめ.pdf"
-            },
-    "L31":  {
-                "file":  "./pdfs/L31.pdf",
-                "title":  "31 - Epidemic Viral Infections (Measles, Rubella, Chickenpox, Mumps) まとめ.pdf"
-            },
-    "L24":  {
-                "file":  "./pdfs/L24.pdf",
-                "title":  "24 - Diagnostic Parasitology まとめ.pdf"
-            },
-    "L02":  {
-                "file":  "./pdfs/L02.pdf",
-                "title":  "2 - History of Infectious Diseases まとめ.pdf"
-            },
-    "L18":  {
-                "file":  "./pdfs/L18.pdf",
-                "title":  "18 - Vaccine まとめ.pdf"
-            },
-    "L19":  {
-                "file":  "./pdfs/L19.pdf",
-                "title":  "19 - Pneumonia まとめ.pdf"
-            },
-    "L29":  {
-                "file":  "./pdfs/L29.pdf",
-                "title":  "29 - Healthcare-associated Infection (HAI) まとめ.pdf"
-            },
-    "L44":  {
-                "file":  "./pdfs/L44.pdf",
-                "title":  "44 - COVID-19 まとめ.pdf"
-            },
-    "L41":  {
-                "file":  "./pdfs/L41.pdf",
-                "title":  "41 - Antiviral therapy まとめ.pdf"
-            },
-    "L16":  {
-                "file":  "./pdfs/L16.pdf",
-                "title":  "16 - Diagnositc Methods of Bacterial Pathogens まとめ.pdf"
-            },
-    "L35":  {
-                "file":  "./pdfs/L35.pdf",
-                "title":  "35 - Viral Hepatitis まとめ.pdf"
-            },
-    "L07":  {
-                "file":  "./pdfs/L07.pdf",
-                "title":  "7 - Protozoan Infections まとめ.pdf"
-            },
-    "L42":  {
-                "file":  "./pdfs/L42.pdf",
-                "title":  "42 - Prevention of HCAIs まとめ.pdf"
-            },
-    "L43":  {
-                "file":  "./pdfs/L43.pdf",
-                "title":  "43 - Zoonosis and Emerging Infectious Diseases まとめ.pdf"
-            }
+  "L01": {
+    "title": "Approach to patients with infectious diseases",
+    "sha256": "7508bb3ebd93b3e520ce2ec2f83836691ef00c98b944144f40dc393a3921f712",
+    "count": 7
+  },
+  "L11": {
+    "title": "Overview of Viruses",
+    "sha256": "2fb7cdfeeec3cf32cd9a7ae1ae03e813cfba60400c17d5a8999ef84c8672312a",
+    "count": 11
+  },
+  "L12": {
+    "title": "Sexually Transmitted Infection (性感染症)",
+    "sha256": "ccc894779cea3da8b986cf807689a8503a7ca374278603a7240648fc65b85372",
+    "count": 25
+  },
+  "L13": {
+    "title": "Tuberculosis",
+    "sha256": "e63fae658fd2041b8afeb66b6c17c56f75a1592bdbd2aa1963739d0105feb774",
+    "count": 12
+  },
+  "L14": {
+    "title": "Retroviruses",
+    "sha256": "a2497a592f1e934277ab4496a69dcd781afa0a7b5f64fedf18ba6634895c9bf6",
+    "count": 13
+  },
+  "L15": {
+    "title": "Atypical pathogen (Mycoplasma, Chlamydia and Legionella)",
+    "sha256": "ad8e0dc7495ba1e84f54a9887e442192e963702549a83cf019a7146874085720",
+    "count": 9
+  },
+  "L16": {
+    "title": "Diagnositc Methods of Bacterial Pathogens",
+    "sha256": "34a74e183a5daec95fbd603ce13e4895088a9ffc14d09515f06476848546b740",
+    "count": 8
+  },
+  "L18": {
+    "title": "Vaccine",
+    "sha256": "75aea1b28ec6960915ac9382fb7d196335af1a1e1ffb5fe522bdccdce3ad22df",
+    "count": 10
+  },
+  "L19": {
+    "title": "Pneumonia",
+    "sha256": "173d6461d5032259f752746167a50ad8abc61fcd2271bfd6fac24d3ab193ba03",
+    "count": 7
+  },
+  "L02": {
+    "title": "History of Infectious Diseases",
+    "sha256": "e7599b52d897eef86b30fc90ad50748849794b9693ea88da4c9d19e3f4c66610",
+    "count": 8
+  },
+  "L20": {
+    "title": "Central Nervous Systems Infections",
+    "sha256": "7a08bb9bca9c8603298d39b3479fd543b93d50b8c9f9e1c18d7fadc8ed8998f1",
+    "count": 5
+  },
+  "L23": {
+    "title": "Practical training-Clinical cases",
+    "sha256": "260570b13d3c1d9779daa9fd2dffdf7c4910faaad315f812e3c5bcd9f2bc9914",
+    "count": 15
+  },
+  "L24": {
+    "title": "Diagnostic Parasitology",
+    "sha256": "516e53fcf015ba54d56eb8ffa92a30bc44e702723f6c726241b650c50ed23541",
+    "count": 7
+  },
+  "L27": {
+    "title": "Travel Medicine",
+    "sha256": "d9667af15b3411fee07c0f52b3704a2a01c6e3f0f04e05bd20d406e34e9c2316",
+    "count": 6
+  },
+  "L28": {
+    "title": "Urinary Tract Infections",
+    "sha256": "b360765ae36dc46287679d7a6e868d687304bce904715626eb29560c5db94bf1",
+    "count": 5
+  },
+  "L29": {
+    "title": "Healthcare-associated Infection (HAI)",
+    "sha256": "c69351f14dfea93a4b5e9f17991413858cfca0ec5153e0064dde894c0a27cf96",
+    "count": 4
+  },
+  "L03": {
+    "title": "Pathophysiology of Infection & Transmission of Pathogen",
+    "sha256": "ff0ea47c8cfcaacc88f2cc08d21f8eba1177866bd87eddad866746ab7e245d94",
+    "count": 10
+  },
+  "L30": {
+    "title": "Respiratory Viral Infections",
+    "sha256": "33b1ba04d50d139292631225f3d857ce95004b9d90eda7b51e8f20872a647b81",
+    "count": 5
+  },
+  "L31": {
+    "title": "Epidemic Viral Infections (Measles, Rubella, Chickenpox, Mumps)",
+    "sha256": "1b0a0360c039e5ba90ac5fd14a09286f4c6ff6100f02798a1f7d9bf58ee4d5fa",
+    "count": 6
+  },
+  "L32": {
+    "title": "Antimicrobial Resistance",
+    "sha256": "12ff0aac7f00d2d59ab1df866a187ce32b24436e501597b4454bcfbe83d5d20d",
+    "count": 4
+  },
+  "L33": {
+    "title": "Bloodstream Infections",
+    "sha256": "2b7d7341f24d1a574a44859047b9e1917831f4b81dd09a96d948c5a449393251",
+    "count": 5
+  },
+  "L34": {
+    "title": "Characteristics of Fungi",
+    "sha256": "1ec3d52febda69a0e037744068a59bd31ae5116e28810b7af7ccf55279b6aaf8",
+    "count": 6
+  },
+  "L35": {
+    "title": "Viral Hepatitis",
+    "sha256": "9954e0a0ead1efe289dc71c679b59cb965399181e7c8c7f7aca584b72559c8d6",
+    "count": 6
+  },
+  "L36": {
+    "title": "Rickettsia and Rickettsial Infections",
+    "sha256": "37699d8588a167c6f18c0c8fc92771131d82ac2f2599c892b41d8cc6fe96e6bc",
+    "count": 4
+  },
+  "L37": {
+    "title": "Nontuberculosis Mycobacteria and Leprosy",
+    "sha256": "02ab0d072dd71bf106b8a913678f8fd03bb9877d30b0cb3f41cc3c8920697217",
+    "count": 4
+  },
+  "L38": {
+    "title": "Intraabdominal Infections",
+    "sha256": "7efc44349f96bc667ae17880cf6e5646893d5084291eed9b7ddc5aada1cf136f",
+    "count": 5
+  },
+  "L39": {
+    "title": "Fungal Infections",
+    "sha256": "cc5bbc7e4e65b85e1302465bfc134cd1f8ab4ddaf3d70335cb4692c9ad7bfeac",
+    "count": 4
+  },
+  "L04": {
+    "title": "Overview of bacteria (Classifications, Metabolism, and Pathogenesis)",
+    "sha256": "b9b968bfc813337ef454210ba040b003679981a459ed3e32e3aba9d18b0a4e65",
+    "count": 8
+  },
+  "L40": {
+    "title": "Skin and Soft Tissue Infections",
+    "sha256": "f4f2316cb16d96341e1c9daabc8ee1326c22f72a8271068f8c40be7dfa3f5829",
+    "count": 4
+  },
+  "L41": {
+    "title": "Antiviral therapy",
+    "sha256": "74a3e3e9eb082e8a22b2879e7ac368cfee53b218f484ca4225944e3e84a13bc7",
+    "count": 3
+  },
+  "L42": {
+    "title": "Prevention of HCAIs",
+    "sha256": "5bb8b59239f9db06540617f3c8c4d48c855b08ed890cb6dcee48bde234f29686",
+    "count": 4
+  },
+  "L43": {
+    "title": "Zoonosis and Emerging Infectious Diseases",
+    "sha256": "a5c195df3d223ab5e5af564382a223c7775a8c2ca18d957f1d4e30bf5d3645de",
+    "count": 4
+  },
+  "L44": {
+    "title": "COVID-19",
+    "sha256": "cad48ebb4546415faf3a358baba6ac2855748296c42ff3906f39aab0c1d02588",
+    "count": 6
+  },
+  "L05": {
+    "title": "Characteristics of Major Gram Positive Bacteria",
+    "sha256": "14d1767cc007a8feab4f674682af65c7d03e829d587b33a874c05a53b5e903ea",
+    "count": 10
+  },
+  "L06": {
+    "title": "Characteristics of Major Gram Negative Bacteria",
+    "sha256": "f28f445507773acf2232519de3515734c596f672d8954728aa02cefd8010b455",
+    "count": 9
+  },
+  "L07": {
+    "title": "Protozoan Infections",
+    "sha256": "8c010e15e645ccea66b41c6f876a5fd5b1d685b508adace19b25500046e81bc6",
+    "count": 12
+  },
+  "L08": {
+    "title": "Helminthic Infections",
+    "sha256": "29c035a337ad0dc057f2ecbd7e6e8a4d6a206d87787d946593a68355f62ad4f9",
+    "count": 10
+  },
+  "L09": {
+    "title": "Infectious Diarrhoea",
+    "sha256": "12cf4105aad73f68aafb15b5b22c7be1c27d713ac28438c5d8bea29551cdc034",
+    "count": 10
+  },
+  "L17": {
+    "title": "Antimicrobial Agents and Antimicrobial Stewardship"
+  },
+  "L21": {
+    "title": "Practical training (Dec. 3rd, 2026) 資料"
+  }
 }
