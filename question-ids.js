@@ -123,7 +123,7 @@ function currentFlags(saved = {}) {
 }
 
 // Keep existing history IDs when a question is assigned to another lecture.
-const reassignedBlocks = Object.freeze({"L14-Q14":"L39","L14-Q15":"L39","L30-Q24":"L18","L31-Q10":"L18","L31-Q15":"L18","L44-P24":"L18","L02-Q07":"L18","L13-Q08":"L18","L23-Q05":"L38","L23-Q06":"L38","L11-P07":"L35","L11-Q07":"L35","L11-Q08":"L35","L11-Q10":"L35","L11-P06":"L35"});
+const reassignedBlocks = Object.freeze({"L43-Q01":"L06","L14-Q14":"L39","L14-Q15":"L39","L30-Q24":"L18","L31-Q10":"L18","L31-Q15":"L18","L44-P24":"L18","L02-Q07":"L18","L13-Q08":"L18","L23-Q05":"L38","L23-Q06":"L38","L11-P07":"L35","L11-Q07":"L35","L11-Q08":"L35","L11-Q10":"L35","L11-P06":"L35"});
 function questionBlock(id) {
   const key = currentId(id);
   return reassignedBlocks[key] || String(key || '').split('-')[0];

@@ -126,10 +126,10 @@
     border-bottom: 1px solid var(--border) !important;
     box-shadow: var(--nav-shadow);
   }
-  .pdf-reader-card { border: 1px solid var(--border); border-radius: 12px; background: var(--card); overflow: hidden; }
+  .pdf-reader-card { min-width: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--card); overflow: hidden; }
   .pdf-reader-bar { padding: 8px 12px; background: var(--content); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; }
-  .pdf-reader-canvas-wrap { background: #18181b; display: flex; justify-content: center; overflow: auto; max-height: 540px; padding: 10px; }
-  .pdf-reader-canvas-wrap canvas { max-width: 100%; height: auto !important; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.35); background: #fff; }
+  .pdf-reader-body { width: 100%; min-width: 0; background: var(--content); }
+  .pdf-reader-body .pdf-canvas { display: block; margin-inline: auto; width: 100%; height: auto; background: #fff; }
   .pdf-pg-pill { padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; cursor: pointer; }
   .pdf-pg-pill.active, .pdf-pg-pill:hover { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
 
@@ -360,7 +360,7 @@
     text-underline-offset: 3px;
   }
   #qPdfReadersWrap.pdf-grid-1 {
-    display: grid; grid-template-columns: 1fr; gap: 12px;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
   }
   #qPdfReadersWrap.pdf-grid-2 {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start;
@@ -431,7 +431,7 @@
     #ambossFabAi { bottom:calc(10px + env(safe-area-inset-bottom)); right:10px; }
   }
 </style>
-<script src="./question-ids.js?v=68"></script>
+<script src="./question-ids.js?v=72"></script>
 <script src="./course.js?v=71"></script>
 <script src="./quiz-markdown.js?v=63"></script>
 <style>
@@ -448,7 +448,6 @@
     #questionContainer select,.quiz-tools select,textarea,input[type="search"] {font-size:16px;max-width:100%}
     .quiz-tools {display:flex;overflow-x:auto;max-width:100%;touch-action:pan-x pan-y}
     .pdf-reader-bar {flex-wrap:wrap}
-    .pdf-reader-body canvas {max-width:100%;height:auto!important}
     .pdf-prev,.pdf-next {min-width:42px}
     #ambossFabAi {bottom:calc(10px + env(safe-area-inset-bottom))}
     #navResize {min-width:16px}
@@ -949,8 +948,8 @@ const QUIZ_BANKS = [];
 
 
 window.__DATA_MODE = 'split';
-window.DOMAIN_META = {"domains":{"bacterial":183,"fungal":45,"overview":51,"parasitic":69,"stewardship":123,"syndrome":182,"viral":154},"totalQuestions":807};
-window.COURSE_META = {"domains":{"bacterial":188,"fungal":46,"overview":51,"parasitic":68,"stewardship":124,"syndrome":187,"viral":154},"totalQuestions":818};
+window.DOMAIN_META = {"domains":{"bacterial":184,"fungal":45,"overview":51,"parasitic":69,"stewardship":123,"syndrome":182,"viral":153},"totalQuestions":807};
+window.COURSE_META = {"domains":{"bacterial":189,"fungal":46,"overview":51,"parasitic":68,"stewardship":124,"syndrome":187,"viral":153},"totalQuestions":818};
 const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = {};
 
@@ -1217,7 +1216,7 @@ const MATOME_CLIPS = {};
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v71');
+      const res = await fetch('./pdfs/manifest.json?v=v72');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1233,7 +1232,7 @@ const MATOME_CLIPS = {};
       LOADED_DOMAINS[domId] = true;
       return;
     }
-    const cacheKey = `med_quiz_dom_v71_${domId}`;
+    const cacheKey = `med_quiz_dom_v72_${domId}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -1243,7 +1242,7 @@ const MATOME_CLIPS = {};
       }
     } catch (_) {}
     try {
-      const res = await fetch(`./data/${domId}.json?v=v71`);
+      const res = await fetch(`./data/${domId}.json?v=v72`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const rawTxt = await res.text();
       const blocksArr = JSON.parse(rawTxt);
@@ -1987,12 +1986,18 @@ const MATOME_CLIPS = {};
   }
 
   let pdfRenderSeq = 0;
+  const pdfCleanups = [];
+  function resetPdfRendering() {
+    ++pdfRenderSeq;
+    for (const stop of pdfCleanups.splice(0)) stop();
+    return pdfRenderSeq;
+  }
   async function renderMainPdfReaders(q) {
     const wrap = $('qPdfReadersWrap');
     const oldClipWrap = $('qMainClipWrap');
     if (oldClipWrap) oldClipWrap.classList.add('hidden');
     if (!wrap) return;
-    const seq = ++pdfRenderSeq;
+    const seq = resetPdfRendering();
     wrap.replaceChildren();
     await ensurePdfManifest();
     if (seq !== pdfRenderSeq) return;
@@ -2041,6 +2046,20 @@ const MATOME_CLIPS = {};
       let totalPages = 0;
       let docRef = null;
       let renderTask = null, drawSeq = 0;
+      const bodyEl = card.querySelector('.pdf-reader-body');
+      let renderedWidth = 0, resizeTimer;
+      const observer = new ResizeObserver(() => {
+        clearTimeout(resizeTimer);
+        if (docRef && bodyEl.clientWidth && bodyEl.clientWidth !== renderedWidth) {
+          resizeTimer = setTimeout(() => drawPage(curPage), 120);
+        }
+      });
+      observer.observe(bodyEl);
+      pdfCleanups.push(() => {
+        observer.disconnect();
+        clearTimeout(resizeTimer);
+        renderTask?.cancel();
+      });
 
       async function drawPage(pg) {
         if (!docRef) return;
@@ -2055,25 +2074,24 @@ const MATOME_CLIPS = {};
           if (renderTask) { try { renderTask.cancel(); } catch (_) {} }
           const page = await docRef.getPage(clamped);
           if (draw !== drawSeq || seq !== pdfRenderSeq) return;
-          const bodyEl = card.querySelector('.pdf-reader-body');
-          const availW = bodyEl ? bodyEl.clientWidth : 0;
-          const bodyW = Math.max(240, Math.min(820, (availW > 60 ? availW : (refs.length > 1 ? 420 : 720)) - 20));
+          const bodyW = bodyEl.clientWidth;
+          if (!bodyW) return;
+          renderedWidth = bodyW;
           const baseVp = page.getViewport({ scale: 1 });
           const cssScale = bodyW / baseVp.width;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          // Bound the backing bitmap independently of the CSS width on wide displays.
+          const dpr = Math.min(window.devicePixelRatio || 1, 2, 4096 / (cssScale * Math.max(baseVp.width, baseVp.height)));
           const vp = page.getViewport({ scale: cssScale * dpr });
           canvas.width = Math.floor(vp.width);
           canvas.height = Math.floor(vp.height);
-          canvas.style.width = Math.floor(baseVp.width * cssScale) + 'px';
-          canvas.style.height = Math.floor(baseVp.height * cssScale) + 'px';
           const ctx = canvas.getContext('2d');
           renderTask = page.render({ canvasContext: ctx, viewport: vp });
           await renderTask.promise;
-          if (seq !== pdfRenderSeq) return;
+          if (draw !== drawSeq || seq !== pdfRenderSeq) return;
           statusEl.classList.add('hidden');
           canvas.classList.remove('hidden');
         } catch (err) {
-          if (err && err.name === 'RenderingCancelledException') return;
+          if (draw !== drawSeq || seq !== pdfRenderSeq || err?.name === 'RenderingCancelledException') return;
           statusEl.textContent = 'Could not render page ' + clamped + '.';
           statusEl.classList.remove('hidden');
           canvas.classList.add('hidden');
@@ -2262,7 +2280,7 @@ const MATOME_CLIPS = {};
       $('qCoreTakeawayBox').classList.remove('hidden');
       renderMainClip(q);
     } else {
-      ++pdfRenderSeq;
+      resetPdfRendering();
       expBox.classList.add('hidden');
     }
 
@@ -3789,7 +3807,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v71`);
+        const res = await fetch(`./rag/${domId}.json?v=v72`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -5005,6 +5023,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v71"></script>
+<script src="./zk-auth.js?v=v72"></script>
 </body>
 </html>

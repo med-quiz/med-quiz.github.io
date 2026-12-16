@@ -1,0 +1,50 @@
+// Run from repo root with PDFJS_DIR (PDF.js 3.11.174) and LOCAL_PDF_43.
+// Only local requests are allowed. No personal PDF is included in this repository.
+const {chromium}=require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
+(async()=>{
+  const {PDFJS_DIR,LOCAL_PDF_43}=process.env;
+  if (!PDFJS_DIR || !LOCAL_PDF_43) throw Error('Set PDFJS_DIR and LOCAL_PDF_43');
+  const browser=await chromium.launch({channel:'msedge'});
+  try {
+    const p=await browser.newPage({viewport:{width:1600,height:960}});
+    p.setDefaultTimeout(8000);
+    const errors=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    await p.route('**/*',r=>{
+      const u=new URL(r.request().url()),file=u.pathname.slice(1);
+      if(u.hostname==='mq.test' && fs.existsSync(file))return r.fulfill({path:file});
+      if(u.hostname==='cdnjs.cloudflare.com' && ['pdf.min.js','pdf.worker.min.js'].includes(path.basename(file)))
+        return r.fulfill({path:path.join(PDFJS_DIR,path.basename(file))});
+      return r.abort();
+    });
+    await p.addInitScript(()=>localStorage.iuhw_sessions_v1=JSON.stringify([{id:'pdf',qIds:['L43-Q01'],quizMode:'study'}]));
+    await p.goto('https://mq.test/infectious-diseases-quiz.html#session/pdf');
+    await p.waitForSelector('.opt-btn');
+    assert.match(await p.innerText('body'),/Typhimurium/);
+    await p.locator('#localMatomeFallbackInput').evaluate(el=>el.removeAttribute('webkitdirectory'));
+    await p.setInputFiles('#localMatomeFallbackInput',LOCAL_PDF_43);
+    await p.waitForFunction(()=>document.querySelector('#localMatomeLbl').textContent.includes('(1)'));
+    await p.click('#checkBtn');
+    const canvas=p.locator('.pdf-reader-card[data-lec="L43"] canvas');
+    await canvas.waitFor();
+    assert.match(await p.innerText('.pdf-page-ind'),/1 \/ 4/);
+    for(const width of [1600,390,844,1280]){
+      await p.setViewportSize({width,height:850});
+      await p.waitForFunction(()=>{
+        const c=document.querySelector('.pdf-canvas');
+        return c && Math.abs(c.width-c.parentElement.clientWidth)<=1;
+      });
+      const [offset,extra,actual]=await canvas.evaluate(c=>{
+        const a=c.getBoundingClientRect(), b=c.parentElement.getBoundingClientRect();
+        return [Math.abs(a.left+a.right-b.left-b.right),document.documentElement.scrollWidth-innerWidth,a.width];
+      });
+      assert(offset<=1 && extra===0 && actual>0,JSON.stringify({offset,extra,actual}));
+      if(width===1600)assert(actual>820);
+      console.log(width,actual,'px centered');
+    }
+    await p.click('.pdf-next');
+    await p.waitForFunction(()=>document.querySelector('.pdf-page-ind').textContent.includes('2 / 4'));
+    assert.deepEqual(errors,[]);
+  } finally {await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

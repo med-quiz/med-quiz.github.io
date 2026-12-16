@@ -58,6 +58,12 @@ for (const [domain, count] of Object.entries(course.domains)) {
     assert(!active.has(q.id) && !q.outsideScope, q.id);
     active.add(q.id);
     assert.doesNotMatch(q.prompt, /\b(?:lecture|mnemonic)\b/i);
+    if (q.id === 'L43-Q01') {
+      assert.equal(domain,'bacterial');
+      assert.equal(block.id,'L06');
+      assert.deepEqual(q.readerPages,{L43:[1]});
+      assert.equal(kb.find(row=>row.id===q.id).d,domain);
+    }
     if (q.id === 'L11-P07') {
       assert.equal(block.id, 'L35');
       assert.deepEqual(q.readerPages, {L35:[3]});
@@ -70,6 +76,7 @@ for (const [domain, count] of Object.entries(course.domains)) {
   }
 }
 assert.equal(active.size, course.totalQuestions);
+assert(active.has('L43-Q01'));
 const legacy = [...bank.values()].filter(q => q.isPastExam);
 assert.equal(legacy.length, 208);
 const withdrawn = vm.runInNewContext(read('course.js') + '\nwithdrawnIds');

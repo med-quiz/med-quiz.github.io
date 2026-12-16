@@ -469,7 +469,7 @@
     const a = document.createElement('a');
     a.id = 'zkAccountNavBtn';
     a.className = 'zk-nav-btn';
-    a.href = './account.html?v=v71';
+    a.href = './account.html?v=v72';
     target.parentNode.insertBefore(a, target.nextSibling);
     renderNavAccountBtn();
 
