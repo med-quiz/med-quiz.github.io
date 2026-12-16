@@ -264,12 +264,15 @@
     #mainArea { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 12px)); }
     .opt-btn { min-height: 46px; }
   }
+  #navResize { display:none; }
   @media (min-width: 1024px) {
     html, body { height: 100%; overflow: hidden; }
     #app { height: 100vh; overflow: hidden; }
     #workspaceShell { flex: 1 1 0%; min-height: 0; overflow: hidden; }
-    #sidebar { display: flex !important; height: 100%; max-height: 100%; overflow: hidden; position: static; width: 20rem; }
+    #sidebar { display: flex !important; height: 100%; max-height: 100%; overflow: hidden; position: static; width: clamp(224px, var(--nav-width, 320px), 48%); }
     #mobileMenuBtn, #closeSidebarBtn, #sidebarBackdrop { display: none !important; }
+  #navResize { display:block; flex:0 0 8px; cursor:col-resize; touch-action:none; background:var(--border); }
+  #navResize:hover, #navResize:focus-visible { background:var(--primary); }
     #mainArea { height: 100%; overflow-y: auto; }
   }
   .opaque-header { background-color: var(--card, #ffffff) !important; }
@@ -412,6 +415,7 @@
 #questionContainer[data-text-size="2"] #qOptions .amb-opt-exp,
 #questionContainer[data-text-size="2"] #qExplanation { font-size: 17.5px !important; line-height: 1.7 !important; }
 </style>
+<script src="./question-ids.js?v=62"></script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
 <svg style="display:none" aria-hidden="true"><symbol id="ambHmr" viewBox="0 0 24 24" fill="currentColor"><path d="M14.7 3.3a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4l-2.3 2.3a1 1 0 0 1-1.4 0l-1-1-8.7 8.7a1.5 1.5 0 0 1-2.1 0l-.5-.5a1.5 1.5 0 0 1 0-2.1l8.7-8.7-1-1a1 1 0 0 1 0-1.4l2.3-2.3Z"/></symbol></svg>
@@ -454,7 +458,7 @@
           <span title="Accuracy">Acc <strong id="statAcc" class="text-[var(--success)]">—</strong></span>
           <span title="Flagged" class="inline-flex items-center gap-1"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg><strong id="statFlag" class="text-[var(--warning)]">0</strong></span>
         </div>
-        <button id="qbankSearchBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:opacity-90 flex items-center gap-1.5" title="Search all 906 questions (Ctrl+K)">
+        <button id="qbankSearchBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:opacity-90 flex items-center gap-1.5" title="Search all 808 questions (Ctrl+K)">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="theme-lbl">Search</span>
         </button>
         <button id="progressBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)] flex items-center gap-1.5" title="Save, export, or restore progress">
@@ -521,7 +525,7 @@
           <div class="grid grid-cols-2 gap-1.5 text-[11px]">
             <button data-preset="PRED_ALL" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Predicted High-Yield</button>
             <button data-preset="PAST_ALL" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">References</button>
-            <button data-preset="IMG_ALL" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Image &amp; Stain Qs</button>
+
             <button data-preset="STAR_ALL" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">High-Yield Core</button>
             <button data-preset="MOCK_50" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">50Q Timed Mock</button>
             <button data-preset="REVIEW_QUEUE" class="preset-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left font-medium hover:border-[var(--primary)]">Wrong / Flagged</button>
@@ -551,6 +555,7 @@
         <a id="exitSessionLink" href="/" class="amb-exit-btn">Exit Session</a>
       </div>
     </aside>
+    <div id="navResize" role="separator" tabindex="0" aria-label="Resize question list" aria-controls="sidebar" aria-orientation="vertical" title="Drag to resize · Double-click to reset"></div>
 
     <!-- RIGHT MAIN QUIZ AREA -->
     <main id="mainArea" class="flex-1 min-w-0 p-3 sm:p-5 space-y-3 pill-scroll">
@@ -583,7 +588,7 @@
             <button data-filter="all" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">All</button>
             <button data-filter="pred" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">Predicted</button>
             <button data-filter="past" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">References</button>
-            <button data-filter="img" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">With Image</button>
+
             <button data-filter="starred" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">High-Yield</button>
             <button data-filter="unanswered" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">Unanswered</button>
             <button data-filter="missed" class="filter-chip px-2.5 py-1 rounded-md border font-semibold whitespace-nowrap">Missed / Flagged</button>
@@ -655,13 +660,6 @@
           </div>
 
           <!-- CLINICAL / MICROSCOPY IMAGE (OPTIONAL) -->
-          <div id="qImageWrap" class="hidden rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 flex flex-col items-center gap-2">
-            <img id="qImage" src="" alt="Clinical microscopy or diagnostic plate" class="max-h-64 w-auto max-w-full rounded-lg border border-[var(--border)] object-contain cursor-zoom-in bg-white" />
-            <div class="flex items-center justify-between w-full gap-2 text-[11px] text-[var(--muted-foreground)]">
-              <span id="qImageCaption" class="font-medium"></span>
-              <span class="shrink-0 font-semibold text-[var(--primary)]">Click image to zoom 🔍</span>
-            </div>
-          </div>
 
           <!-- OPTIONS (AMBOSS DIVIDED CARD STYLE) -->
           <div id="qOptions" class="amb-opt-shell"></div>
@@ -669,6 +667,8 @@
           <!-- ACTION ROW (AMBOSS: SHOW ANSWER / SHOW ALL EXPLANATIONS · RESET QUESTION · PREVIOUS / SKIP-NEXT) -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
             <div class="flex items-center gap-2">
+              <button id="submitAllBtn" class="hidden amb-act-btn active" type="button">Submit all</button>
+              <strong id="batchScore" class="hidden text-xs"></strong>
               <button id="checkBtn" class="amb-act-btn" style="color:var(--foreground); border:1px solid var(--border); background:var(--content);">Show Answer</button>
               <button id="toggleAllExpBtn" type="button" class="hidden amb-act-btn" style="color:var(--foreground);">Show All Explanations</button>
               <button id="finishMockBtn" class="hidden px-4 py-1.5 rounded-lg bg-[var(--success)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90">Submit Mock Exam</button>
@@ -792,7 +792,7 @@
   <div class="max-w-2xl w-full bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
     <div class="p-3 border-b border-[var(--border)] flex items-center gap-2 bg-[var(--content)]">
       <svg class="ico text-[var(--muted-foreground)]" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="qSearchInput" type="search" autocomplete="off" placeholder="Search all 906 questions by pathogen, drug, keyword, or ID (e.g. MRSA, TB, L42, L43)..." class="flex-1 bg-transparent text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none" />
+      <input id="qSearchInput" type="search" autocomplete="off" placeholder="Search all 808 questions by pathogen, drug, keyword, or ID (e.g. MRSA, TB, L42, L43)..." class="flex-1 bg-transparent text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none" />
       <span id="qSearchCount" class="text-[11px] font-mono text-[var(--muted-foreground)] shrink-0"></span>
       <button id="closeQSearchModal" type="button" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-semibold">Esc</button>
     </div>
@@ -922,18 +922,11 @@
 <script>
 const QUIZ_BANKS = [];
 
-const QUIZ_IMAGES = {"gram_saureus":"./qimgs/gram_saureus.jpg","cat_coag_saureus":"./qimgs/cat_coag_saureus.jpg","gram_spneu":"./qimgs/gram_spneu.jpg","optochin_spneu":"./qimgs/optochin_spneu.jpg","gram_hinf":"./qimgs/gram_hinf.jpg","xv_hinf":"./qimgs/xv_hinf.jpg","gram_mcat":"./qimgs/gram_mcat.jpg","gram_paerug":"./qimgs/gram_paerug.jpg","green_paerug":"./qimgs/green_paerug.jpg","oxidase_paerug":"./qimgs/oxidase_paerug.jpg","dfu_green_pus":"./qimgs/dfu_green_pus.jpg","gram_cdiff":"./qimgs/gram_cdiff.jpg","colon_cdiff":"./qimgs/colon_cdiff.jpg","gram_ecoli_urine":"./qimgs/gram_ecoli_urine.jpg","mac_ecoli_pink":"./qimgs/mac_ecoli_pink.jpg","tsi_sim_ecoli":"./qimgs/tsi_sim_ecoli.jpg","gram_sepiderm":"./qimgs/gram_sepiderm.jpg","gram_spyogenes":"./qimgs/gram_spyogenes.jpg","baci_spyogenes":"./qimgs/baci_spyogenes.jpg","tcbs_vcholerae":"./qimgs/tcbs_vcholerae.jpg","gram_nmening_csf":"./qimgs/gram_nmening_csf.jpg","spores_ctetani":"./qimgs/spores_ctetani.jpg","zn_stain_tb":"./qimgs/zn_stain_tb.jpg","zn_case_tb":"./qimgs/zn_case_tb.jpg","gram_listeria_csf":"./qimgs/gram_listeria_csf.jpg","india_ink_crypto":"./qimgs/india_ink_crypto.jpg","kleb_capsule":"./qimgs/kleb_capsule.jpg","gram_enteroc":"./qimgs/gram_enteroc.jpg","chlam_inclusions":"./qimgs/chlam_inclusions.jpg","pf_vs_pv_film":"./qimgs/pf_vs_pv_film.jpg","giardia_micro":"./qimgs/giardia_micro.jpg","ascaris_eggs":"./qimgs/ascaris_eggs.jpg","paragonimus_egg":"./qimgs/paragonimus_egg.jpg","smansoni_egg":"./qimgs/smansoni_egg.jpg","shaem_egg":"./qimgs/shaem_egg.jpg","anisakis_endo":"./qimgs/anisakis_endo.jpg","wbancrofti_film":"./qimgs/wbancrofti_film.jpg","esbl_caz_cva":"./qimgs/esbl_caz_cva.jpg","disk_diffusion":"./qimgs/disk_diffusion.jpg","mic_mbc_plate":"./qimgs/mic_mbc_plate.jpg","conj_plasmid":"./qimgs/conj_plasmid.jpg","clabsi_4routes":"./qimgs/clabsi_4routes.jpg","pek_vs_space":"./qimgs/pek_vs_space.jpg","asp_micro":"./qimgs/asp_micro.jpg","candida_micro":"./qimgs/candida_micro.jpg","pcp_gms":"./qimgs/pcp_gms.jpg","fungal_wall":"./qimgs/fungal_wall.jpg","c38_polymicrobial":"./qimgs/c38_polymicrobial.jpg","c38_campy":"./qimgs/c38_campy.jpg","c38_enteroc":"./qimgs/c38_enteroc.jpg","c39_asperg_hyphae":"./qimgs/c39_asperg_hyphae.jpg","c39_rhizopus_tissue":"./qimgs/c39_rhizopus_tissue.jpg","c39_crypto_ink":"./qimgs/c39_crypto_ink.jpg","c39_candida_esoph":"./qimgs/c39_candida_esoph.jpg","c40_impetigo":"./qimgs/c40_impetigo.jpg","c40_erysipelas":"./qimgs/c40_erysipelas.jpg","c40_necfasc":"./qimgs/c40_necfasc.jpg","c40_pasteurella":"./qimgs/c40_pasteurella.jpg"};
+
 window.__DATA_MODE = 'split';
-window.DOMAIN_META = {"domains":{"overview":55,"bacterial":211,"parasitic":80,"viral":170,"fungal":44,"syndrome":204,"stewardship":142},"totalQuestions":906};
+window.DOMAIN_META = {"domains":{"bacterial":184,"fungal":43,"overview":52,"parasitic":69,"stewardship":117,"syndrome":182,"viral":161},"totalQuestions":808};
 const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = {};
-
-
-
-
-
-
-
 
 // ==================== APPLICATION ENGINE ====================
 (function () {
@@ -1177,7 +1170,7 @@ const MATOME_CLIPS = {};
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v38');
+      const res = await fetch('./pdfs/manifest.json?v=v62');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1193,7 +1186,7 @@ const MATOME_CLIPS = {};
       LOADED_DOMAINS[domId] = true;
       return;
     }
-    const cacheKey = `med_quiz_dom_v38_${domId}`;
+    const cacheKey = `med_quiz_dom_v62_${domId}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -1203,7 +1196,7 @@ const MATOME_CLIPS = {};
       }
     } catch (_) {}
     try {
-      const res = await fetch(`./data/${domId}.json?v=v38`);
+      const res = await fetch(`./data/${domId}.json?v=v62`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const rawTxt = await res.text();
       const blocksArr = JSON.parse(rawTxt);
@@ -1332,13 +1325,15 @@ const MATOME_CLIPS = {};
     const nextAnswers = merge ? { ...state.answers } : {};
     let appliedCount = 0;
     if (data.answers && typeof data.answers === 'object') {
-      Object.keys(data.answers).forEach(k => {
-        const r = data.answers[k];
+      const answers = currentAnswers(data.answers);
+      Object.keys(answers).forEach(k => {
+        const r = answers[k];
         if (r && typeof r === 'object') {
           const clean = {
             selected: Array.isArray(r.selected) ? r.selected.map(Number) : [],
             checked: !!r.checked,
             correct: !!r.correct,
+            migrated: !!r.migrated,
             usedHint: !!r.usedHint
           };
           if (merge && nextAnswers[k] && nextAnswers[k].checked && !clean.checked) return;
@@ -1351,7 +1346,7 @@ const MATOME_CLIPS = {};
 
     const nextFlags = merge ? { ...state.flags } : {};
     if (data.flags && typeof data.flags === 'object') {
-      Object.keys(data.flags).forEach(k => { if (data.flags[k]) nextFlags[k] = true; });
+      Object.keys(data.flags).forEach(k => { if (data.flags[k]) nextFlags[currentId(k)] = true; });
     }
     state.flags = nextFlags;
 
@@ -1377,15 +1372,15 @@ const MATOME_CLIPS = {};
     state.hintsUsed = nextHints;
 
     if (!merge) {
-      const validModes = ['domain', 'PRED_ALL', 'PAST_ALL', 'IMG_ALL', 'STAR_ALL', 'MOCK_50', 'REVIEW_QUEUE'];
+      const validModes = ['domain', 'PRED_ALL', 'PAST_ALL', 'STAR_ALL', 'MOCK_50', 'REVIEW_QUEUE'];
       if (data.activeMode && validModes.includes(data.activeMode)) state.activeMode = data.activeMode;
       else if (data.activeMode === 'block') state.activeMode = 'domain';
       if (data.activeDomainId && DOMAINS.some(d => d.id === data.activeDomainId)) state.activeDomainId = data.activeDomainId;
       if (data.activeBlockId) state.activeBlockId = data.activeBlockId;
-      const validFilters = ['all', 'pred', 'past', 'img', 'starred', 'unanswered', 'missed'];
+      const validFilters = ['all', 'pred', 'past', 'starred', 'unanswered', 'missed'];
       if (data.filter && validFilters.includes(data.filter)) state.filter = data.filter;
       if (data.quizMode === 'study' || data.quizMode === 'exam') state.quizMode = data.quizMode;
-      if (Array.isArray(data.mockIds)) state.mockIds = data.mockIds.slice();
+      if (Array.isArray(data.mockIds)) state.mockIds = currentIds(data.mockIds);
       if (typeof data.mockSubmitted === 'boolean') state.mockSubmitted = data.mockSubmitted;
       if (typeof data.mockSecondsLeft === 'number' && data.mockSecondsLeft >= 0) state.mockSecondsLeft = data.mockSecondsLeft;
       state.pendingRestoreQId = data.currentQId ? String(data.currentQId) : null;
@@ -1585,9 +1580,10 @@ const MATOME_CLIPS = {};
   }
 
   function getBaseQuestions() {
+    if (state.activeMode === 'SAVED_SESSION') return state.sessionPool || [];
     if (state.activeMode === 'PRED_ALL') return ALL_QUESTIONS.filter(q => !q.isPastExam);
     if (state.activeMode === 'PAST_ALL') return ALL_QUESTIONS.filter(q => q.isPastExam);
-    if (state.activeMode === 'IMG_ALL') return ALL_QUESTIONS.filter(q => q.imgKey && typeof QUIZ_IMAGES !== 'undefined' && QUIZ_IMAGES[q.imgKey]);
+
     if (state.activeMode === 'STAR_ALL') return ALL_QUESTIONS.filter(q => q.isStarred);
     if (state.activeMode === 'MOCK_50') return state.mockIds.map(id => Q_MAP[id]).filter(Boolean);
     if (state.activeMode === 'REVIEW_QUEUE') {
@@ -1605,12 +1601,13 @@ const MATOME_CLIPS = {};
   }
 
   function rebuildQueue(keepCurrentId = true) {
-    const prevId = state.pendingRestoreQId || (keepCurrentId && state.queue[state.currentIdx] ? state.queue[state.currentIdx].id : null);
+    if (inBatch()) return;
+    const prevId = currentId(state.pendingRestoreQId) || (keepCurrentId && state.queue[state.currentIdx] ? state.queue[state.currentIdx].id : null);
     state.pendingRestoreQId = null;
     let list = getBaseQuestions();
     if (state.filter === 'past') list = list.filter(q => q.isPastExam);
     else if (state.filter === 'pred') list = list.filter(q => !q.isPastExam);
-    else if (state.filter === 'img') list = list.filter(q => q.imgKey && typeof QUIZ_IMAGES !== 'undefined' && QUIZ_IMAGES[q.imgKey]);
+
     else if (state.filter === 'starred') list = list.filter(q => q.isStarred);
     else if (state.filter === 'unanswered') list = list.filter(q => !(state.answers[q.id] && state.answers[q.id].checked));
     else if (state.filter === 'missed') {
@@ -1780,10 +1777,7 @@ const MATOME_CLIPS = {};
       $('activeTitle').textContent = 'Predicted High-Yield Slide-Mastery Bank';
       $('activeStarredSummary').textContent = 'Slide-focused questions targeting ★ starred slides and high-yield objectives across all 40 lectures.';
       wBadge.classList.add('hidden');
-    } else if (state.activeMode === 'IMG_ALL') {
-      $('activeTitle').textContent = 'Image-Based Microscopy, Stain & Clinical Photo Questions';
-      $('activeStarredSummary').textContent = 'Visual identification practice: Gram stains, acid-fast, India ink, malaria blood films, helminths, fungi & skin lesions.';
-      wBadge.classList.add('hidden');
+
     } else if (state.activeMode === 'PAST_ALL') {
       $('activeTitle').textContent = 'All References (1期 – 9期)';
       $('activeStarredSummary').textContent = 'Verified reference questions aligned with lecture slides.';
@@ -2114,7 +2108,8 @@ const MATOME_CLIPS = {};
     if (state.currentIdx < 0) state.currentIdx = 0;
 
     const q = state.queue[state.currentIdx];
-    const rec = state.answers[q.id] || { selected: [], checked: false, correct: false };
+    const rec = answersForView()[q.id] || { selected: [], checked: false, correct: false };
+    if (rec.migrated && rec.correct) rec.selected = [...q.answer];
     const elim = state.eliminated[q.id] || [];
     const isDeferredMock = state.activeMode === 'MOCK_50' && !state.mockSubmitted;
     const showFeedback = rec.checked && !isDeferredMock;
@@ -2126,28 +2121,30 @@ const MATOME_CLIPS = {};
 
     $('qStarBadge').classList.toggle('hidden', !q.isStarred);
     const fmtBadge = $('qFormatBadge');
-    if (q.format === 'multi2') { fmtBadge.textContent = 'Choose TWO'; fmtBadge.classList.remove('hidden'); }
-    else if (q.format === 'multi_all') { fmtBadge.textContent = 'Choose ALL correct'; fmtBadge.classList.remove('hidden'); }
+    if (q.format === 'multi2') { fmtBadge.textContent = 'Choose two'; fmtBadge.classList.remove('hidden'); }
+    else if (q.format === 'multi_all') { fmtBadge.textContent = 'Choose all correct'; fmtBadge.classList.remove('hidden'); }
     else { fmtBadge.classList.add('hidden'); }
     $('qTopicTag').textContent = showFeedback ? `${q._blockShort} · ${q.topicTag}` : q.topicTag;
-
+    $('qTopicTag').classList.toggle('hidden', !showFeedback);
+    srcBadge.classList.toggle('hidden', !showFeedback);
+    $('qStarBadge').classList.toggle('hidden', !showFeedback || !q.isStarred);
+    $('submitAllBtn').classList.toggle('hidden', !inBatch() || state.batchSubmitted);
+    $('batchScore').classList.toggle('hidden', !inBatch() || !state.batchSubmitted);
+    if (inBatch()) {
+      const score = state.queue.filter(item => state.batchAnswers[item.id]?.correct).length;
+      $('batchScore').textContent = 'Score ' + score + '/' + state.queue.length;
+    }
+    $('modeToggleBtn').classList.toggle('hidden', inBatch());
+    $('filterChips').classList.toggle('hidden', inBatch());
     $('clearElimBtn').classList.toggle('hidden', elim.length === 0 || showFeedback);
     const isFlagged = !!state.flags[q.id];
-    $('flagBtn').textContent = isFlagged ? 'Flagged' : 'Flag';
+    $('flagBtnLbl').textContent = isFlagged ? 'Flagged' : 'Flag';
+    $('flagBtn').setAttribute('aria-pressed', String(isFlagged));
+    $('flagBtn').classList.toggle('active', isFlagged);
     $('flagBtn').style.borderColor = isFlagged ? 'var(--warning)' : '';
     $('flagBtn').style.color = isFlagged ? 'var(--warning)' : '';
 
     renderPromptWithHighlights(q);
-
-    const imgWrap = $('qImageWrap');
-    if (q.imgKey && typeof QUIZ_IMAGES !== 'undefined' && QUIZ_IMAGES[q.imgKey]) {
-      $('qImage').src = QUIZ_IMAGES[q.imgKey];
-      $('qImageCaption').textContent = q.imgCaption || 'Clinical / laboratory reference image';
-      imgWrap.classList.remove('hidden');
-    } else {
-      imgWrap.classList.add('hidden');
-      $('qImage').src = '';
-    }
 
     const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
     const optWrap = $('qOptions');
@@ -2239,7 +2236,7 @@ const MATOME_CLIPS = {};
 
     const isStudyMode = state.quizMode === 'study' && state.activeMode !== 'MOCK_50';
     const canCheck = !showFeedback && (isStudyMode || (rec.selected.length > 0 && (q.format !== 'multi2' || rec.selected.length === 2)));
-    $('checkBtn').classList.toggle('hidden', showFeedback || isDeferredMock);
+    $('checkBtn').classList.toggle('hidden', showFeedback || isDeferredMock || inBatch());
     $('checkBtn').disabled = !canCheck;
     $('checkBtn').style.opacity = canCheck ? '1' : '0.45';
     $('checkBtn').textContent = (rec.selected.length === 0 && isStudyMode)
@@ -2247,7 +2244,7 @@ const MATOME_CLIPS = {};
       : (q.format === 'multi2'
         ? `Show Answer (${rec.selected.length}/2)`
         : (q.format === 'multi_all' ? `Show Answer (${rec.selected.length} selected)` : 'Show Answer'));
-    $('clearAnsBtn').classList.toggle('hidden', !showFeedback || state.activeMode === 'MOCK_50');
+    $('clearAnsBtn').classList.toggle('hidden', inBatch() || !showFeedback || state.activeMode === 'MOCK_50');
 
     const expBox = $('qExplanation');
     if (showFeedback) {
@@ -2326,10 +2323,10 @@ const MATOME_CLIPS = {};
     const isDeferredMock = state.activeMode === 'MOCK_50' && !state.mockSubmitted;
     let sig = `${state.activeMode}|${state.activeSessionId || ''}|${state.queue.length}|`;
     state.queue.forEach(q => {
-      const rec = state.answers[q.id];
+      const rec = answersForView()[q.id];
       const showFb = rec && rec.checked && !isDeferredMock;
-      if (showFb) doneCount++;
-      sig += (showFb ? (rec.correct ? '1' : '2') : '0') + (state.flags[q.id] ? 'f' : '');
+      if (showFb || rec?.selected?.length) doneCount++;
+      sig += q.id + (rec?.selected?.length ? "s" : "") + (showFb ? (rec.correct ? '1' : '2') : '0') + (state.flags[q.id] ? 'f' : '');
     });
 
     if ($('sidebarProgressFrac')) $('sidebarProgressFrac').textContent = `${doneCount}/${state.queue.length}`;
@@ -2340,7 +2337,7 @@ const MATOME_CLIPS = {};
         const oldRow = pal.children[_palPrevIdx];
         oldRow.classList.remove('current');
         const oldDot = oldRow.querySelector('.amb-q-dot');
-        if (oldDot && oldDot.textContent === '●') oldDot.textContent = '';
+        if (oldDot && !answersForView()[state.queue[_palPrevIdx]?.id]?.selected?.length && oldDot.textContent === '●') oldDot.textContent = '';
       }
       if (state.currentIdx >= 0 && pal.children[state.currentIdx]) {
         const newRow = pal.children[state.currentIdx];
@@ -2359,7 +2356,7 @@ const MATOME_CLIPS = {};
     const rows = new Array(state.queue.length);
     for (let i = 0; i < state.queue.length; i++) {
       const q = state.queue[i];
-      const rec = state.answers[q.id];
+      const rec = answersForView()[q.id];
       const showFb = rec && rec.checked && !isDeferredMock;
       const isCur = i === state.currentIdx;
       let dotStyle = 'color:var(--muted-foreground);';
@@ -2367,11 +2364,11 @@ const MATOME_CLIPS = {};
       if (showFb) {
         if (rec.correct) { dotStyle = 'background:var(--success); color:#fff;'; dotChar = '✓'; }
         else { dotStyle = 'background:var(--error); color:#fff;'; dotChar = '✕'; }
-      } else if (state.flags[q.id]) {
-        dotStyle = 'color:var(--warning);'; dotChar = '⚑';
+      } else if (rec?.selected?.length) {
+        dotStyle = 'color:var(--primary);'; dotChar = '✓';
       }
       const rawPreview = String(q.prompt || '').replace(/\s+/g, ' ').trim();
-      const previewTxt = rawPreview.length > 24 ? rawPreview.slice(0, 24) + '...' : rawPreview;
+
       let hamHtml = '';
       if (typeof getQuestionHammers === 'function') {
         const h = getQuestionHammers(q);
@@ -2381,7 +2378,7 @@ const MATOME_CLIPS = {};
         }
         hamHtml = `<span class="amb-q-hammers" title="Difficulty: ${h}/5 hammers">${icons}</span>`;
       }
-      rows[i] = `<button type="button" class="amb-q-item${isCur ? ' current' : ''}" data-q-idx="${i}"><span class="amb-q-dot" style="${dotStyle}">${dotChar}</span><span class="font-mono text-[11px] shrink-0 w-5">${i + 1}</span><span class="amb-q-preview truncate flex-1 text-[11.5px]">${escapeHtml(previewTxt)}</span>${hamHtml}</button>`;
+      rows[i] = `<button type="button" class="amb-q-item${isCur ? ' current' : ''}" data-q-idx="${i}"><span class="amb-q-dot" style="${dotStyle}">${dotChar}</span><span class="font-mono text-[11px] shrink-0 w-5">${i + 1}</span><span class="amb-q-preview truncate flex-1 text-[11.5px]">${escapeHtml(rawPreview)}</span>${state.flags[q.id] ? '<span title="Flagged" aria-label="Flagged" style="color:var(--warning)">⚑</span>' : ''}${hamHtml}</button>`;
     }
     pal.innerHTML = rows.join('');
     if (!pal._delegated) {
@@ -2418,8 +2415,9 @@ const MATOME_CLIPS = {};
   function selectOption(idx) {
     const q = state.queue[state.currentIdx];
     if (!q) return;
-    const prev = state.answers[q.id] || { selected: [], checked: false, correct: false };
+    const prev = answersForView()[q.id] || { selected: [], checked: false, correct: false };
     const isDeferredMock = state.activeMode === 'MOCK_50' && !state.mockSubmitted;
+    if (inBatch() && state.batchSubmitted) return;
     if (prev.checked && !isDeferredMock) return;
 
     let sel = [...prev.selected];
@@ -2433,8 +2431,8 @@ const MATOME_CLIPS = {};
     } else {
       sel = [idx];
     }
-    state.answers[q.id] = { selected: sel, checked: false, correct: false };
-    saveState();
+    answersForView()[q.id] = { selected: sel, timeMs: (window.__qElapsedSec || 0) * 1000, checked: false, correct: false };
+    if (inBatch()) persistActiveSessionIdx(); else saveState();
     renderQuestion();
   }
 
@@ -2443,6 +2441,7 @@ const MATOME_CLIPS = {};
 
   function checkCurrentAnswer() {
     const q = state.queue[state.currentIdx];
+    if (inBatch()) return;
     if (!q) return;
     const isStudyMode = state.quizMode === 'study' && state.activeMode !== 'MOCK_50';
     let rec = state.answers[q.id];
@@ -2455,19 +2454,25 @@ const MATOME_CLIPS = {};
       if (!rec.selected.length) return;
       if (q.format === 'multi2' && rec.selected.length !== 2) return;
     }
-    const retryMeta = retriedInSession[q.id] || null;
+    recordGrade(q, rec);
+    saveState();
+    renderAll();
+  }
+
+  function recordGrade(q, rec, batchLog) {
+    const retryMeta = batchLog ? null : retriedInSession[q.id];
     rec.checked = true;
     rec.correct = rec.selected.length > 0 && arraysEqualSorted(rec.selected, q.answer);
     // AMBOSS Retry Rule: Wrong -> Retry -> Correct counts as "Correct using hints" (yellow); Wrong -> Retry -> Wrong stays 1 Incorrect (red).
-    rec.usedHint = !!(state.hintsUsed && state.hintsUsed[q.id]) || !!(retryMeta && (retryMeta.hadPriorWrong || retryMeta.hadPriorHint));
-    const elapsedMs = Math.max(2000, (window.__qElapsedSec || 0) * 1000);
+    rec.usedHint = !batchLog && !!(state.hintsUsed && state.hintsUsed[q.id]) || !!(retryMeta && (retryMeta.hadPriorWrong || retryMeta.hadPriorHint));
+    const elapsedMs = batchLog ? (rec.timeMs || 0) : Math.max(2000, (window.__qElapsedSec || 0) * 1000);
     rec.timeMs = elapsedMs;
     rec.ts = Date.now();
     rec.hammers = typeof getQuestionHammers === 'function' ? getQuestionHammers(q) : 2;
     rec.highYield = !!(q.isStarred || q.isPastExam);
     try {
-      const log = JSON.parse(localStorage.getItem('iuhw_analysis_log_v1') || '[]');
-      const curSessKey = (typeof activeSessionId === 'string' && activeSessionId) ? activeSessionId : pageAttemptSessionKey;
+      const log = batchLog || JSON.parse(localStorage.getItem('iuhw_analysis_log_v1') || '[]');
+      const curSessKey = state.activeSessionId || pageAttemptSessionKey;
       const entry = { qid: q.id, sessionKey: curSessKey, correct: rec.correct, usedHint: rec.usedHint, hammers: rec.hammers, highYield: rec.highYield, timeMs: elapsedMs, ts: rec.ts };
       let updatedInPlace = false;
       if (retryMeta) {
@@ -2480,13 +2485,35 @@ const MATOME_CLIPS = {};
         }
       }
       if (!updatedInPlace) log.push(entry);
-      localStorage.setItem('iuhw_analysis_log_v1', JSON.stringify(log.slice(-2000)));
+      if (!batchLog) localStorage.setItem('iuhw_analysis_log_v1', JSON.stringify(log.slice(-2000)));
     } catch(_) {}
-    saveState();
-    renderHeaderStats();
-    renderSidebar();
-    renderQuestion();
+
   }
+  function inBatch() {
+    return state.activeMode === 'SAVED_SESSION' && !!state.batchId && state.activeSessionId === state.batchId;
+  }
+  function answersForView() { return inBatch() ? state.batchAnswers : state.answers; }
+
+  $('submitAllBtn').addEventListener('click', () => {
+    if (!inBatch() || state.batchSubmitted) return;
+    const incomplete = state.queue.filter(q => {
+      const count = state.batchAnswers[q.id]?.selected.length || 0;
+      return count < (q.format === 'multi2' ? 2 : 1);
+    }).length;
+    if (!confirm('Submit all ' + state.queue.length + ' questions? ' + incomplete + ' incomplete. Answers will be locked.')) return;
+    let log = [];
+    try { log = JSON.parse(localStorage.getItem('iuhw_analysis_log_v1') || '[]'); } catch (_) {}
+    for (const q of state.queue) {
+      const rec = state.batchAnswers[q.id] ||= {selected: []};
+      recordGrade(q, rec, log);
+      state.answers[q.id] = {...rec};
+    }
+    state.batchSubmitted = true;
+    try { localStorage.setItem('iuhw_analysis_log_v1', JSON.stringify(log.slice(-2000))); } catch (_) {}
+    persistActiveSessionIdx();
+    saveState();
+    renderAll();
+  });
 
   function submitMockExam() {
     stopMockTimer();
@@ -2581,7 +2608,35 @@ const MATOME_CLIPS = {};
     renderQuestion();
   }
 
-  // ==================== EVENT WIRING ====================
+  const divider = $('navResize');
+  function resizeNav(width) {
+    const max = Math.max(224, Math.floor($('workspaceShell').clientWidth * 0.48));
+    const value = Math.max(224, Math.min(max, Math.round(width)));
+    $('sidebar').style.setProperty('--nav-width', value + 'px');
+    divider.setAttribute('aria-valuemin', 224);
+    divider.setAttribute('aria-valuemax', max);
+    divider.setAttribute('aria-valuenow', value);
+  }
+  function rememberWidth() {
+    localStorage.setItem('mqNavWidth', divider.getAttribute('aria-valuenow'));
+  }
+  const restoreWidth = () => resizeNav(Number(localStorage.getItem('mqNavWidth')) || 320);
+  restoreWidth();
+  window.addEventListener('resize', restoreWidth);
+  divider.onpointerdown = e => divider.setPointerCapture(e.pointerId);
+  divider.onpointermove = e => {
+    if (divider.hasPointerCapture(e.pointerId)) resizeNav(e.clientX - $('workspaceShell').getBoundingClientRect().left);
+  };
+  divider.onlostpointercapture = rememberWidth;
+  divider.ondblclick = () => { resizeNav(320); rememberWidth(); };
+  divider.onkeydown = e => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    resizeNav($('sidebar').offsetWidth + (e.key === 'ArrowRight' ? 16 : -16));
+    rememberWidth();
+  };
+
   $('mobileMenuBtn').addEventListener('click', openMobileSidebar);
   $('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
   $('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
@@ -2766,12 +2821,13 @@ const MATOME_CLIPS = {};
   });
   $('resetFilterBtn').addEventListener('click', () => { state.filter = 'all'; saveState(); rebuildQueue(false); renderAll(); });
   $('shuffleBtn').addEventListener('click', () => { state.queue = shuffleArray(state.queue); state.currentIdx = 0; renderQuestion(); });
-  $('modeToggleBtn').addEventListener('click', () => { state.quizMode = state.quizMode === 'study' ? 'exam' : 'study'; saveState(); renderBanner(); renderQuestion(); });
+  $('modeToggleBtn').addEventListener('click', () => { if (inBatch()) return; state.quizMode = state.quizMode === 'study' ? 'exam' : 'study'; saveState(); renderBanner(); renderQuestion(); });
 
   $('prevBtn').addEventListener('click', () => { if (state.currentIdx > 0) { state.currentIdx--; persistActiveSessionIdx(); saveState(); renderQuestion(); } });
   $('nextBtn').addEventListener('click', () => { if (state.currentIdx < state.queue.length - 1) { state.currentIdx++; persistActiveSessionIdx(); saveState(); renderQuestion(); } });
   $('checkBtn').addEventListener('click', checkCurrentAnswer);
   $('clearAnsBtn').addEventListener('click', () => {
+    if (inBatch()) return;
     const q = state.queue[state.currentIdx];
     if (!q) return;
     const prev = state.answers[q.id];
@@ -2801,7 +2857,7 @@ const MATOME_CLIPS = {};
     $('imgModalCaption').textContent = cap || '';
     $('imgModal').classList.remove('hidden');
   }
-  if ($('qImage')) $('qImage').addEventListener('click', () => openLightbox($('qImage').src, $('qImageCaption').textContent));
+
   if ($('qMainClipImg')) $('qMainClipImg').addEventListener('click', () => openLightbox($('qMainClipImg').src, $('qMainClipLabel').textContent));
   $('closeImgModal').addEventListener('click', () => $('imgModal').classList.add('hidden'));
   $('imgModal').addEventListener('click', () => $('imgModal').classList.add('hidden'));
@@ -2821,10 +2877,10 @@ const MATOME_CLIPS = {};
     } else if (e.key === 'f' || e.key === 'F') {
       $('flagBtn').click();
     } else if (e.key === 'Enter') {
-      const rec = state.answers[q.id];
+      const rec = answersForView()[q.id];
       const isDeferredMock = state.activeMode === 'MOCK_50' && !state.mockSubmitted;
       const showFb = rec && rec.checked && !isDeferredMock;
-      if (!showFb) checkCurrentAnswer();
+      if (!showFb && !inBatch() && !isDeferredMock) checkCurrentAnswer();
       else if (state.currentIdx < state.queue.length - 1) { state.currentIdx++; saveState(); renderQuestion(); }
     }
   });
@@ -2847,6 +2903,7 @@ const MATOME_CLIPS = {};
         const savedIdx = state.currentIdx;
         applySnapshot(saved, false);
         if (wasSess) {
+          if (state.batchId) state.quizMode = 'exam';
           state.activeMode = 'SAVED_SESSION';
           state.activeSessionId = savedSid;
           state.queue = savedQ;
@@ -2914,6 +2971,10 @@ const MATOME_CLIPS = {};
       const idx = list.findIndex(s => s && s.id === state.activeSessionId);
       if (idx >= 0) {
         const curQ = state.queue[state.currentIdx];
+        if (inBatch()) {
+          list[idx].batchAnswers = state.batchAnswers;
+          list[idx].batchSubmitted = state.batchSubmitted;
+        }
         list[idx].currentIdx = state.currentIdx || 0;
         if (curQ && curQ.id) list[idx].lastQId = curQ.id;
         list[idx].lastMode = state.activeMode || 'SAVED_SESSION';
@@ -2956,10 +3017,15 @@ const MATOME_CLIPS = {};
       const sess = list.find(s => s && s.id === sid);
       if (!sess || !Array.isArray(sess.qIds) || !sess.qIds.length) return false;
       state.activeSessionId = sid;
-      state.quizMode = sess.quizMode === 'exam' ? 'exam' : 'study';
-
+      state.quizMode = sess.quizMode === 'batch' ? 'exam' : sess.quizMode === 'exam' ? 'exam' : 'study';
+      state.filter = 'all';
+      sess.qIds = currentIds(sess.qIds);
+      sess.lastQId = currentId(sess.lastQId);
+      state.batchId = sess.quizMode === 'batch' ? sid : null;
+      state.batchAnswers = sess.batchAnswers || {};
+      state.batchSubmitted = !!sess.batchSubmitted;
       // If user last switched to a specific domain block inside this session, restore that exact domain & question!
-      if (sess.lastMode === 'domain' && sess.lastDomainId && DOMAINS.some(d => d.id === sess.lastDomainId)) {
+      if (!state.batchId && sess.lastMode === 'domain' && sess.lastDomainId && DOMAINS.some(d => d.id === sess.lastDomainId)) {
         await loadDomain(sess.lastDomainId);
         state.activeMode = 'domain';
         state.activeDomainId = sess.lastDomainId;
@@ -2981,6 +3047,7 @@ const MATOME_CLIPS = {};
       const pool = sess.qIds.map(id => qMap.get(id)).filter(Boolean);
       if (!pool.length) return false;
       state.activeMode = 'SAVED_SESSION';
+      state.sessionPool = pool;
       state.queue = pool;
       // Always prefer saved latest opened question (lastQId / currentIdx) when resuming via #session/<sid>
       let resolvedIdx = 0;
@@ -2996,10 +3063,10 @@ const MATOME_CLIPS = {};
       }
       state.currentIdx = Math.min(Math.max(0, resolvedIdx), pool.length - 1);
       if ($('activeTitle')) $('activeTitle').textContent = sess.title || `Custom Session (${pool.length} Qs)`;
-      if ($('activeStarredSummary')) $('activeStarredSummary').textContent = `${sess.quizMode === 'exam' ? 'Exam mode' : 'Study mode'} · ${pool.length} questions · Saved in Session History`;
+      if ($('activeStarredSummary')) $('activeStarredSummary').textContent = `${sess.quizMode === 'batch' ? 'Submit all' : sess.quizMode === 'exam' ? 'Exam mode' : 'Study mode'} · ${pool.length} questions · Saved in Session History`;
       renderAll();
       if ($('activeTitle')) $('activeTitle').textContent = sess.title || `Custom Session (${pool.length} Qs)`;
-      if ($('activeStarredSummary')) $('activeStarredSummary').textContent = `${sess.quizMode === 'exam' ? 'Exam mode' : 'Study mode'} · ${pool.length} questions · Saved in Session History`;
+      if ($('activeStarredSummary')) $('activeStarredSummary').textContent = `${sess.quizMode === 'batch' ? 'Submit all' : sess.quizMode === 'exam' ? 'Exam mode' : 'Study mode'} · ${pool.length} questions · Saved in Session History`;
       return true;
     }
 
@@ -3019,7 +3086,7 @@ const MATOME_CLIPS = {};
         if (cfg.status === 'missed' && !((r && r.checked && !r.correct) || state.flags[q.id])) return false;
         if (cfg.status === 'past' && !q.isPastExam) return false;
         if (cfg.status === 'starred' && !q.isStarred) return false;
-        if (cfg.status === 'img' && !q.imgKey) return false;
+
         return true;
       });
       if (cfg.shuffle) {
@@ -3041,7 +3108,7 @@ const MATOME_CLIPS = {};
       return true;
     }
 
-    const presetModes = ['PRED_ALL', 'PAST_ALL', 'IMG_ALL', 'STAR_ALL', 'MOCK_50', 'REVIEW_QUEUE'];
+    const presetModes = ['PRED_ALL', 'PAST_ALL', 'STAR_ALL', 'MOCK_50', 'REVIEW_QUEUE'];
     if (DOMAINS.some(d => d.id === key)) {
       state.activeMode = 'domain';
       state.activeDomainId = key;
@@ -3525,7 +3592,7 @@ const MATOME_CLIPS = {};
   // Expose active translated prompt so renderPromptWithHighlights NEVER resets back to English!
   window.__getActiveTranslatedPrompt = function (qId) {
     if (qLang === 'en') return null;
-    const cacheKey = `iuhw_tr_full_v3_${qId}_${qLang}`;
+    const cacheKey = `iuhw_tr_full_v4_${qId}_${qLang}`;
     let tr = trMemCache[cacheKey];
     if (!tr) {
       try { const s = localStorage.getItem(cacheKey); if (s) { tr = JSON.parse(s); trMemCache[cacheKey] = tr; } } catch(e) {}
@@ -3604,7 +3671,7 @@ const MATOME_CLIPS = {};
 
   const inflightTr = {};
   async function getUnifiedTranslation(q, langCode) {
-    const cacheKey = `iuhw_tr_full_v3_${q.id}_${langCode}`;
+    const cacheKey = `iuhw_tr_full_v4_${q.id}_${langCode}`;
     let tr = trMemCache[cacheKey];
     if (tr) return tr;
     try { const s = localStorage.getItem(cacheKey); if (s) { tr = JSON.parse(s); trMemCache[cacheKey] = tr; return tr; } } catch(e) {}
@@ -3648,7 +3715,7 @@ const MATOME_CLIPS = {};
       return;
     }
     const targetLang = qLang;
-    const cacheKey = `iuhw_tr_full_v3_${q.id}_${targetLang}`;
+    const cacheKey = `iuhw_tr_full_v4_${q.id}_${targetLang}`;
     if (!trMemCache[cacheKey]) {
       $('qPrompt').innerHTML = `<span class="text-[var(--muted-foreground)] italic">Translating question to ${escapeHtml(getLangName(targetLang))}...</span>`;
     }
@@ -3689,7 +3756,7 @@ const MATOME_CLIPS = {};
       return;
     }
     const targetLang = expLang;
-    const cacheKey = `iuhw_tr_full_v3_${q.id}_${targetLang}`;
+    const cacheKey = `iuhw_tr_full_v4_${q.id}_${targetLang}`;
     let hasCached = !!trMemCache[cacheKey];
     if (!hasCached) { try { hasCached = !!localStorage.getItem(cacheKey); } catch(e) {} }
     if (!hasCached) {
@@ -3794,7 +3861,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v38`);
+        const res = await fetch(`./rag/${domId}.json?v=v62`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -4446,7 +4513,7 @@ const MATOME_CLIPS = {};
         bankHits.map(b => `[Bank ${b.id} · ${b.topicTag || ''}]: ${b.coreTakeaway || b.explanation || ''}`).join('\n')
       : '';
 
-    const rec = q ? state.answers[q.id] : null;
+    const rec = q ? answersForView()[q.id] : null;
     const letters = ['A','B','C','D','E','F'];
     const optDetailsText = (q && Array.isArray(q.optionDetails))
       ? q.optionDetails.map((d, i) => `${letters[i]} (${q.answer.includes(i) ? 'CORRECT' : 'WRONG'}): ${d.why || ''}${d.ref ? ` [Ref: ${d.ref}]` : ''}`).join('\n')
@@ -4456,7 +4523,7 @@ const MATOME_CLIPS = {};
     if (q) {
       const targetTrLang = chatLang !== 'auto' ? chatLang : (expLang !== 'en' ? expLang : qLang);
       if (targetTrLang && targetTrLang !== 'en') {
-        const ck = `iuhw_tr_full_v3_${q.id}_${targetTrLang}`;
+        const ck = `iuhw_tr_full_v4_${q.id}_${targetTrLang}`;
         let cachedTr = trMemCache[ck];
         if (!cachedTr) { try { const s = localStorage.getItem(ck); if (s) cachedTr = JSON.parse(s); } catch(e) {} }
         if (cachedTr) {
@@ -4650,7 +4717,7 @@ const MATOME_CLIPS = {};
     else {
       const len = (q.prompt || '').length;
       if (len > 360) score += 1;
-      if (q.imgKey) score += 1;
+
       if (q.isStarred && len > 200) score = Math.min(5, score + 1);
       if (!q.isStarred && !q.isPastExam && len < 140) score = 1;
     }
@@ -4676,7 +4743,7 @@ const MATOME_CLIPS = {};
     $('qSearchInput').focus();
     $('qSearchInput').select();
     if (ALL_QUESTIONS.length < (window.DOMAIN_META ? window.DOMAIN_META.totalQuestions : 800)) {
-      $('qSearchResults').innerHTML = '<div class="p-4 text-center text-[var(--muted-foreground)]">Loading all 906 questions for instant search...</div>';
+      $('qSearchResults').innerHTML = '<div class="p-4 text-center text-[var(--muted-foreground)]">Loading all 808 questions for instant search...</div>';
       await loadAllDomains();
     }
     renderQbankSearch($('qSearchInput').value);
@@ -4903,7 +4970,7 @@ STRICT RULES:
     const btn = $('hintToggleBtn');
     const box = $('qHintBox');
     if (!btn || !box || !q) return;
-    const isStudy = state.quizMode === 'study' && state.activeMode !== 'MOCK_50';
+    const isStudy = !inBatch() && state.quizMode === 'study' && state.activeMode !== 'MOCK_50';
     btn.classList.toggle('hidden', !isStudy);
     if ($('keyInfoBtn')) $('keyInfoBtn').classList.toggle('hidden', !isStudy);
     const tipShown = !!(state.tipShown && state.tipShown[q.id]);
