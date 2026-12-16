@@ -19,9 +19,12 @@ const fs=require('node:fs'), path=require('node:path'),assert=require('node:asse
   });
   assert.equal(new Set(ids).size,ids.length);
   assert(ids.length>=50);
-  await p.evaluate(qIds=>localStorage.iuhw_sessions_v1=JSON.stringify([{id:'test',qIds,quizMode:'batch'}]),ids.slice(0,50));
+  await p.evaluate(qIds=>localStorage.iuhw_sessions_v1=JSON.stringify([{id:'test',qIds,quizMode:'batch'}]),['L11-S01','L17-Q01','L21-S01','L04-Q17',...ids.filter(id=>id!=='L04-Q17').slice(0,49)]);
   await p.goto('https://mq.test/infectious-diseases-quiz.html#session/test');
   await p.waitForSelector('.opt-btn');
+  assert.equal(await p.locator('#pickMatomeFiles,#matomeFiles,a[href*="public-clean"]').count(),0);
+  assert.match(await p.innerText('#qCounter'),/\/ 50$/);
+  assert(await p.isVisible('#localMatomeBtn'));
   await p.click('#flagBtn');
   await p.keyboard.press('2');
   assert(!await p.isVisible('#qExplanation'));

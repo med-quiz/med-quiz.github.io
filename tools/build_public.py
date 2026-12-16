@@ -10,9 +10,8 @@ def read(path):
 def dump(obj):
     return json.dumps(obj,ensure_ascii=False,separators=(',',':'))
 
-cards = json.loads(read('public-clean/cards.js').split('=',1)[1].strip().rstrip(';'))
+cards = json.loads(read('tools/review-questions.json'))
 manifest = json.loads(read('pdfs/manifest.json'))
-additions = json.JSONDecoder().raw_decode(read('course.js').split('const courseAdditions = ')[1])[0]
 # Local summary pagination is independent of original lecture slide numbers.
 local = {1:6,2:4,3:4,4:1,5:7,7:4,8:1,13:6,14:9,15:1,18:3,19:5,20:4,
          27:1,30:5,31:3,32:4,35:1,38:5,39:1,40:2,41:3,43:3,44:6}
@@ -69,43 +68,35 @@ def make(n,page,slides,prompt,a,b,c,reason,serial=1,feedback=None):
     return dict(id=f'{lid}-C{serial:02}',prompt=prompt,options=opts,answer=[order.index(0)],
         explanation=reason,coreTakeaway=reason,format='single',isPastExam=False,isStarred=False,
         source='Course review',studyRef=manifest[lid]['title'],slideRef=f'{n}:{slides}',
-        topicTag=manifest[lid]['title'],readerPages={lid:[page]} if page else {},publicReader=lid,
+        topicTag=manifest[lid]['title'],readerPages={lid:[page]} if page else {},
         optionDetails=[dict(why=('Correct.' if i==0 else feedback[i-1])) for i in order])
-for key,slides,title,prompt,a,b,c,_,reason in cards:
+for key,slides,title,prompt,a,b,c,reason in cards:
     n=int(key)
-    lid=f'L{n:02}'
-    if lid in additions and n not in [4,7,14]:
-        q=dict(additions[lid],id=lid+'-C01')
-    else:
-        q=make(n,local.get(n),slides,prompt,a,b,c,reason)
-    bank[lid]=[q]
-for n in [4,7,14]:
-    lid=f'L{n:02}'
-    bank[lid].append(dict(additions[lid],id=lid+'-C02'))
+    bank[f'L{n:02}']=[make(n,local.get(n),slides,prompt,a,b,c,reason)]
+additions = json.JSONDecoder().raw_decode(read('course.js').split('const courseAdditions = ')[1])[0]
+for lid,q in additions.items():
+    group=bank.setdefault(lid,[])
+    group.append(dict(q,id=f'{lid}-C{len(group)+1:02}'))
 for row,feedback in zip(supplements,other_wrong,strict=True):
     lid=f'L{row[0]:02}'
-    bank[lid].append(make(*row,serial=len(bank[lid])+1,feedback=feedback))
+    bank.setdefault(lid,[]).append(make(*row,serial=len(bank[lid])+1,feedback=feedback))
 ids=[q['id'] for group in bank.values() for q in group]
-assert len(ids)==len(set(ids))==50 and len(bank)==40
+assert len(ids)==len(set(ids))==48
 assert all(0<p<=manifest[lid]['count'] for group in bank.values() for q in group for lid,pp in q['readerPages'].items() for p in pp)
 meta={'domains':{},'totalQuestions':len(ids)}
 with ZipFile(root.parent/'Med-Quiz-Hybrid.zip','w',ZIP_DEFLATED) as out:
-    for path in ['index.html','account.html','question-ids.js','zk-auth.js','quiz-markdown.js','favicon.svg','pdfs/manifest.json',
-                 'public-clean/index.html','public-clean/study.js','public-clean/cards.js',
-                 'public-clean/assets/cdc-4803.jpg','public-clean/assets/cdc-14923.jpg']:
+    for path in ['index.html','account.html','question-ids.js','zk-auth.js','quiz-markdown.js','favicon.svg','pdfs/manifest.json']:
         if path == 'index.html':
-            out.writestr(path, read(path).replace('821','50').replace('id="slideScope"', 'id="slideScope" style="display:none"'))
+            out.writestr(path, read(path).replace('818',str(len(ids))).replace('id="slideScope"', 'id="slideScope" style="display:none"'))
         else:
             out.write(root/path,path)
-    for lid in bank:
-        path=f'public-clean/pdfs/{lid}.pdf'
-        out.write(root/path,path)
     # Read block IDs and ordering only. Build new content and retrieval data from scratch.
     for domain in ['overview','bacterial','parasitic','viral','fungal','syndrome','stewardship']:
         blocks=[]
         notes=[]
         for old in json.loads(read('data/'+domain+'.json')):
             lid=old['id']
+            if lid not in bank: continue
             title=manifest[lid]['title']
             blocks.append(dict(id=lid,num=old['num'],shortTitle=title,title=title,questions=bank[lid],
                                starredSummary='',examWeight='',pastExamCount=0))
@@ -113,8 +104,11 @@ with ZipFile(root.parent/'Med-Quiz-Hybrid.zip','w',ZIP_DEFLATED) as out:
         meta['domains'][domain]=sum(len(block['questions']) for block in blocks)
         out.writestr('data/'+domain+'.json',dump(blocks))
         out.writestr('rag/'+domain+'.json',dump(notes))
-    assert sum(meta['domains'].values())==50
-    out.writestr('course.js','const courseIds = new Set('+dump(ids)+');\nfunction courseQuestions(block) { return block.questions.filter(q => courseIds.has(q.id)); }\n')
+    assert sum(meta['domains'].values())==len(ids)
+    course=re.sub(r'const courseIds = new Set\(.*?\);','const courseIds = new Set('+dump(ids)+');',read('course.js'))
+    # The review questions already belong to their domain files.
+    course=re.sub(r'const courseAdditions = .*?;\n\nfunction courseQuestions', 'const courseAdditions = {};\n\nfunction courseQuestions',course,flags=re.S)
+    out.writestr('course.js',course)
     quiz=re.sub(r'window\.(DOMAIN|COURSE)_META = .*?;',lambda m:'window.'+m[1]+'_META = '+dump(meta)+';',read('infectious-diseases-quiz.html'))
     out.writestr('infectious-diseases-quiz.html',quiz)
-    out.writestr('README.txt','Educational review only. No medical advice or institutional endorsement. Serve via HTTPS. Local PDFs stay on the current device. Public guides are condensed study aids. No original exam questions are included. See public-clean/index.html for offline study and CDC credits.')
+    out.writestr('README.txt','Educational review only. No medical advice or institutional endorsement. Serve via HTTPS. Local PDFs stay on the current device. No original exam questions are included.')

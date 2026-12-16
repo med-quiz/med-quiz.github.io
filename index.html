@@ -592,7 +592,7 @@
   @media (max-width: 560px) { .theme-lbl { display: none; } main { padding-top: 24px; } }
 </style>
 <script src="./question-ids.js?v=68"></script>
-<script src="./course.js?v=66"></script>
+<script src="./course.js?v=71"></script>
 <script src="./quiz-markdown.js?v=63"></script>
 <style>
 .ai-msg-bot,.ai-bubble-bot { min-width:0; overflow-wrap:anywhere; white-space:normal; }
@@ -713,7 +713,6 @@
       <div id="aiPromoStrip" class="ai-promo-strip">
         <div>
           <strong id="aiPromoTitle">Switch to AI Mode Learning for tailored answers</strong>
-          <span id="aiPromoSub">Explore study guides for 40 lectures.</span>
         </div>
         <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </div>
@@ -921,7 +920,7 @@
                       <input id="sbYear1Chk" type="checkbox" checked style="accent-color:var(--accent-teal); cursor:pointer;" />
                       <button type="button" class="sb-tree-toggle" data-tree-toggle="sbYear1Body"><span>▾</span><span style="color:var(--fg);">1年</span></button>
                     </span>
-                    <span id="sbYear1Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">821 Qs</span>
+                    <span id="sbYear1Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">818 Qs</span>
                   </div>
                   <div id="sbYear1Body" class="sb-tree-body">
                     <!-- 10期 inside 1年 -->
@@ -931,7 +930,7 @@
                           <input id="sbCohort10Chk" type="checkbox" checked style="accent-color:var(--accent-teal); cursor:pointer;" />
                           <button type="button" class="sb-tree-toggle" data-tree-toggle="sbCohort10Body"><span>▾</span><span style="color:var(--fg);">10期</span></button>
                         </span>
-                        <span id="sbCohort10Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">821 Qs</span>
+                        <span id="sbCohort10Count" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">818 Qs</span>
                       </div>
                       <div id="sbCohort10Body" class="sb-tree-body" style="background:var(--surface);">
                         <!-- Infectious Diseases inside 10期 (with 7 collapsible study blocks!) -->
@@ -941,7 +940,7 @@
                               <input id="sbIdCourseChk" type="checkbox" checked style="accent-color:var(--accent-teal); cursor:pointer;" />
                               <button type="button" class="sb-tree-toggle" data-tree-toggle="sbIdCourseBody"><span>▾</span><span style="color:var(--fg);">Infectious Diseases (感染症 · 7 Blocks)</span></button>
                             </span>
-                            <span id="sbIdCourseCount" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700; flex-shrink:0;">821 Qs</span>
+                            <span id="sbIdCourseCount" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-teal); font-weight:700; flex-shrink:0;">818 Qs</span>
                           </div>
                           <div id="sbIdCourseBody" class="sb-tree-body" style="padding:6px 8px 8px 12px;">
                             <div id="sbCohortLectureList" class="sb-lec-list" style="margin-top:0; max-height:300px;"></div>
@@ -967,7 +966,7 @@
           </div>
           <div class="sb-acc open" data-acc="disciplines">
             <button type="button" class="sb-acc-btn">
-              <span>Disciplines <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(Lecture review · 821 Qs)</span></span>
+              <span>Disciplines <span style="font-weight:600; color:var(--accent-teal); font-size:0.74rem;">(Lecture review · 818 Qs)</span></span>
               <span class="sb-plus">−</span>
             </button>
             <div class="sb-acc-body">
@@ -1021,7 +1020,7 @@
           </div>
 
           <div class="sb-count-card">
-            <div id="sbMatchCount" class="sb-count-num">821</div>
+            <div id="sbMatchCount" class="sb-count-num">818</div>
             <div class="sb-count-lbl">Matching lecture questions</div>
           </div>
 
@@ -1033,7 +1032,7 @@
               <button type="button" class="sb-chip on" data-sb-lim="40">40</button>
               <button type="button" class="sb-chip" data-sb-lim="50">50</button>
               <button type="button" class="sb-chip" data-sb-lim="0">All</button>
-              <input id="sbCustomLimit" type="number" min="1" max="821" value="40" class="sb-num-input" title="Enter any custom question count" />
+              <input id="sbCustomLimit" type="number" min="1" max="818" value="40" class="sb-num-input" title="Enter any custom question count" />
             </div>
           </div>
 
@@ -1102,7 +1101,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v70';
+const QUIZ_VER = 'v71';
 
 const HUB_I18N = {
   en: {
@@ -1112,7 +1111,6 @@ const HUB_I18N = {
     searchPh: 'Search your sessions...',
     aiPh: 'Ask AI Mode Learning about any infectious disease, pathogen, or drug...',
     promoTitle: 'Switch to AI Mode Learning for tailored answers',
-    promoSub: 'Explore study guides for 40 lectures.',
     startStudy: 'Start studying for', continueStudy: 'Continue your study for',
     noSessMsg: 'Reach your study goal by creating a question session.',
     createSess: 'Create a question session',
@@ -1126,7 +1124,6 @@ const HUB_I18N = {
     searchPh: 'Tìm phiên luyện đề của bạn...',
     aiPh: 'Hỏi AI Mode về vi sinh, bệnh truyền nhiễm, phác đồ hoặc cơ chế...',
     promoTitle: 'Chuyển sang AI Mode để hỏi đáp y khoa trực tiếp',
-    promoSub: 'Ôn tập với ghi chú của 40 bài.',
     startStudy: 'Bắt đầu ôn tập cho', continueStudy: 'Tiếp tục ôn tập cho',
     noSessMsg: 'Đạt mục tiêu học tập bằng cách tạo một phiên luyện đề mới.',
     createSess: 'Tạo phiên luyện đề',
@@ -1140,7 +1137,6 @@ const HUB_I18N = {
     searchPh: 'セッションを検索...',
     aiPh: '感染症・微生物・抗菌薬について AI Mode に質問...',
     promoTitle: 'AI Mode に切り替えて講義ベースの解説を取得',
-    promoSub: '40講義の復習ノートを参照します。',
     startStudy: '学習を始める:', continueStudy: '学習を続ける:',
     noSessMsg: '問題セッションを作成して学習目標を達成しましょう。',
     createSess: '問題セッションを作成',
@@ -1154,7 +1150,6 @@ const HUB_I18N = {
     searchPh: '세션 검색...',
     aiPh: '감염병, 미생물, 항생제에 대해 AI Mode에게 질문하세요...',
     promoTitle: 'AI Mode로 전환해 맞춤형 의학 해설 받기',
-    promoSub: '40개 강의와 요약 PDF를 기반으로 정확하게 답변합니다.',
     startStudy: '학습 시작:', continueStudy: '학습 계속하기:',
     noSessMsg: '문제 세션을 만들어 학습 목표를 달성하세요.',
     createSess: '문제 세션 만들기',
@@ -1168,7 +1163,6 @@ const HUB_I18N = {
     searchPh: '搜索你的练习会话...',
     aiPh: '向 AI Mode 提问感染病、微生物或抗菌药物...',
     promoTitle: '切换到 AI Mode 获取精准医学解答',
-    promoSub: '基于40节讲义与总结PDF提供高质量解析。',
     startStudy: '开始备考', continueStudy: '继续备考',
     noSessMsg: '创建一个题库练习会话以开始学习。',
     createSess: '创建题库会话',
@@ -1182,7 +1176,6 @@ const HUB_I18N = {
     searchPh: 'ຄົ້ນຫາຊຸດຝຶກຫັດຂອງທ່ານ...',
     aiPh: 'ຖາມ AI Mode ກ່ຽວກັບພະຍາດຕິດເຊື້ອ ຫຼື ຈຸລະຊີບ...',
     promoTitle: 'ປ່ຽນໄປ AI Mode ເພື່ອຖາມຄຳຖາມການແພດ',
-    promoSub: 'ອີງຕາມ 40 ບົດຮຽນ ແລະ ເອກະສານສະຫຼຸບ PDF.',
     startStudy: 'ເລີ່ມຮຽນສຳລັບ', continueStudy: 'ສືບຕໍ່ຮຽນສຳລັບ',
     noSessMsg: 'ສ້າງຊຸດຄຳຖາມໃໝ່ເພື່ອເລີ່ມຝຶກຫັດ.',
     createSess: 'ສ້າງຊຸດຄຳຖາມ',
@@ -1536,7 +1529,7 @@ const SB_BLOCKS = [
       if (zkS && zkS.token) headers['Authorization'] = 'Bearer ' + zkS.token;
     } catch (_) {}
     const budget = effort === 'high' ? 4096 : (effort === 'med' ? 1024 : 0);
-    const ragBlock = ragContext ? `\n\nSTUDY GUIDE NOTES (not original lecture slides, cite only the supplied guide titles):\n${ragContext}` : '';
+    const ragBlock = ragContext ? `\n\nCOURSE NOTES (cite only the supplied titles):\n${ragContext}` : '';
     const payload = JSON.stringify({
       mode: 'tutor', effort: effort || 'low', cacheKey: cacheKey || '',
       body: {
@@ -2200,6 +2193,9 @@ const SB_BLOCKS = [
 
   // 7. Session History Persistence + 3-Segment Donut (Items 2, 3, 4, 6)
   let showAllOv = false, showAllQb = false;
+  function hasSessionQuestions(s) {
+    return !Array.isArray(s.qIds) || sessionQuestionIds(s.qIds).length > 0;
+  }
   function loadSessions() {
     try { const arr = JSON.parse(localStorage.getItem(SESSIONS_KEY) || '[]'); return Array.isArray(arr) ? arr : []; } catch(_) { return []; }
   }
@@ -2232,8 +2228,8 @@ const SB_BLOCKS = [
     const visible = filtered.slice(0, 5);
 
     mountEl.innerHTML = `<div class="sess-list">` + visible.map(s => {
-      const qIds = Array.isArray(s.qIds) ? currentIds(s.qIds) : [];
-      const tot = qIds.length || s.count || 0;
+      const qIds = Array.isArray(s.qIds) ? sessionQuestionIds(s.qIds) : [];
+      const tot = Array.isArray(s.qIds) ? qIds.length : (s.count || 0);
       let done = 0, cPure = 0, cHint = 0, wrong = 0;
       qIds.forEach(qid => {
         const a = s.quizMode === 'batch' ? s.batchAnswers?.[qid] : globalAns[qid];
@@ -2318,9 +2314,8 @@ const SB_BLOCKS = [
   function renderSessionsAndDonut() {
     const t = HUB_I18N[curLang] || HUB_I18N.en;
     document.getElementById('aiPromoTitle').textContent = t.promoTitle;
-    document.getElementById('aiPromoSub').textContent = t.promoSub;
 
-    const sessions = loadSessions();
+    const sessions = loadSessions().filter(hasSessionQuestions);
     let globalAns = {}, globalHints = {};
     let liveDone = 0, liveCorrectPure = 0, liveCorrectHint = 0, liveWrong = 0;
     try {
@@ -2401,7 +2396,7 @@ const SB_BLOCKS = [
   const SH_PER_PAGE = 10;
   function renderFullSessionHistory() {
     const t = HUB_I18N[curLang] || HUB_I18N.en;
-    const allSessions = loadSessions();
+    const allSessions = loadSessions().filter(hasSessionQuestions);
     const sessions = qbSearchFilter ? allSessions.filter(s => matchesSessionQuery(s, qbSearchFilter)) : allSessions;
     const shPill = document.getElementById('shFilterPill');
     const shTxt = document.getElementById('shFilterText');
@@ -2443,8 +2438,8 @@ const SB_BLOCKS = [
     groups.forEach((arr, dateLbl) => {
       html += `<div class="sh-date-sep">${esc(dateLbl)}</div><div class="sess-list">`;
       arr.forEach(s => {
-        const qIds = Array.isArray(s.qIds) ? currentIds(s.qIds) : [];
-        const tot = qIds.length || s.count || 0;
+        const qIds = Array.isArray(s.qIds) ? sessionQuestionIds(s.qIds) : [];
+        const tot = Array.isArray(s.qIds) ? qIds.length : (s.count || 0);
         let done = 0, cPure = 0, cHint = 0, wrong = 0;
         qIds.forEach(qid => {
           const a = s.quizMode === 'batch' ? s.batchAnswers?.[qid] : globalAns[qid];
@@ -3002,6 +2997,6 @@ const SB_BLOCKS = [
   renderSessionsAndDonut();
 })();
 </script>
-<script src="./zk-auth.js?v=v70"></script>
+<script src="./zk-auth.js?v=v71"></script>
 </body>
 </html>

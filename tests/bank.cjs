@@ -66,16 +66,22 @@ for (const [domain, count] of Object.entries(course.domains)) {
     for (const [key, pages] of Object.entries(q.readerPages)) {
       assert(pages.every(p => p > 0 && p <= manifest[key].count), q.id);
     }
-    if (q.publicReader) assert(fs.existsSync('public-clean/pdfs/' + q.publicReader + '.pdf'));
+    assert(!q.publicReader && !/study guides?/i.test(JSON.stringify(q)), q.id);
   }
 }
 assert.equal(active.size, course.totalQuestions);
 const legacy = [...bank.values()].filter(q => q.isPastExam);
 assert.equal(legacy.length, 208);
-assert(legacy.every(q => active.has(q.id)));
+const withdrawn = vm.runInNewContext(read('course.js') + '\nwithdrawnIds');
+assert.deepEqual([...withdrawn].sort(),['L11-S01','L17-Q01','L21-S01']);
+assert([...withdrawn].every(id => !active.has(id)));
+assert(legacy.every(q => active.has(q.id) === !withdrawn.has(q.id)));
+assert.equal(legacy.filter(q=>active.has(q.id)).length,207);
+assert(!active.has('L11-S01') && active.has('L04-Q17'));
+assert.doesNotMatch(html + read('index.html'), /public-clean|pickMatomeFiles|matomeFiles|study guides?|\+ PDF/i);
 assert(active.has('L11-P07') && active.has('L11-P03'));
 assert.doesNotMatch(html + read('index.html'), /qSourceBadge|data-preset="PAST_ALL"|data-sb-status="past"|Past Exams/i);
-console.log(active.size, 'active questions, including', legacy.length, 'retained without source labels');
+console.log(active.size, 'active questions, including', legacy.filter(q=>active.has(q.id)).length, 'retained without source labels');
 
 const getBlock = vm.runInNewContext(read('question-ids.js') + '\nquestionBlock');
 for (const domain of Object.keys(course.domains)) {
