@@ -4,7 +4,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="shortcut icon" href="/favicon.svg" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MED-QUIZ · Zero-Knowledge Account</title>
+<title>MED-QUIZ · Account</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
@@ -294,6 +294,34 @@
         </div>
       </div>
 
+      <div class="field" style="margin-top:4px;">
+        <button id="cpToggleBtn" type="button" class="btn-sec" style="width:100%;">Change Password</button>
+      </div>
+      <form id="cpForm" autocomplete="off" style="display:none; margin-bottom:10px; padding:13px; border:1px solid var(--border-strong); border-radius:12px; background:var(--surface);">
+        <div id="tCpWarn" class="hint" style="margin-bottom:10px; font-size:0.74rem; color:var(--muted);"></div>
+        <div class="field">
+          <label id="tCpUidLbl" for="cpUid">User ID</label>
+          <input id="cpUid" class="inp" type="text" minlength="3" maxlength="48" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label id="tCurPwLbl" for="cpOldPw">Current Password</label>
+          <input id="cpOldPw" class="inp" type="password" minlength="8" maxlength="128" required autocomplete="current-password" />
+        </div>
+        <div class="field">
+          <label id="tNewPwLbl" for="cpNewPw">New Password</label>
+          <input id="cpNewPw" class="inp" type="password" minlength="8" maxlength="128" required autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label id="tNewPwConfirmLbl" for="cpNewPw2">Confirm New Password</label>
+          <input id="cpNewPw2" class="inp" type="password" minlength="8" maxlength="128" required autocomplete="new-password" />
+        </div>
+        <div id="cpErr" class="msg-err"></div>
+        <div style="display:flex; gap:8px;">
+          <button id="cpSubmitBtn" type="submit" class="btn-pri" style="flex:1;">Change Password</button>
+          <button id="cpCancelBtn" type="button" class="btn-sec">Cancel</button>
+        </div>
+      </form>
+
       <div id="profMsg" class="msg-ok"></div>
       <div style="display:flex; flex-direction:column; gap:8px; margin-top:6px;">
         <button id="profSaveBtn" type="button" class="btn-pri">Save &amp; Sync Now</button>
@@ -308,7 +336,7 @@
 
 <footer>MED-QUIZ · Zero-Knowledge End-to-End Encrypted Cloud Sync · For medical education &amp; exam study only (not clinical medical advice)</footer>
 
-<script src="./zk-auth.js?v=v46"></script>
+<script src="./zk-auth.js?v=v61"></script>
 <script>
 (function () {
   const LANG_KEY = 'med_quiz_ui_lang_v1';
@@ -335,6 +363,7 @@
       goHome: 'Return to Homepage', signOut: 'Sign Out',
       errUid: 'User ID must be at least 3 characters.',
       errPw: 'Password must be at least 8 characters.',
+      cpTitle: 'Change Password', cpUidLbl: 'User ID', curPwLbl: 'Current Password', newPwLbl: 'New Password', newPwConfirmLbl: 'Confirm New Password', cpBtn: 'Change Password', cpBusy: 'Re-encrypting your vault...', cpOk: 'Password changed! Your data was re-encrypted with the new password.', errSamePw: 'New password must be different from the current password.', cpWarn: 'Your data is re-encrypted on this device. Remember your new password: it cannot be recovered.', cpHide: 'Cancel',
       errDevReg: 'This device has already registered an account. Please switch to Sign In.'
     },
     vi: {
@@ -357,6 +386,7 @@
       goHome: 'Về Trang chủ', signOut: 'Đăng xuất',
       errUid: 'User ID phải có ít nhất 3 ký tự.',
       errPw: 'Mật khẩu phải có ít nhất 8 ký tự.',
+      cpTitle: 'Đổi mật khẩu', cpUidLbl: 'User ID', curPwLbl: 'Mật khẩu hiện tại', newPwLbl: 'Mật khẩu mới', newPwConfirmLbl: 'Xác nhận mật khẩu mới', cpBtn: 'Đổi mật khẩu', cpBusy: 'Đang mã hóa lại dữ liệu...', cpOk: 'Đã đổi mật khẩu! Dữ liệu đã được mã hóa lại bằng mật khẩu mới.', errSamePw: 'Mật khẩu mới phải khác mật khẩu hiện tại.', cpWarn: 'Dữ liệu được mã hóa lại ngay trên máy bạn. Hãy nhớ mật khẩu mới: không thể khôi phục nếu quên.', cpHide: 'Hủy',
       errDevReg: 'Thiết bị này đã đăng ký tài khoản rồi. Vui lòng chuyển sang tab Đăng nhập.'
     },
     ja: {
@@ -379,6 +409,7 @@
       goHome: 'ホームへ戻る', signOut: 'ログアウト',
       errUid: 'ユーザーIDは3文字以上で入力してください。',
       errPw: 'パスワードは8文字以上で入力してください。',
+      cpTitle: 'パスワード変更', cpUidLbl: 'ユーザーID', curPwLbl: '現在のパスワード', newPwLbl: '新しいパスワード', newPwConfirmLbl: '新しいパスワード (確認)', cpBtn: 'パスワードを変更', cpBusy: 'データを再暗号化中...', cpOk: 'パスワードを変更しました。データは新しいパスワードで再暗号化されました。', errSamePw: '新しいパスワードは現在のものと異なる必要があります。', cpWarn: 'データはこの端末上で再暗号化されます。新しいパスワードは復元できないため必ず控えてください。', cpHide: 'キャンセル',
       errDevReg: 'この端末では既にアカウント登録済みです。ログインをご利用ください。'
     },
     ko: {
@@ -401,6 +432,7 @@
       goHome: '홈으로 돌아가기', signOut: '로그아웃',
       errUid: '사용자 ID는 3자 이상이어야 합니다.',
       errPw: '비밀번호는 최소 8자 이상이어야 합니다.',
+      cpTitle: '비밀번호 변경', cpUidLbl: '사용자 ID', curPwLbl: '현재 비밀번호', newPwLbl: '새 비밀번호', newPwConfirmLbl: '새 비밀번호 확인', cpBtn: '비밀번호 변경', cpBusy: '데이터 재암호화 중...', cpOk: '비밀번호가 변경되었습니다! 데이터가 새 비밀번호로 재암호화되었습니다.', errSamePw: '새 비밀번호는 현재 비밀번호와 달라야 합니다.', cpWarn: '데이터는 이 기기에서 재암호화됩니다. 새 비밀번호는 복구할 수 없으니 꼭 기억하세요.', cpHide: '취소',
       errDevReg: '이 기기에는 이미 계정이 등록되어 있습니다. 로그인해 주세요.'
     },
     'zh-CN': {
@@ -423,6 +455,7 @@
       goHome: '返回首页', signOut: '退出登录',
       errUid: '用户 ID 至少需要 3 个字符。',
       errPw: '密码至少需要 8 个字符。',
+      cpTitle: '修改密码', cpUidLbl: '用户 ID', curPwLbl: '当前密码', newPwLbl: '新密码', newPwConfirmLbl: '确认新密码', cpBtn: '修改密码', cpBusy: '正在重新加密数据...', cpOk: '密码已修改！数据已使用新密码重新加密。', errSamePw: '新密码不能与当前密码相同。', cpWarn: '数据将在本设备上重新加密。请牢记新密码：忘记后无法找回。', cpHide: '取消',
       errDevReg: '此设备已注册过账户，请切换到登录。'
     },
     lo: {
@@ -445,6 +478,7 @@
       goHome: 'ກັບໄປໜ້າຫຼັກ', signOut: 'ອອກຈາກລະບົບ',
       errUid: 'User ID ຕ້ອງມີຢ່າງໜ້ອຍ 3 ຕົວອັກສອນ.',
       errPw: 'ລະຫັດຜ່ານຕ້ອງມີຢ່າງໜ້ອຍ 8 ຕົວອັກສອນ.',
+      cpTitle: 'ປ່ຽນລະຫັດຜ່ານ', cpUidLbl: 'User ID', curPwLbl: 'ລະຫັດຜ່ານປັດຈຸບັນ', newPwLbl: 'ລະຫັດຜ່ານໃໝ່', newPwConfirmLbl: 'ຢືນຢັນລະຫັດຜ່ານໃໝ່', cpBtn: 'ປ່ຽນລະຫັດຜ່ານ', cpBusy: 'ກຳລັງເຂົ້າລະຫັດຂໍ້ມູນຄືນໃໝ່...', cpOk: 'ປ່ຽນລະຫັດຜ່ານສຳເລັດ! ຂໍ້ມູນຖືກເຂົ້າລະຫັດໃໝ່ແລ້ວ.', errSamePw: 'ລະຫັດຜ່ານໃໝ່ຕ້ອງແຕກຕ່າງຈາກລະຫັດເກົ່າ.', cpWarn: 'ຂໍ້ມູນຖືກເຂົ້າລະຫັດໃໝ່ໃນເຄື່ອງນີ້. ກະລຸນາຈື່ລະຫັດຜ່ານໃໝ່ໃຫ້ດີ.', cpHide: 'ຍົກເລີກ',
       errDevReg: 'ອຸປະກອນນີ້ໄດ້ລົງທະບຽນບັນຊີແລ້ວ. ກະລຸນາເຂົ້າສູ່ລະບົບ.'
     }
   };
@@ -508,6 +542,14 @@
     document.getElementById('profSaveBtn').textContent = t.saveSync;
     document.getElementById('profGoHomeBtn').textContent = t.goHome;
     document.getElementById('signOutBtn').textContent = t.signOut;
+    document.getElementById('cpToggleBtn').textContent = t.cpTitle;
+    document.getElementById('tCpWarn').textContent = t.cpWarn;
+    document.getElementById('tCpUidLbl').textContent = t.cpUidLbl;
+    document.getElementById('tCurPwLbl').textContent = t.curPwLbl;
+    document.getElementById('tNewPwLbl').textContent = t.newPwLbl;
+    document.getElementById('tNewPwConfirmLbl').textContent = t.newPwConfirmLbl;
+    document.getElementById('cpSubmitBtn').textContent = t.cpBtn;
+    document.getElementById('cpCancelBtn').textContent = t.cpHide;
     document.getElementById('authSubmitBtn').textContent = mode === 'register' ? t.btnReg : t.btnLogin;
   }
 
@@ -657,7 +699,81 @@
     renderView();
   });
 
+  function resetCpForm() {
+    document.getElementById('cpForm').reset();
+    document.getElementById('cpErr').textContent = '';
+  }
+  document.getElementById('cpToggleBtn').addEventListener('click', () => {
+    const f = document.getElementById('cpForm');
+    const open = f.style.display === 'none';
+    f.style.display = open ? 'block' : 'none';
+    if (open) { resetCpForm(); document.getElementById('profMsg').textContent = ''; document.getElementById('cpUid').focus(); }
+  });
+  document.getElementById('cpCancelBtn').addEventListener('click', () => {
+    resetCpForm();
+    document.getElementById('cpForm').style.display = 'none';
+  });
+
+  document.getElementById('cpForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const t = I18N[curLang];
+    const errEl = document.getElementById('cpErr');
+    const btn = document.getElementById('cpSubmitBtn');
+    errEl.textContent = '';
+    const uid = document.getElementById('cpUid').value.trim();
+    const oldPw = document.getElementById('cpOldPw').value;
+    const newPw = document.getElementById('cpNewPw').value;
+    const newPw2 = document.getElementById('cpNewPw2').value;
+    if (uid.length < 3) { errEl.textContent = t.errUid; return; }
+    if (oldPw.length < 8 || newPw.length < 8) { errEl.textContent = t.errPw; return; }
+    if (newPw !== newPw2) { errEl.textContent = t.errPwMismatch; return; }
+    if (newPw === oldPw) { errEl.textContent = t.errSamePw; return; }
+
+    btn.disabled = true;
+    btn.textContent = t.cpBusy;
+    try {
+      // 1. Flush any pending local changes to the cloud under the old key.
+      await ZK.pushEncryptedVaultNow();
+      // 2. Verify old credentials and fetch the authoritative encrypted vault.
+      const oldK = await ZK.deriveZkKeys(uid, oldPw);
+      const loginRes = await fetch(ZK.PROXY_BASE + '/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uidHash: oldK.uidHash, authKey: oldK.authKey })
+      });
+      const login = await loginRes.json().catch(() => ({}));
+      if (!loginRes.ok) throw new Error(login.error || ('HTTP ' + loginRes.status));
+      // 3. Decrypt with the old key, re-encrypt with the key derived from the new password.
+      let vault = null;
+      if (login.vaultIv && login.vaultCt) vault = await ZK.decryptVault(login.vaultIv, login.vaultCt, oldK.encKey);
+      const sess = ZK.loadZkSession() || {};
+      if (!vault) vault = ZK.collectLocalVaultPayload(sess.profile);
+      vault.updatedAt = Date.now();
+      const newK = await ZK.deriveZkKeys(uid, newPw);
+      const { vaultIv, vaultCt } = await ZK.encryptVault(vault, newK.encKey);
+      // 4. Atomic server-side swap of credentials + vault.
+      const res = await fetch(ZK.PROXY_BASE + '/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uidHash: oldK.uidHash, oldAuthKey: oldK.authKey, newAuthKey: newK.authKey, vaultIv, vaultCt })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      // 5. Switch this device to the new key + fresh token.
+      ZK.saveZkSession({ token: data.token, encJwk: newK.encJwk, profile: vault.profile || sess.profile || {}, lastSyncedAt: data.updatedAt || Date.now() });
+      resetCpForm();
+      document.getElementById('cpForm').style.display = 'none';
+      document.getElementById('profMsg').textContent = t.cpOk;
+    } catch (err) {
+      errEl.textContent = err.message || String(err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = t.cpBtn;
+    }
+  });
+
   function renderView() {
+    resetCpForm(); document.getElementById('cpForm').style.display = 'none';
     const sess = ZK.loadZkSession();
     const outV = document.getElementById('signedOutView');
     const inV = document.getElementById('signedInView');
