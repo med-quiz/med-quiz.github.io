@@ -4679,7 +4679,7 @@ const MATOME_CLIPS = {};
       const btn = $('toggleAllExpBtn');
       const isShowing = btn.dataset.expanded === '1';
       document.querySelectorAll('#qOptions .amb-opt-exp').forEach(el => el.classList.toggle('hidden', isShowing));
-      qCoreTakeawayBox.classList.toggle('hidden', isShowing);
+      $('qCoreTakeawayBox').classList.toggle('hidden', isShowing);
       btn.dataset.expanded = isShowing ? '0' : '1';
       btn.textContent = isShowing ? 'Show All Explanations' : 'Hide All Explanations';
     });
