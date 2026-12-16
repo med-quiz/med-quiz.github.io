@@ -69,6 +69,13 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
   await a.evaluate(()=>localStorage.setItem('iuhw_sessions_v1',JSON.stringify(JSON.parse(localStorage.iuhw_sessions_v1).filter(x=>x.id==='two'))));
   await sync(a);await sync(c);
   assert.equal(await c.evaluate(()=>JSON.parse(localStorage.iuhw_sessions_v1).length),1);
+  for(const [p,ts] of [[a,300],[c,100]])await p.evaluate(ts=>{
+    const data=JSON.parse(localStorage.iuhw_id_quiz_progress_v3);
+    data.answers.A={checked:true,selected:[1],ts};
+    localStorage.setItem('iuhw_id_quiz_progress_v3',JSON.stringify(data));
+  },ts);
+  await sync(a);await sync(c);
+  assert.equal(await c.evaluate(()=>JSON.parse(localStorage.iuhw_id_quiz_progress_v3).answers.A.ts),300);
   await a.reload();
   await a.evaluate(()=>{
     for(const [id,v] of Object.entries({cpUid:'fixture',cpOldPw:'fixture-one',cpNewPw:'fixture-two',cpNewPw2:'fixture-two'}))document.getElementById(id).value=v;

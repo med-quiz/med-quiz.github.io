@@ -170,7 +170,10 @@
     applying=true;
     try {
       for (const [field,key] of Object.entries({progress:'iuhw_id_quiz_progress_v3',sessions:'iuhw_sessions_v1',aiChats:'iuhw_ai_chats_v1',analysis:'iuhw_analysis_log_v1'})) {
-        if(vault[field]==null) localStorage.removeItem(key);
+        if(field==='progress' && vault.progress==null) {
+          // Explicit empty state prevents recovery of a previous user's IndexedDB backup.
+          localStorage.setItem(key,JSON.stringify({v:3,answers:{},flags:{}}));
+        } else if(vault[field]==null) localStorage.removeItem(key);
         else localStorage.setItem(key,JSON.stringify(vault[field]));
       }
       if (vault.theme) {
@@ -242,7 +245,10 @@
         .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
     }
     if (typeof local === 'object' && typeof remote === 'object' && !Array.isArray(local) && !Array.isArray(remote)) {
-      if ('selected' in local && 'selected' in remote) return remote.checked && !local.checked ? remote : local;
+      if ('selected' in local && 'selected' in remote) {
+        if (!!remote.checked !== !!local.checked) return remote.checked ? remote : local;
+        return (remote.ts || 0) > (local.ts || 0) ? remote : local;
+      }
       const entries=[];
       for (const k of new Set([...Object.keys(remote),...Object.keys(local)])) {
         const val = merge(base?.[k],local[k],remote[k],k);

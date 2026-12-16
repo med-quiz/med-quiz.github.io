@@ -1222,7 +1222,7 @@ const MATOME_CLIPS = {};
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v68');
+      const res = await fetch('./pdfs/manifest.json?v=v69');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1238,7 +1238,7 @@ const MATOME_CLIPS = {};
       LOADED_DOMAINS[domId] = true;
       return;
     }
-    const cacheKey = `med_quiz_dom_v68_${domId}`;
+    const cacheKey = `med_quiz_dom_v69_${domId}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -1248,7 +1248,7 @@ const MATOME_CLIPS = {};
       }
     } catch (_) {}
     try {
-      const res = await fetch(`./data/${domId}.json?v=v68`);
+      const res = await fetch(`./data/${domId}.json?v=v69`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const rawTxt = await res.text();
       const blocksArr = JSON.parse(rawTxt);
@@ -1352,14 +1352,20 @@ const MATOME_CLIPS = {};
   const $ = id => document.getElementById(id);
 
   window.addEventListener('mq:synced', ({detail}) => {
-    if (!detail.progress) return;
-    const p=detail.progress;
+    const p=detail.progress || {};
+    const selectedId=state.queue[state.currentIdx]?.id;
+    state.shuffleOrders=p.shuffleOrders || {};
     state.answers=currentAnswers(p.answers);
     state.flags=currentFlags(p.flags);
     state.highlights=p.highlights || {};
     state.eliminated=p.eliminated || {};
     state.hintsUsed=p.hintsUsed || {};
     const session=detail.sessions?.find(x=>x.id===state.activeSessionId);
+    const order=state.shuffleOrders[orderKey()];
+    if (order || (session && state.activeMode==='SAVED_SESSION')) {
+      state.queue=ordered(state.queue,order?.ids || session.qIds);
+      state.currentIdx=Math.max(0,state.queue.findIndex(q=>q.id===selectedId));
+    }
     if (session && inBatch()) {
       state.batchSubmitted=!!session.batchSubmitted;
       state.batchAnswers=session.batchAnswers || {};
@@ -1403,6 +1409,10 @@ const MATOME_CLIPS = {};
             checked: !!r.checked,
             correct: !!r.correct,
             migrated: !!r.migrated,
+            ts: Number(r.ts) || 0,
+            timeMs: Number(r.timeMs) || 0,
+            hammers: Number(r.hammers) || 0,
+            highYield: !!r.highYield,
             usedHint: !!r.usedHint
           };
           if (merge && nextAnswers[k] && nextAnswers[k].checked && !clean.checked) return;
@@ -3799,7 +3809,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v68`);
+        const res = await fetch(`./rag/${domId}.json?v=v69`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -5015,6 +5025,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v68"></script>
+<script src="./zk-auth.js?v=v69"></script>
 </body>
 </html>
