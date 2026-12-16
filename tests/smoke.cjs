@@ -31,6 +31,23 @@ const fs=require('node:fs'), path=require('node:path'),assert=require('node:asse
   await p.waitForSelector('#batchScore');
   assert.equal(await p.getAttribute('#flagBtn','aria-pressed'),'true');
   assert.match(await p.innerText('#batchScore'),/\/50/);
+  const toggle = p.locator('#toggleAllExpBtn');
+  const core = p.locator('#qCoreTakeawayBox');
+  const visibleReasons = p.locator('#qOptions .amb-opt-exp:visible');
+  await toggle.click();
+  assert(await core.isVisible());
+  assert(await visibleReasons.count() > 0);
+  await toggle.click();
+  assert(await core.isHidden());
+  assert.equal(await visibleReasons.count(), 0);
+  assert(await p.isVisible('#qVerdict'));
+  await toggle.click();
+  assert(await core.isVisible());
+  assert(await visibleReasons.count() > 0);
+  await toggle.click();
+  await p.click('#nextBtn');
+  assert(await core.isVisible());
+  assert.equal(await toggle.innerText().then(s => s.toLowerCase()), 'show all explanations');
   await p.locator('#navResize').press('ArrowRight');
   assert.equal(await p.evaluate(()=>localStorage.mqNavWidth),'336');
   for(const width of [320,390,768]){
