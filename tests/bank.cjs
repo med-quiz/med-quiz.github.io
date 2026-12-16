@@ -76,3 +76,16 @@ assert(legacy.every(q => active.has(q.id)));
 assert(active.has('L11-P07') && active.has('L11-P03'));
 assert.doesNotMatch(html + read('index.html'), /qSourceBadge|data-preset="PAST_ALL"|data-sb-status="past"|Past Exams/i);
 console.log(active.size, 'active questions, including', legacy.length, 'retained without source labels');
+
+const getBlock = vm.runInNewContext(read('question-ids.js') + '\nquestionBlock');
+for (const domain of Object.keys(course.domains)) {
+  for (const block of JSON.parse(read('data/' + domain + '.json'))) {
+    for (const q of selectCourse(block)) assert.equal(getBlock(q.id),block.id,q.id);
+  }
+}
+for (const id of ['L14-Q14','L14-Q15']) assert.equal(getBlock(id),'L39');
+assert.equal(getBlock('L30-Q24'),'L18');
+assert(!bank.get('L35-P09').options.some(x=>x.includes('(')));
+const mr=bank.get('L31-Q15');
+assert.equal(mr.options[mr.answer[0]],'2 months');
+assert.match(mr.prompt,/Japan/);

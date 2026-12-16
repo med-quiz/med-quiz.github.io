@@ -158,6 +158,7 @@
       progress,
       sessions,
       aiChats,
+      analysis: JSON.parse(localStorage.getItem('iuhw_analysis_log_v1') || '[]'),
       theme: localStorage.getItem('med_quiz_theme_v1') || null,
       lang: localStorage.getItem('med_quiz_ui_lang_v1') || null,
       updatedAt: Date.now()
@@ -166,15 +167,11 @@
 
   function applyVaultToLocal(vault) {
     if (!vault || typeof vault !== 'object') return;
+    applying=true;
     try {
-      if (vault.progress && typeof vault.progress === 'object') {
-        localStorage.setItem('iuhw_id_quiz_progress_v3', JSON.stringify(vault.progress));
-      }
-      if (Array.isArray(vault.sessions)) {
-        localStorage.setItem('iuhw_sessions_v1', JSON.stringify(vault.sessions));
-      }
-      if (Array.isArray(vault.aiChats)) {
-        localStorage.setItem('iuhw_ai_chats_v1', JSON.stringify(vault.aiChats));
+      for (const [field,key] of Object.entries({progress:'iuhw_id_quiz_progress_v3',sessions:'iuhw_sessions_v1',aiChats:'iuhw_ai_chats_v1',analysis:'iuhw_analysis_log_v1'})) {
+        if(vault[field]==null) localStorage.removeItem(key);
+        else localStorage.setItem(key,JSON.stringify(vault[field]));
       }
       if (vault.theme) {
         localStorage.setItem('med_quiz_theme_v1', vault.theme);
@@ -184,7 +181,7 @@
       if (vault.lang) {
         localStorage.setItem('med_quiz_ui_lang_v1', vault.lang);
       }
-    } catch (_) {}
+    } finally { applying=false; }
   }
 
   function compressAvatarFile(file) {
@@ -212,64 +209,163 @@
     });
   }
 
-  let syncTimer = null;
-  let isSyncing = false;
-
-  async function pushEncryptedVaultNow(explicitProfile) {
-    const sess = loadZkSession();
-    if (!sess || !sess.token || !sess.encJwk) return { ok: false, reason: 'not_signed_in' };
-    if (isSyncing) return { ok: false, reason: 'busy' };
-    isSyncing = true;
+  const BASE = 'mq_sync_base_v2';
+  const WATCH_KEYS = new Set(['iuhw_id_quiz_progress_v3','iuhw_sessions_v1','iuhw_ai_chats_v1','iuhw_analysis_log_v1']);
+  let applying = false, queue = Promise.resolve(), syncTimer;
+  const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+  const current = token => token && loadZkSession()?.token === token;
+  function baseline(uid) {
     try {
-      const encKey = await importEncKey(sess.encJwk);
-      const profile = explicitProfile || sess.profile || { displayName: '', avatarDataUrl: '', avatarColor: AVATAR_COLORS[1] };
-      const payload = collectLocalVaultPayload(profile);
-      const { vaultIv, vaultCt } = await encryptVault(payload, encKey);
-      const res = await fetch(PROXY_BASE + '/sync', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + sess.token
-        },
-        body: JSON.stringify({ vaultIv, vaultCt })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (res.status === 401) {
-          saveZkSession(null);
-          renderNavAccountBtn();
-        }
-        throw new Error(data.error || ('HTTP ' + res.status));
+      const b = JSON.parse(localStorage.getItem(BASE));
+      if (b?.uid === uid) return b.payload;
+    } catch {}
+  }
+  function remember(uid, payload) {
+    localStorage.setItem(BASE, JSON.stringify({uid, payload}));
+  }
+  // Replay only local changes since the last shared snapshot, including deletions.
+  function merge(base, local, remote, field='') {
+    // A submitted batch cannot be reopened by a late draft from another device.
+    if (remote?.batchSubmitted && !local?.batchSubmitted && local) return remote;
+    if (local?.batchSubmitted && !remote?.batchSubmitted && remote) return local;
+    if (same(local, base)) return remote;
+    if (same(remote, base) || same(local,remote)) return local;
+    if (local === undefined || local === null) return base == null ? remote : local;
+    if (remote === undefined || remote === null) return local;
+    if (field === 'analysis' && Array.isArray(local) && Array.isArray(remote)) {
+      const byAttempt = new Map([...remote,...local].map(a=>[a.qid+'@'+a.ts,a]));
+      return [...byAttempt.values()].sort((a,b)=>a.ts-b.ts).slice(-2000);
+    }
+    if (['sessions','aiChats'].includes(field) && Array.isArray(local) && Array.isArray(remote)) {
+      const keyed = list => Object.fromEntries((list || []).map(x=>[x.id,x]));
+      return Object.values(merge(keyed(base),keyed(local),keyed(remote)))
+        .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    }
+    if (typeof local === 'object' && typeof remote === 'object' && !Array.isArray(local) && !Array.isArray(remote)) {
+      if ('selected' in local && 'selected' in remote) return remote.checked && !local.checked ? remote : local;
+      const entries=[];
+      for (const k of new Set([...Object.keys(remote),...Object.keys(local)])) {
+        const val = merge(base?.[k],local[k],remote[k],k);
+        if (val !== undefined) entries.push([k,val]);
       }
-      sess.profile = profile;
-      sess.lastSyncedAt = data.updatedAt || Date.now();
-      saveZkSession(sess);
-      renderNavAccountBtn();
-      return { ok: true, updatedAt: sess.lastSyncedAt };
-    } catch (e) {
-      return { ok: false, error: e.message || String(e) };
-    } finally {
-      isSyncing = false;
+      return Object.fromEntries(entries);
+    }
+    return local;
+  }
+  function acceptLogin(uid, remote) {
+    const base=baseline(uid);
+    const payload=base ? merge(base,collectLocalVaultPayload(base.profile),remote) : remote;
+    payload.profile=remote.profile;
+    remember(uid,remote);
+    applyVaultToLocal(payload);
+    return payload;
+  }
+  function expire(token) {
+    if (!current(token)) return;
+    const uid=token.split('.')[0];
+    // Old clients did not keep a merge base. Preserve edits for the same user only.
+    if (!baseline(uid)) {
+      try { remember(uid,{}); } catch {}
+    }
+    saveZkSession(null);
+    renderNavAccountBtn();
+    const link=document.getElementById('zkAccountNavBtn');
+    if (link) link.textContent='Sign in again';
+    window.dispatchEvent(new Event('mq:expired'));
+  }
+  async function sync(token, explicitProfile) {
+    try {
+      const sess = loadZkSession();
+      if (!token || sess?.token !== token) return {ok:false,error:'Please sign in again.'};
+      const uid=token.split('.')[0];
+      const encKey=await importEncKey(sess.encJwk);
+      const headers={Authorization:'Bearer '+token};
+      for(let retry=0;retry<3;retry++) {
+        const res=await fetch(PROXY_BASE+'/sync',{headers,cache:'no-store',signal:AbortSignal.timeout(15000)});
+        if(res.status===401) expire(token);
+        if(!res.ok) throw Error('Sync failed ('+res.status+')');
+        const data=await res.json();
+        let remote;
+        try {
+          remote=await decryptVault(data.vaultIv,data.vaultCt,encKey);
+        } catch {
+          expire(token);
+          throw Error('Sign in again with the current password.');
+        }
+        if(!current(token)) throw Error('Session changed');
+        if(!remote && (data.vaultIv || data.vaultCt)) throw Error('Incomplete cloud data');
+        const base=baseline(uid);
+        const local=collectLocalVaultPayload(sess.profile);
+        const merged=merge(base,local,remote || {});
+        merged.profile=explicitProfile || remote?.profile || local.profile;
+        merged.updatedAt=remote?.updatedAt;
+        let version=data.updatedAt;
+        if(!same(merged,remote)) {
+          merged.updatedAt=Date.now();
+          const cipher=await encryptVault(merged,encKey);
+          if(!current(token)) throw Error('Session changed');
+          const put=await fetch(PROXY_BASE+'/sync',{method:'PUT',headers:{...headers,'Content-Type':'application/json'},
+            body:JSON.stringify({...cipher,baseVersion:version}),signal:AbortSignal.timeout(15000)});
+          if(put.status===409) continue;
+          if(put.status===401) expire(token);
+          const result=await put.json();
+          if(!put.ok) throw Error(result.error || 'Sync failed');
+          version=result.updatedAt;
+        }
+        if(!current(token)) throw Error('Session changed');
+        const latest=collectLocalVaultPayload(sess.profile);
+        const effective=merge(local,latest,merged);
+        remember(uid,merged);
+        if(!same(effective.progress,latest.progress) || !same(effective.sessions,latest.sessions) ||
+           !same(effective.aiChats,latest.aiChats) || !same(effective.analysis,latest.analysis)) {
+          applyVaultToLocal(effective);
+          window.dispatchEvent(new CustomEvent('mq:synced',{detail:effective}));
+        }
+        saveZkSession({...sess,profile:merged.profile,lastSyncedAt:version});
+        renderNavAccountBtn();
+        return {ok:true,updatedAt:version};
+      }
+      throw Error('Sync conflict. Retry shortly.');
+    } catch(e) {
+      return {ok:false,error:e.message};
     }
   }
-
-  function scheduleAutoSync() {
-    const sess = loadZkSession();
-    if (!sess || !sess.token) return;
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(() => { pushEncryptedVaultNow(); }, 2500);
-  }
-
-  const WATCH_KEYS = new Set(['iuhw_id_quiz_progress_v3', 'iuhw_sessions_v1', 'iuhw_ai_chats_v1']);
-  try {
-    const origSetItem = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (k, v) {
-      origSetItem.apply(this, arguments);
-      if (this === window.localStorage && WATCH_KEYS.has(k)) {
-        scheduleAutoSync();
-      }
+  function pushEncryptedVaultNow(profile) {
+    const token=loadZkSession()?.token;
+    const run=async()=>{
+      if (!current(token)) return {ok:false,error:'Please sign in again.'};
+      window.dispatchEvent(new CustomEvent('mq:status',{detail:{pending:true}}));
+      const result=await sync(token,profile);
+      if(current(token)) window.dispatchEvent(new CustomEvent('mq:status',{detail:result}));
+      return result;
     };
-  } catch (_) {}
+    queue=queue.catch(()=>{}).then(()=>navigator.locks ? navigator.locks.request('mq-sync',run) : run());
+    return queue;
+  }
+  function scheduleAutoSync() {
+    if(applying || !loadZkSession()?.token) return;
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(()=>pushEncryptedVaultNow(),850);
+  }
+  for(const method of ['setItem','removeItem']) {
+    const original=Storage.prototype[method];
+    Storage.prototype[method]=function(key,...args) {
+      original.call(this,key,...args);
+      if(this===localStorage && WATCH_KEYS.has(key)) scheduleAutoSync();
+    };
+  }
+  window.addEventListener('online', scheduleAutoSync);
+  window.addEventListener('storage',e=>{
+    if(e.key===ZK_STATE_KEY && JSON.parse(e.oldValue || 'null')?.token !== loadZkSession()?.token) {
+      // Do not let an open quiz tab save another user's progress after switching accounts.
+      location.reload();
+    }
+  });
+  document.addEventListener('visibilitychange',()=> {
+    if(document.hidden) {clearTimeout(syncTimer);pushEncryptedVaultNow();}
+    else scheduleAutoSync();
+  });
+  setInterval(()=>{if(!document.hidden && loadZkSession()?.token) pushEncryptedVaultNow();},45000);
 
   function injectNavStyles() {
     if (document.getElementById('zkAuthNavStyles')) return;
@@ -330,7 +426,7 @@
     const a = document.createElement('a');
     a.id = 'zkAccountNavBtn';
     a.className = 'zk-nav-btn';
-    a.href = './account.html?v=v46';
+    a.href = './account.html?v=v68';
     target.parentNode.insertBefore(a, target.nextSibling);
     renderNavAccountBtn();
 
@@ -341,32 +437,10 @@
     });
   }
 
-  async function pullCloudIfNewerOnBoot() {
-    const sess = loadZkSession();
-    if (!sess || !sess.token || !sess.encJwk) return;
-    try {
-      const res = await fetch(PROXY_BASE + '/sync', { headers: { 'Authorization': 'Bearer ' + sess.token } });
-      if (res.status === 401) { saveZkSession(null); renderNavAccountBtn(); return; }
-      if (!res.ok) return;
-      const data = await res.json().catch(() => ({}));
-      if (data.updatedAt && data.updatedAt > (sess.lastSyncedAt || 0) && data.vaultIv && data.vaultCt) {
-        const encKey = await importEncKey(sess.encJwk);
-        const vault = await decryptVault(data.vaultIv, data.vaultCt, encKey);
-        if (vault) {
-          applyVaultToLocal(vault);
-          if (vault.profile) sess.profile = vault.profile;
-          sess.lastSyncedAt = data.updatedAt;
-          saveZkSession(sess);
-          renderNavAccountBtn();
-        }
-      }
-    } catch (_) {}
-  }
-
   function init() {
     injectNavStyles();
     mountNavButton();
-    pullCloudIfNewerOnBoot();
+    if(loadZkSession()?.token) pushEncryptedVaultNow();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -388,7 +462,7 @@
     applyVaultToLocal,
     compressAvatarFile,
     pushEncryptedVaultNow,
-    scheduleAutoSync,
+    scheduleAutoSync, acceptLogin, remember,
     renderAvatarHtml
   };
 })();

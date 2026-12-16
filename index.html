@@ -591,7 +591,7 @@
   @media (max-width: 820px) { .dash-grid, .sb-body { grid-template-columns: 1fr; } .sb-left { border-right: none; border-bottom: 1px solid var(--border); } }
   @media (max-width: 560px) { .theme-lbl { display: none; } main { padding-top: 24px; } }
 </style>
-<script src="./question-ids.js?v=66"></script>
+<script src="./question-ids.js?v=68"></script>
 <script src="./course.js?v=66"></script>
 <script src="./quiz-markdown.js?v=63"></script>
 <style>
@@ -601,6 +601,30 @@
 .ai-table th,.ai-table td { padding:6px 9px; border:1px solid var(--border); text-align:left; min-width:85px; }
 .ai-table th { background:var(--card); }
 .ai-msg-bot pre,.ai-bubble-bot pre { white-space:pre-wrap; }
+
+  @media(max-width:900px){
+    .top-nav-inner {padding:4px 10px;gap:4px}
+    .brand-group,.header-actions,.top-tabs {min-width:0;flex-wrap:wrap;gap:5px}
+    .header-actions {max-width:100%;padding:4px 0;justify-content:space-between}
+    .theme-btn,.nav-btn,.top-tab,.sb-chip,.sb-acc-btn {min-height:42px}
+    .theme-btn {min-width:38px}
+    .sb-left,.sb-right,.sb-acc,.sb-body {min-width:0;max-width:100%}
+    .sb-body {grid-template-columns:minmax(0,1fr)}
+    .sb-left,.sb-right,.sb-head {padding:12px}
+    .sb-head,.sb-chk-row {flex-wrap:wrap}
+    .sb-right {position:static}
+    .sb-left,.sb-right {overflow-wrap:anywhere}
+    input,select,textarea {font-size:16px!important;min-width:0;max-width:100%}
+    .nav-shell,.nav-shell.scrolled {position:static;padding:0}
+    .nav-shell.scrolled .top-nav {border-radius:0}
+  }
+  @media(max-width:560px){
+    .brand-group,.header-actions {width:100%;justify-content:space-between}
+    .brand-title {display:none}
+    .top-tab {padding:6px 8px}
+    .nav-select-wrap {max-width:46vw}
+    .sb-lec-list {max-height:45dvh}
+  }
 </style>
 </head>
 <body>
@@ -1078,7 +1102,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v67';
+const QUIZ_VER = 'v68';
 
 const HUB_I18N = {
   en: {
@@ -2288,6 +2312,9 @@ const SB_BLOCKS = [
     });
   }
 
+  window.addEventListener('mq:synced', () => {
+    renderSessionsAndDonut(); renderFullSessionHistory(); renderAnalysisPage(); updateSbCount();
+  });
   function renderSessionsAndDonut() {
     const t = HUB_I18N[curLang] || HUB_I18N.en;
     document.getElementById('aiPromoTitle').textContent = t.promoTitle;
@@ -2670,7 +2697,7 @@ const SB_BLOCKS = [
     ];
     document.getElementById('anDomMount').innerHTML = DOM_META.map(dm => {
       const bSet = new Set(dm.blocks);
-      const dRecs = rangedRecs.filter(r => bSet.has((r.qid || '').split('-')[0]));
+      const dRecs = rangedRecs.filter(r => bSet.has(questionBlock(r.qid)));
       const dc = dRecs.filter(r => r.correct && !r.usedHint).length;
       const dh = dRecs.filter(r => r.correct && r.usedHint).length;
       const dw = dRecs.filter(r => !r.correct).length;
@@ -2900,13 +2927,16 @@ const SB_BLOCKS = [
   document.getElementById('sbStartBtn').addEventListener('click', () => {
     let pool = getMatchingPool();
     if (!pool.length) return;
+    const beforeShuffle=pool.map(q=>q.id);
     if (document.getElementById('sbShuffleChk').checked) {
       for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     }
     if (sbLimit > 0 && pool.length > sbLimit) pool = pool.slice(0, sbLimit);
     const sid = 'sess_' + Date.now().toString(36);
     const title = (document.getElementById('sbTitleInput').value || '').trim() || `Custom session (${pool.length} Qs)`;
+    const chosen = new Set(pool.map(q=>q.id));
     const sessionObj = {
+      originalIds: document.getElementById('sbShuffleChk').checked ? beforeShuffle.filter(id=>chosen.has(id)) : undefined,
       id: sid,
       title,
       createdAt: Date.now(),
@@ -2972,6 +3002,6 @@ const SB_BLOCKS = [
   renderSessionsAndDonut();
 })();
 </script>
-<script src="./zk-auth.js?v=v46"></script>
+<script src="./zk-auth.js?v=v68"></script>
 </body>
 </html>

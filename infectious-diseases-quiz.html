@@ -431,7 +431,7 @@
     #ambossFabAi { bottom:calc(10px + env(safe-area-inset-bottom)); right:10px; }
   }
 </style>
-<script src="./question-ids.js?v=66"></script>
+<script src="./question-ids.js?v=68"></script>
 <script src="./course.js?v=66"></script>
 <script src="./quiz-markdown.js?v=63"></script>
 <style>
@@ -441,6 +441,22 @@
 .ai-table th,.ai-table td { padding:6px 9px; border:1px solid var(--border); text-align:left; min-width:85px; }
 .ai-table th { background:var(--card); }
 .ai-msg-bot pre,.ai-bubble-bot pre { white-space:pre-wrap; }
+
+  @media(max-width:1023px), (pointer:coarse){
+    #mainArea {padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+    #questionContainer button,.quiz-tools button,.quiz-tools a,#mobileMenuBtn,#closeSidebarBtn,.pdf-reader-bar button {min-height:42px}
+    #questionContainer select,.quiz-tools select,textarea,input[type="search"] {font-size:16px;max-width:100%}
+    .quiz-tools {display:flex;overflow-x:auto;max-width:100%;touch-action:pan-x pan-y}
+    .pdf-reader-bar {flex-wrap:wrap}
+    .pdf-reader-body canvas {max-width:100%;height:auto!important}
+    .pdf-prev,.pdf-next {min-width:42px}
+    #ambossFabAi {bottom:calc(10px + env(safe-area-inset-bottom))}
+    #navResize {min-width:16px}
+  }
+  @media(max-height:500px) and (orientation:landscape){
+    #app > header {position:static}
+    #aiChatDrawer {height:100dvh}
+  }
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -936,8 +952,8 @@ const QUIZ_BANKS = [];
 
 
 window.__DATA_MODE = 'split';
-window.DOMAIN_META = {"domains":{"bacterial":184,"fungal":43,"overview":52,"parasitic":69,"stewardship":117,"syndrome":182,"viral":160},"totalQuestions":807};
-window.COURSE_META = {"domains":{"bacterial":189,"fungal":44,"overview":52,"parasitic":68,"stewardship":120,"syndrome":187,"viral":161},"totalQuestions":821};
+window.DOMAIN_META = {"domains":{"bacterial":183,"fungal":45,"overview":51,"parasitic":69,"stewardship":123,"syndrome":182,"viral":154},"totalQuestions":807};
+window.COURSE_META = {"domains":{"bacterial":188,"fungal":46,"overview":51,"parasitic":68,"stewardship":126,"syndrome":187,"viral":155},"totalQuestions":821};
 const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = {};
 
@@ -1206,7 +1222,7 @@ const MATOME_CLIPS = {};
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v67');
+      const res = await fetch('./pdfs/manifest.json?v=v68');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1222,7 +1238,7 @@ const MATOME_CLIPS = {};
       LOADED_DOMAINS[domId] = true;
       return;
     }
-    const cacheKey = `med_quiz_dom_v67_${domId}`;
+    const cacheKey = `med_quiz_dom_v68_${domId}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -1232,7 +1248,7 @@ const MATOME_CLIPS = {};
       }
     } catch (_) {}
     try {
-      const res = await fetch(`./data/${domId}.json?v=v67`);
+      const res = await fetch(`./data/${domId}.json?v=v68`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const rawTxt = await res.text();
       const blocksArr = JSON.parse(rawTxt);
@@ -1248,7 +1264,7 @@ const MATOME_CLIPS = {};
   async function loadDomainsForQIds(qIds) {
     const neededBlocks = new Set();
     (qIds || []).forEach(id => {
-      const blk = String(id || '').split('-')[0];
+      const blk = questionBlock(id);
       if (blk) neededBlocks.add(blk);
     });
     const neededDoms = DOMAINS.filter(d => d.blocks.some(b => neededBlocks.has(b))).map(d => d.id);
@@ -1275,6 +1291,7 @@ const MATOME_CLIPS = {};
     queue: [],
     currentIdx: 0,
     activeMatomePage: 1,
+    shuffleOrders: {},
     mockIds: [],
     mockSubmitted: false,
     mockSecondsLeft: 3600,
@@ -1334,6 +1351,21 @@ const MATOME_CLIPS = {};
 
   const $ = id => document.getElementById(id);
 
+  window.addEventListener('mq:synced', ({detail}) => {
+    if (!detail.progress) return;
+    const p=detail.progress;
+    state.answers=currentAnswers(p.answers);
+    state.flags=currentFlags(p.flags);
+    state.highlights=p.highlights || {};
+    state.eliminated=p.eliminated || {};
+    state.hintsUsed=p.hintsUsed || {};
+    const session=detail.sessions?.find(x=>x.id===state.activeSessionId);
+    if (session && inBatch()) {
+      state.batchSubmitted=!!session.batchSubmitted;
+      state.batchAnswers=session.batchAnswers || {};
+    }
+    renderAll();
+  });
   function buildSnapshot() {
     const curQ = state.queue[state.currentIdx];
     return {
@@ -1350,6 +1382,7 @@ const MATOME_CLIPS = {};
       filter: state.filter,
       quizMode: state.quizMode,
       currentQId: curQ ? curQ.id : state.pendingRestoreQId,
+      shuffleOrders: state.shuffleOrders,
       mockIds: state.mockIds,
       mockSubmitted: state.mockSubmitted,
       mockSecondsLeft: state.mockSecondsLeft
@@ -1408,6 +1441,7 @@ const MATOME_CLIPS = {};
     state.hintsUsed = nextHints;
 
     if (!merge) {
+      state.shuffleOrders = data.shuffleOrders || {};
       const validModes = ['domain', 'STAR_ALL', 'MOCK_50', 'REVIEW_QUEUE'];
       if (data.activeMode && validModes.includes(data.activeMode)) state.activeMode = data.activeMode;
       else if (data.activeMode === 'block') state.activeMode = 'domain';
@@ -1653,7 +1687,7 @@ const MATOME_CLIPS = {};
         return state.flags[q.id] || (rec && rec.checked && !rec.correct);
       });
     }
-    state.queue = list;
+    state.queue = ordered(list,state.shuffleOrders[orderKey()]?.ids);
     if (prevId) {
       const idx = state.queue.findIndex(q => q.id === prevId);
       state.currentIdx = idx >= 0 ? idx : 0;
@@ -1701,7 +1735,7 @@ const MATOME_CLIPS = {};
         domQs.forEach(q => { const r = state.answers[q.id]; if (r && r.checked) { dDone++; if (r.correct) dCorr++; } });
       } else {
         Object.keys(state.answers).forEach(qid => {
-          const lid = qid.split('-')[0];
+          const lid = questionBlock(qid);
           if (dom.blocks.includes(lid)) {
             const r = state.answers[qid];
             if (r && r.checked) { dDone++; if (r.correct) dCorr++; }
@@ -1795,7 +1829,7 @@ const MATOME_CLIPS = {};
     } else if (state.activeMode === 'domain') {
       const dom = DOMAINS.find(d => d.id === state.activeDomainId) || DOMAINS[0];
       $('activeTitle').textContent = `${dom.icon} ${dom.title}`;
-      $('activeStarredSummary').textContent = `${dom.desc} (${dom.blocks.join(', ')})`;
+      $('activeStarredSummary').textContent = '';
       wBadge.classList.add('hidden');
     } else if (state.activeMode === 'STAR_ALL') {
       $('activeTitle').textContent = 'All ★ Starred High-Yield Slide Questions';
@@ -2083,6 +2117,7 @@ const MATOME_CLIPS = {};
   }
 
   function renderQuestion() {
+    updateShuffleLabel();
     if (!state.queue.length) {
       $('emptyState').classList.remove('hidden');
       $('questionContainer').classList.add('hidden');
@@ -2752,7 +2787,36 @@ const MATOME_CLIPS = {};
     chip.addEventListener('click', () => { state.filter = chip.dataset.filter; saveState(); rebuildQueue(false); renderAll(); });
   });
   $('resetFilterBtn').addEventListener('click', () => { state.filter = 'all'; saveState(); rebuildQueue(false); renderAll(); });
-  $('shuffleBtn').addEventListener('click', () => { state.queue = shuffleArray(state.queue); state.currentIdx = 0; renderQuestion(); });
+  function orderKey() {
+    if (state.activeMode === 'SAVED_SESSION') return 'session/'+state.activeSessionId;
+    return state.activeMode+'/'+(state.activeMode==='domain' ? state.activeDomainId : state.activeBlockId || '')+'/'+state.filter;
+  }
+  function ordered(list, ids) {
+    if (!ids) return list;
+    const rank = new Map(ids.map((id,i)=>[currentId(id),i]));
+    return [...list].sort((a,b)=>(rank.get(a.id) ?? Infinity)-(rank.get(b.id) ?? Infinity));
+  }
+  function updateShuffleLabel() {
+    const btn=$('shuffleBtn'), on=!!state.shuffleOrders[orderKey()];
+    btn.textContent=on ? 'Undo shuffle' : 'Shuffle';
+    btn.setAttribute('aria-pressed',String(on));
+    btn.disabled=state.queue.length<2;
+  }
+  $('shuffleBtn').addEventListener('click', () => {
+    const key=orderKey(), order=state.shuffleOrders[key];
+    const id=state.queue[state.currentIdx]?.id;
+    if (order) {
+      state.queue=ordered(state.queue,order.original);
+      delete state.shuffleOrders[key];
+    } else {
+      const original=state.queue.map(q=>q.id);
+      state.queue=shuffleArray(state.queue);
+      if(state.queue.every((q,i)=>q.id===original[i]))state.queue.push(state.queue.shift());
+      state.shuffleOrders[key]={original,ids:state.queue.map(q=>q.id)};
+    }
+    state.currentIdx=order ? Math.max(0,state.queue.findIndex(q=>q.id===id)) : 0;
+    persistActiveSessionIdx();saveState();renderAll();syncUrlHash(false);
+  });
   $('modeToggleBtn').addEventListener('click', () => { if (inBatch()) return; state.quizMode = state.quizMode === 'study' ? 'exam' : 'study'; saveState(); renderBanner(); renderQuestion(); });
 
   $('prevBtn').addEventListener('click', () => { if (state.currentIdx > 0) { state.currentIdx--; persistActiveSessionIdx(); saveState(); renderQuestion(); } });
@@ -2907,6 +2971,14 @@ const MATOME_CLIPS = {};
           list[idx].batchAnswers = state.batchAnswers;
           list[idx].batchSubmitted = state.batchSubmitted;
         }
+        if(state.activeMode==='SAVED_SESSION'){
+          const order=state.shuffleOrders[orderKey()];
+          if(order) list[idx].originalIds=order.original;
+          else if(list[idx].originalIds){
+            list[idx].qIds=list[idx].originalIds;
+            delete list[idx].originalIds;
+          }
+        }
         list[idx].currentIdx = state.currentIdx || 0;
         if (curQ && curQ.id) list[idx].lastQId = curQ.id;
         list[idx].lastMode = state.activeMode || 'SAVED_SESSION';
@@ -2985,12 +3057,15 @@ const MATOME_CLIPS = {};
       if (!pool.length) return false;
       state.activeMode = 'SAVED_SESSION';
       state.sessionPool = pool;
-      state.queue = pool;
+      if (sess.originalIds && !state.shuffleOrders[orderKey()]) {
+        state.shuffleOrders[orderKey()]={original:sess.originalIds,ids:sess.qIds};
+      }
+      state.queue = ordered(pool,state.shuffleOrders[orderKey()]?.ids);
       // Always prefer saved latest opened question (lastQId / currentIdx) when resuming via #session/<sid>
       let resolvedIdx = 0;
       if (isNaN(qNum)) {
         if (sess.lastQId) {
-          const byId = pool.findIndex(q => q.id === sess.lastQId);
+          const byId = state.queue.findIndex(q => q.id === sess.lastQId);
           resolvedIdx = byId >= 0 ? byId : (typeof sess.currentIdx === 'number' ? sess.currentIdx : 0);
         } else if (typeof sess.currentIdx === 'number') {
           resolvedIdx = sess.currentIdx;
@@ -3156,7 +3231,7 @@ const MATOME_CLIPS = {};
     if ($('prevBtn')) $('prevBtn').textContent = t.prev;
     if ($('nextBtn')) $('nextBtn').textContent = t.next;
     if ($('clearAnsBtn')) $('clearAnsBtn').textContent = t.retry;
-    if ($('shuffleBtn')) $('shuffleBtn').textContent = t.shuffle;
+    updateShuffleLabel();
     if ($('modeToggleBtn')) $('modeToggleBtn').textContent = state.quizMode === 'exam' ? t.modeExam : t.modeStudy;
     if ($('hlToggleBtn')) $('hlToggleBtn').textContent = state.hlMode ? t.hlOn : t.hlOff;
     if ($('hlClearBtn')) $('hlClearBtn').textContent = t.clearHl;
@@ -3521,7 +3596,7 @@ const MATOME_CLIPS = {};
   // Expose active translated prompt so renderPromptWithHighlights NEVER resets back to English!
   window.__getActiveTranslatedPrompt = function (qId) {
     if (qLang === 'en') return null;
-    const cacheKey = `iuhw_tr_full_v7_${qId}_${qLang}`;
+    const cacheKey = `iuhw_tr_full_v8_${qId}_${qLang}`;
     let tr = trMemCache[cacheKey];
     if (!tr) {
       try { const s = localStorage.getItem(cacheKey); if (s) { tr = JSON.parse(s); trMemCache[cacheKey] = tr; } } catch(e) {}
@@ -3557,7 +3632,7 @@ const MATOME_CLIPS = {};
 
   const inflightTr = {};
   async function getUnifiedTranslation(q, langCode) {
-    const cacheKey = `iuhw_tr_full_v7_${q.id}_${langCode}`;
+    const cacheKey = `iuhw_tr_full_v8_${q.id}_${langCode}`;
     let tr = trMemCache[cacheKey];
     if (tr) return tr;
     try { const s = localStorage.getItem(cacheKey); if (s) { tr = JSON.parse(s); trMemCache[cacheKey] = tr; return tr; } } catch(e) {}
@@ -3601,7 +3676,7 @@ const MATOME_CLIPS = {};
       return;
     }
     const targetLang = qLang;
-    const cacheKey = `iuhw_tr_full_v7_${q.id}_${targetLang}`;
+    const cacheKey = `iuhw_tr_full_v8_${q.id}_${targetLang}`;
     if (!trMemCache[cacheKey]) {
       $('qPrompt').innerHTML = `<span class="text-[var(--muted-foreground)] italic">Translating question to ${escapeHtml(getLangName(targetLang))}...</span>`;
     }
@@ -3724,7 +3799,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v67`);
+        const res = await fetch(`./rag/${domId}.json?v=v68`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -4386,7 +4461,7 @@ const MATOME_CLIPS = {};
     if (q) {
       const targetTrLang = chatLang !== 'auto' ? chatLang : (expLang !== 'en' ? expLang : qLang);
       if (targetTrLang && targetTrLang !== 'en') {
-        const ck = `iuhw_tr_full_v7_${q.id}_${targetTrLang}`;
+        const ck = `iuhw_tr_full_v8_${q.id}_${targetTrLang}`;
         let cachedTr = trMemCache[ck];
         if (!cachedTr) { try { const s = localStorage.getItem(ck); if (s) cachedTr = JSON.parse(s); } catch(e) {} }
         if (cachedTr) {
@@ -4940,6 +5015,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v46"></script>
+<script src="./zk-auth.js?v=v68"></script>
 </body>
 </html>

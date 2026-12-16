@@ -171,6 +171,18 @@
     text-align: center; padding: 14px; font-size: 0.72rem; color: var(--muted);
     border-top: 1px solid var(--border);
   }
+
+  @media(max-width:800px){
+    .top-inner,.acc-head,.brand-row,.ctrl-row {flex-wrap:wrap;gap:8px}
+    .top-inner {padding:8px 12px}
+    .acc-card {padding:16px;min-width:0;overflow-wrap:anywhere}
+    .inp,.lang-sel {font-size:16px;min-height:44px}
+    button,.back-link {min-height:42px;white-space:normal}
+    .acc-card input,.acc-card select {min-width:0;max-width:100%}
+    .acc-card div[style*="display:flex"] {flex-wrap:wrap}
+    .top-bar {position:static}
+    main {padding:14px 10px calc(18px + env(safe-area-inset-bottom))}
+  }
 </style>
 </head>
 <body>
@@ -336,7 +348,7 @@
 
 <footer>MED-QUIZ · Zero-Knowledge End-to-End Encrypted Cloud Sync · For medical education &amp; exam study only (not clinical medical advice)</footer>
 
-<script src="./zk-auth.js?v=v61"></script>
+<script src="./zk-auth.js?v=v68"></script>
 <script>
 (function () {
   const LANG_KEY = 'med_quiz_ui_lang_v1';
@@ -651,6 +663,7 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        ZK.remember(uidHash,vaultObj);
         await ZK.markDeviceRegisteredLocal();
         ZK.saveZkSession({ token: data.token, encJwk, profile, lastSyncedAt: data.updatedAt || Date.now() });
         window.location.href = './';
@@ -664,9 +677,11 @@
         if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
         let profile = { displayName: '', avatarColor: ZK.AVATAR_COLORS[1], avatarDataUrl: '' };
         if (data.vaultIv && data.vaultCt) {
-          const vault = await ZK.decryptVault(data.vaultIv, data.vaultCt, encKey);
+          let vault;
+          try { vault = await ZK.decryptVault(data.vaultIv, data.vaultCt, encKey); }
+          catch { throw Error('The password was accepted but the saved data could not be decrypted. Local progress was kept.'); }
           if (vault && vault.profile) profile = vault.profile;
-          ZK.applyVaultToLocal(vault);
+          ZK.acceptLogin(uidHash,vault);
         }
         ZK.saveZkSession({ token: data.token, encJwk, profile, lastSyncedAt: data.updatedAt || Date.now() });
         window.location.href = './';
@@ -694,7 +709,8 @@
     msg.textContent = r.ok ? t.savedMsg : ('Error: ' + (r.error || 'unknown'));
   });
 
-  document.getElementById('signOutBtn').addEventListener('click', () => {
+  document.getElementById('signOutBtn').addEventListener('click', async () => {
+    await ZK.pushEncryptedVaultNow();
     ZK.saveZkSession(null);
     renderView();
   });
@@ -733,9 +749,12 @@
     btn.textContent = t.cpBusy;
     try {
       // 1. Flush any pending local changes to the cloud under the old key.
-      await ZK.pushEncryptedVaultNow();
+      const active = ZK.loadZkSession();
+      const flushed = await ZK.pushEncryptedVaultNow();
+      if (!flushed.ok) throw Error(flushed.error || 'Sync failed');
       // 2. Verify old credentials and fetch the authoritative encrypted vault.
       const oldK = await ZK.deriveZkKeys(uid, oldPw);
+      if (active.token.split('.')[0] !== oldK.uidHash) throw Error(t.errUid);
       const loginRes = await fetch(ZK.PROXY_BASE + '/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -755,12 +774,13 @@
       const res = await fetch(ZK.PROXY_BASE + '/auth/change-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uidHash: oldK.uidHash, oldAuthKey: oldK.authKey, newAuthKey: newK.authKey, vaultIv, vaultCt })
+        body: JSON.stringify({ uidHash: oldK.uidHash, oldAuthKey: oldK.authKey, newAuthKey: newK.authKey, baseVersion:login.updatedAt, vaultIv, vaultCt })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
       // 5. Switch this device to the new key + fresh token.
       ZK.saveZkSession({ token: data.token, encJwk: newK.encJwk, profile: vault.profile || sess.profile || {}, lastSyncedAt: data.updatedAt || Date.now() });
+      ZK.remember(oldK.uidHash,vault);
       resetCpForm();
       document.getElementById('cpForm').style.display = 'none';
       document.getElementById('profMsg').textContent = t.cpOk;
@@ -772,6 +792,17 @@
     }
   });
 
+  window.addEventListener('mq:status', ({detail}) => {
+    const status=document.getElementById('profSyncVal');
+    status.setAttribute('role','status');
+    status.textContent=detail.pending ? I18N[curLang].syncing : detail.ok
+      ? I18N[curLang].synced + ' · ' + new Date(detail.updatedAt).toLocaleTimeString()
+      : 'Sync pending · ' + detail.error;
+  });
+  window.addEventListener('mq:expired', () => {
+    renderView();
+    document.getElementById('authErr').textContent='Please sign in again with your current password.';
+  });
   function renderView() {
     resetCpForm(); document.getElementById('cpForm').style.display = 'none';
     const sess = ZK.loadZkSession();

@@ -65,15 +65,15 @@ async function getTokenSecret(env) {
   return sha256Hex(seed, 64);
 }
 
-async function signSessionToken(uidHash, env) {
+async function signSessionToken(uidHash, env, verifier) {
   const exp = Date.now() + TOKEN_TTL_MS;
   const payload = uidHash + '.' + exp;
   const secret = await getTokenSecret(env);
-  const sig = await sha256Hex(payload + '.' + secret, 48);
+  const sig = await sha256Hex(payload + '.' + verifier + '.' + secret, 48);
   return payload + '.' + sig;
 }
 
-async function verifySessionToken(token, env) {
+async function verifySessionToken(token, env, withVerifier = false) {
   if (!token || typeof token !== 'string') return null;
   const parts = token.split('.');
   if (parts.length !== 3) return null;
@@ -81,8 +81,11 @@ async function verifySessionToken(token, env) {
   const exp = Number(expStr);
   if (!/^[a-f0-9]{64}$/.test(uidHash) || !Number.isFinite(exp) || Date.now() > exp) return null;
   const secret = await getTokenSecret(env);
-  const expected = await sha256Hex(uidHash + '.' + expStr + '.' + secret, 48);
-  return safeEqual(sig, expected) ? uidHash : null;
+  const row = await env.DB.prepare('SELECT auth_verifier FROM zk_accounts WHERE uid_hash = ?').bind(uidHash).first();
+  if (!row) return null;
+  const expected = await sha256Hex(uidHash + '.' + expStr + '.' + row.auth_verifier + '.' + secret, 48);
+  if (!safeEqual(sig, expected)) return null;
+  return withVerifier ? { uidHash, verifier: row.auth_verifier } : uidHash;
 }
 
 
@@ -406,7 +409,7 @@ export default {
         'INSERT INTO zk_accounts (uid_hash, auth_salt, auth_verifier, device_hash, vault_iv, vault_ct, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
       ).bind(uidHash, salt, verifier, deviceHash, vaultIv || null, vaultCt || null, now, now).run();
 
-      const token = await signSessionToken(uidHash, env);
+      const token = await signSessionToken(uidHash, env, verifier);
       return jsonResp({ ok: true, token, updatedAt: now }, 201, origin);
     }
 
@@ -425,7 +428,7 @@ export default {
       const check = await sha256Hex(authKey + ':' + row.auth_salt, 64);
       if (!safeEqual(check, row.auth_verifier)) return jsonResp({ error: 'Invalid User ID or password.' }, 401, origin);
 
-      const token = await signSessionToken(uidHash, env);
+      const token = await signSessionToken(uidHash, env, row.auth_verifier);
       return jsonResp({
         ok: true,
         token,
@@ -454,21 +457,22 @@ export default {
       if (vaultCt.length > MAX_VAULT_CHARS) return jsonResp({ error: 'Vault too large (max 1.5MB)' }, 413, origin);
       if (safeEqual(oldAuthKey, newAuthKey)) return jsonResp({ error: 'New password must be different from the current password.' }, 400, origin);
 
-      const row = await env.DB.prepare('SELECT auth_salt, auth_verifier FROM zk_accounts WHERE uid_hash = ?').bind(uidHash).first();
+      const row = await env.DB.prepare('SELECT auth_salt, auth_verifier, updated_at FROM zk_accounts WHERE uid_hash = ?').bind(uidHash).first();
       if (!row) return jsonResp({ error: 'Invalid User ID or password.' }, 401, origin);
       const check = await sha256Hex(oldAuthKey + ':' + row.auth_salt, 64);
       if (!safeEqual(check, row.auth_verifier)) return jsonResp({ error: 'Invalid User ID or password.' }, 401, origin);
 
       const newSalt = randomHex(16);
       const newVerifier = await sha256Hex(newAuthKey + ':' + newSalt, 64);
-      const now = Date.now();
+      if (body.baseVersion !== row.updated_at) return jsonResp({ error: 'Progress changed. Sync and retry.' }, 409, origin);
+      const now = Math.max(Date.now(), row.updated_at + 1);
       const upd = await env.DB.prepare(
-        'UPDATE zk_accounts SET auth_salt = ?, auth_verifier = ?, vault_iv = ?, vault_ct = ?, updated_at = ? WHERE uid_hash = ? AND auth_verifier = ?'
-      ).bind(newSalt, newVerifier, vaultIv, vaultCt, now, uidHash, row.auth_verifier).run();
+        'UPDATE zk_accounts SET auth_salt = ?, auth_verifier = ?, vault_iv = ?, vault_ct = ?, updated_at = ? WHERE uid_hash = ? AND auth_verifier = ? AND updated_at = ?'
+      ).bind(newSalt, newVerifier, vaultIv, vaultCt, now, uidHash, row.auth_verifier, row.updated_at).run();
       if (!upd.meta || upd.meta.changes !== 1) {
         return jsonResp({ error: 'Account changed concurrently. Please try again.' }, 409, origin);
       }
-      const token = await signSessionToken(uidHash, env);
+      const token = await signSessionToken(uidHash, env, newVerifier);
       return jsonResp({ ok: true, token, updatedAt: now }, 200, origin);
     }
 
@@ -476,11 +480,11 @@ export default {
       if (!env.DB) return jsonResp({ error: 'Sync database not configured' }, 503, origin);
       const authHdr = request.headers.get('Authorization') || '';
       const token = authHdr.startsWith('Bearer ') ? authHdr.slice(7).trim() : '';
-      const uidHash = await verifySessionToken(token, env);
+      const { uidHash, verifier } = await verifySessionToken(token, env, true) || {};
       if (!uidHash) return jsonResp({ error: 'Session expired. Please sign in again.' }, 401, origin);
 
       if (request.method === 'GET') {
-        const row = await env.DB.prepare('SELECT vault_iv, vault_ct, updated_at FROM zk_accounts WHERE uid_hash = ?').bind(uidHash).first();
+        const row = await env.DB.prepare('SELECT vault_iv, vault_ct, updated_at FROM zk_accounts WHERE uid_hash = ? AND auth_verifier = ?').bind(uidHash, verifier).first();
         if (!row) return jsonResp({ error: 'Account not found' }, 404, origin);
         return jsonResp({ ok: true, vaultIv: row.vault_iv || null, vaultCt: row.vault_ct || null, updatedAt: row.updated_at || 0 }, 200, origin);
       }
@@ -492,9 +496,12 @@ export default {
         return jsonResp({ error: 'Missing encrypted vault payload' }, 400, origin);
       }
       if (vaultCt.length > MAX_VAULT_CHARS) return jsonResp({ error: 'Vault too large (max 1.5MB)' }, 413, origin);
-      const now = Date.now();
-      await env.DB.prepare('UPDATE zk_accounts SET vault_iv = ?, vault_ct = ?, updated_at = ? WHERE uid_hash = ?')
-        .bind(vaultIv, vaultCt, now, uidHash).run();
+      const { baseVersion } = body;
+      if (!Number.isSafeInteger(baseVersion)) return jsonResp({ error: 'Refresh to sync.' }, 409, origin);
+      const now = Math.max(Date.now(), baseVersion + 1);
+      const result = await env.DB.prepare('UPDATE zk_accounts SET vault_iv = ?, vault_ct = ?, updated_at = ? WHERE uid_hash = ? AND auth_verifier = ? AND updated_at = ?')
+        .bind(vaultIv, vaultCt, now, uidHash, verifier, baseVersion).run();
+      if (!result.meta?.changes) return jsonResp({ error: 'Concurrent update' }, 409, origin);
       return jsonResp({ ok: true, updatedAt: now }, 200, origin);
     }
 
