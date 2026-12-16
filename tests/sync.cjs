@@ -20,7 +20,13 @@ async function device(browser){
    if(u.origin===host) return r.fulfill({path:u.pathname==='/zk-auth.js'?'zk-auth.js':'account.html'});
    if(!u.pathname.startsWith('/auth/') && u.pathname!='/sync')return r.abort();
    const res=await service.fetch(new Request(u,{method:req.method(),headers:{...req.headers(),origin:host},body:req.postData()}),env,{});
-   return r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:await res.text()});
+   let body=await res.text();
+   if(process.env.LEGACY_RESPONSE && res.ok){
+     const payload=JSON.parse(body);
+     delete payload.syncProtocol;
+     body=JSON.stringify(payload);
+   }
+   return r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body});
  });
  await p.goto(host+'/account.html');
  return p;
@@ -87,6 +93,31 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
   assert.equal(await login(c,false,'fixture-two'),200);
   assert((await sync(c)).ok);assert((await sync(a)).ok);
   assert.deepEqual(await ids(a),['A','B','C']);
+  // Simulate a vault last written with the previous encryption key.
+  const before=db.prepare('SELECT * FROM zk_accounts').get();
+  const stale=await a.evaluate(async row=>{
+    const z=MED_QUIZ_ZK;
+    const now=await z.deriveZkKeys('fixture','fixture-two');
+    const prior=await z.deriveZkKeys('fixture','fixture-one');
+    return z.encryptVault(await z.decryptVault(row.vault_iv,row.vault_ct,now.encKey),prior.encKey);
+  },{vault_iv:before.vault_iv,vault_ct:before.vault_ct});
+  db.prepare('UPDATE zk_accounts SET vault_iv=?,vault_ct=?,updated_at=updated_at+1').run(stale.vaultIv,stale.vaultCt);
+  const fresh=await device(b);
+  assert.equal(await fresh.isVisible('#recoveryPw'),false);
+  await fresh.fill('#uidInput','fixture');
+  await fresh.fill('#pwInput','fixture-two');
+  await fresh.click('#authSubmitBtn');
+  await fresh.waitForSelector('#recoveryPw');
+  await fresh.fill('#recoveryPw','unrelated-test-value');
+  await fresh.click('#authSubmitBtn');
+  await fresh.waitForFunction(()=>document.querySelector('#authErr').textContent.includes('Nothing was changed'));
+  assert.equal(db.prepare('SELECT vault_ct FROM zk_accounts').get().vault_ct,stale.vaultCt);
+  await fresh.fill('#recoveryPw','fixture-one');
+  await fresh.click('#authSubmitBtn');
+  await fresh.waitForURL(host+'/');
+  assert.deepEqual(await ids(fresh),['A','B','C']);
+  assert.equal(await login(await device(b),false,'fixture-two'),200);
+  console.log('Recovery from an old encrypted snapshot passed');
   console.log('Concurrent progress, password change, stale session and re-login passed');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

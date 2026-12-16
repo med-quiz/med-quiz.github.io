@@ -270,7 +270,12 @@
           </div>
         </div>
 
-        <div id="authErr" class="msg-err"></div>
+        <div id="recoverVault" class="field" hidden>
+          <label for="recoveryPw">Previous password · Mật khẩu trước đây</label>
+          <input id="recoveryPw" type="password" class="inp" autocomplete="off" maxlength="128" aria-describedby="recoverHint">
+          <p id="recoverHint" class="hint">Used only on this device to unlock older progress and save it with your current password. Close older quiz tabs first.</p>
+        </div>
+        <div id="authErr" role="alert" class="msg-err"></div>
         <button id="authSubmitBtn" type="submit" class="btn-pri">Sign In &amp; Sync</button>
       </form>
     </div>
@@ -348,7 +353,7 @@
 
 <footer>MED-QUIZ · Zero-Knowledge End-to-End Encrypted Cloud Sync · For medical education &amp; exam study only (not clinical medical advice)</footer>
 
-<script src="./zk-auth.js?v=v69"></script>
+<script src="./zk-auth.js?v=v70"></script>
 <script>
 (function () {
   const LANG_KEY = 'med_quiz_ui_lang_v1';
@@ -587,7 +592,17 @@
     renderSwatches('profSwatches', profColor, c => { profColor = c; profDataUrl = ''; refreshProfAv(); });
   }
 
+  function clearRecovery() {
+    if (!document.getElementById('recoverVault').hidden) {
+      document.getElementById('authSubmitBtn').textContent=I18N[curLang].btnLogin;
+      document.getElementById('authErr').textContent='';
+    }
+    document.getElementById('recoverVault').hidden=true;
+    document.getElementById('recoveryPw').value='';
+  }
+  for (const id of ['uidInput','pwInput']) document.getElementById(id).addEventListener('input',clearRecovery);
   function setMode(m) {
+    clearRecovery();
     mode = m;
     const t = I18N[curLang];
     document.getElementById('tabLogin').classList.toggle('on', m === 'login');
@@ -679,7 +694,25 @@
         if (data.vaultIv && data.vaultCt) {
           let vault;
           try { vault = await ZK.decryptVault(data.vaultIv, data.vaultCt, encKey); }
-          catch { throw Error('The password was accepted but the saved data could not be decrypted. Local progress was kept.'); }
+          catch {
+            const field=document.getElementById('recoveryPw');
+            const panel=document.getElementById('recoverVault');
+            const vi=curLang==='vi';
+            document.getElementById('recoverHint').textContent=vi
+              ? 'Đóng các tab quiz cũ. Mật khẩu trước đây chỉ dùng trên máy này để mở tiến độ cũ và lưu lại bằng mật khẩu hiện tại.'
+              : 'Close older quiz tabs. Your previous password is used locally to unlock progress and save it with the current password.';
+            if(panel.hidden || !field.value){
+              panel.hidden=false;
+              field.focus();
+              throw Error(vi ? 'Mật khẩu hiện tại đúng nhưng chưa mở được dữ liệu cũ.' : 'Current password accepted. The saved progress needs recovery.');
+            }
+            const previous=field.value;
+            field.value='';
+            const recovered=await ZK.recoverVault(data,uid,previous,encKey);
+            vault=recovered.vault;
+            data.updatedAt=recovered.updatedAt;
+          }
+          clearRecovery();
           if (vault && vault.profile) profile = vault.profile;
           ZK.acceptLogin(uidHash,vault);
         }
@@ -689,7 +722,9 @@
     } catch (err) {
       errEl.textContent = err.message || String(err);
       btn.disabled = false;
-      btn.textContent = mode === 'register' ? t.btnReg : t.btnLogin;
+      btn.textContent = document.getElementById('recoverVault').hidden
+        ? (mode === 'register' ? t.btnReg : t.btnLogin)
+        : (curLang==='vi' ? 'Khôi phục và đăng nhập' : 'Recover and sign in');
     }
   });
 

@@ -357,6 +357,7 @@ export default {
         keysConfigured: keys.length,
         hasGroqFallback: !!(env.GROQ_API_KEY && env.GROQ_API_KEY.trim()),
         hasZkSync: !!env.DB,
+        syncProtocol: 2,
         dailyLimitPerUser: parseInt(env.DAILY_LIMIT || String(DEFAULT_DAILY_LIMIT), 10)
       }, 200, origin);
     }
@@ -432,6 +433,7 @@ export default {
       return jsonResp({
         ok: true,
         token,
+        syncProtocol: 2,
         vaultIv: row.vault_iv || null,
         vaultCt: row.vault_ct || null,
         updatedAt: row.updated_at || 0
@@ -486,7 +488,7 @@ export default {
       if (request.method === 'GET') {
         const row = await env.DB.prepare('SELECT vault_iv, vault_ct, updated_at FROM zk_accounts WHERE uid_hash = ? AND auth_verifier = ?').bind(uidHash, verifier).first();
         if (!row) return jsonResp({ error: 'Account not found' }, 404, origin);
-        return jsonResp({ ok: true, vaultIv: row.vault_iv || null, vaultCt: row.vault_ct || null, updatedAt: row.updated_at || 0 }, 200, origin);
+        return jsonResp({ ok: true, syncProtocol: 2, vaultIv: row.vault_iv || null, vaultCt: row.vault_ct || null, updatedAt: row.updated_at || 0 }, 200, origin);
       }
 
       let body;

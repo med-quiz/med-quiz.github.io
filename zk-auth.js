@@ -279,6 +279,48 @@
     if (link) link.textContent='Sign in again';
     window.dispatchEvent(new Event('mq:expired'));
   }
+  // Older servers did not check the vault revision on write. Do not mark
+  // a local change as synced if the remote snapshot has already changed.
+  async function writeVault(token, snapshot, cipher) {
+    const headers={Authorization:'Bearer '+token};
+    const readBack=async()=>{
+      const r=await fetch(PROXY_BASE+'/sync',{headers,cache:'no-store',signal:AbortSignal.timeout(15000)});
+      if(r.status===401) expire(token);
+      if(!r.ok) throw Error('Sync failed ('+r.status+')');
+      return r.json();
+    };
+    if(snapshot.syncProtocol!==2) {
+      const latest=await readBack();
+      if(latest.updatedAt!==snapshot.updatedAt || latest.vaultCt!==snapshot.vaultCt || latest.vaultIv!==snapshot.vaultIv) return null;
+    }
+    const put=await fetch(PROXY_BASE+'/sync',{method:'PUT',headers:{...headers,'Content-Type':'application/json'},
+      body:JSON.stringify({...cipher,baseVersion:snapshot.updatedAt}),signal:AbortSignal.timeout(15000)});
+    if(put.status===409) return null;
+    if(put.status===401) expire(token);
+    const result=await put.json();
+    if(!put.ok) throw Error(result.error || 'Sync failed');
+    if(snapshot.syncProtocol!==2) {
+      const stored=await readBack();
+      if(stored.vaultCt!==cipher.vaultCt || stored.vaultIv!==cipher.vaultIv) return null;
+    }
+    return result.updatedAt;
+  }
+
+  async function recoverVault(login, uid, previousPassword, encKey) {
+    const old=await deriveZkKeys(uid,previousPassword);
+    let vault;
+    try {
+      vault=await decryptVault(login.vaultIv,login.vaultCt,old.encKey);
+    } catch {
+      throw Error('Previous password did not unlock the data. Nothing was changed.');
+    }
+    if(!vault || typeof vault!=='object' || Array.isArray(vault)) throw Error('Invalid saved data.');
+    const cipher=await encryptVault(vault,encKey);
+    const updatedAt=await writeVault(login.token,login,cipher);
+    if(updatedAt===null) throw Error('Progress changed during recovery. Please sign in again.');
+    return {vault,updatedAt};
+  }
+
   async function sync(token, explicitProfile) {
     try {
       const sess = loadZkSession();
@@ -310,13 +352,8 @@
           merged.updatedAt=Date.now();
           const cipher=await encryptVault(merged,encKey);
           if(!current(token)) throw Error('Session changed');
-          const put=await fetch(PROXY_BASE+'/sync',{method:'PUT',headers:{...headers,'Content-Type':'application/json'},
-            body:JSON.stringify({...cipher,baseVersion:version}),signal:AbortSignal.timeout(15000)});
-          if(put.status===409) continue;
-          if(put.status===401) expire(token);
-          const result=await put.json();
-          if(!put.ok) throw Error(result.error || 'Sync failed');
-          version=result.updatedAt;
+          version=await writeVault(token,data,cipher);
+          if(version===null) continue;
         }
         if(!current(token)) throw Error('Session changed');
         const latest=collectLocalVaultPayload(sess.profile);
@@ -432,7 +469,7 @@
     const a = document.createElement('a');
     a.id = 'zkAccountNavBtn';
     a.className = 'zk-nav-btn';
-    a.href = './account.html?v=v68';
+    a.href = './account.html?v=v70';
     target.parentNode.insertBefore(a, target.nextSibling);
     renderNavAccountBtn();
 
@@ -458,7 +495,7 @@
     deriveZkKeys,
     importEncKey,
     encryptVault,
-    decryptVault,
+    decryptVault, recoverVault,
     computeDeviceHash,
     markDeviceRegisteredLocal,
     isDeviceRegisteredLocal,
