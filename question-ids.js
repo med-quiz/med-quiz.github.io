@@ -256,3 +256,35 @@ function sessionProgress(session, globalAnswers = {}) {
   } catch (_) {}
   return {answers};
 }
+
+// Reconstruct the bank as it appeared before session isolation, without
+// replacing existing sessions. Never use a later answer to fill a gap.
+function historicalSession(sessions,bank,log,cutoff) {
+  const attempts=log.filter(e=>e?.qid && e.ts>0 && e.ts<=cutoff)
+    .sort((a,b)=>a.ts-b.ts);
+  const last=attempts.at(-1);
+  const eligible=sessions.filter(s=>s.createdAt<=cutoff && s.qIds?.length && !s.recoveredAt);
+  const source=eligible.find(s=>s.id===last?.sessionKey) ||
+    eligible.sort((a,b)=>b.createdAt-a.createdAt)[0];
+  const answers={};
+  for(const entry of attempts) {
+    const id=currentId(entry.qid);
+    answers[id]={checked:true,selected:[],migrated:true,correct:!!entry.correct,
+      usedHint:!!entry.usedHint,ts:entry.ts,timeMs:entry.timeMs};
+  }
+  for(const map of [bank.answers,source?.progress?.answers,source?.batchAnswers]){
+    for(const [id,rec] of Object.entries(currentAnswers(map))){
+      if(rec?.checked && rec.ts>0 && rec.ts<=cutoff && rec.ts>=(answers[id]?.ts||0)) answers[id]=rec;
+    }
+  }
+  const qIds=sessionQuestionIds(source?.qIds || [...courseIds]);
+  const latest=Object.keys(answers).filter(id=>qIds.includes(id)).sort((a,b)=>answers[b].ts-answers[a].ts)[0];
+  if(!latest) return null;
+  const flags=currentFlags(bank.flags);
+  const id='restore_'+cutoff.toString(36);
+  return {id,title:(source?.title || 'Question Bank')+' · 19:30 JST (recovered)',
+    createdAt:Date.now(),recoveredAt:cutoff,quizMode:source?.quizMode==='exam'?'exam':'study',
+    qIds,count:qIds.length,lastQId:latest,currentIdx:qIds.indexOf(latest),
+    progress:{answers,flags,highlights:bank.highlights||{},eliminated:bank.eliminated||{},
+      hintsUsed:Object.fromEntries(Object.entries(answers).filter(([,a])=>a.usedHint).map(([id])=>[id,true]))}};
+}

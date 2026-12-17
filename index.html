@@ -591,7 +591,7 @@
   @media (max-width: 820px) { .dash-grid, .sb-body { grid-template-columns: 1fr; } .sb-left { border-right: none; border-bottom: 1px solid var(--border); } }
   @media (max-width: 560px) { .theme-lbl { display: none; } main { padding-top: 24px; } }
 </style>
-<script src="./question-ids.js?v=84"></script>
+<script src="./question-ids.js?v=85"></script>
 <script src="./course.js?v=80"></script>
 <script src="./quiz-markdown.js?v=63"></script>
 <style>
@@ -1101,7 +1101,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v84';
+const QUIZ_VER = 'v85';
 
 const HUB_I18N = {
   en: {
@@ -2998,6 +2998,28 @@ const SB_BLOCKS = [
   window.addEventListener('pageshow', () => { clearAutofill(); applyGlobalNavI18n(); renderSessionsAndDonut(); });
   setTimeout(clearAutofill, 150);
 
+  // Explicit recovery link only. Leave every other user's history unchanged.
+  if(location.hash==='#restore-20261217-1930') window.addEventListener('load',()=>{
+    const cutoff=Date.parse('2026-12-17T19:30:00+09:00');
+    const sessions=loadSessions();
+    try{
+      const existing=sessions.find(s=>s.recoveredAt===cutoff);
+      const copy=existing || historicalSession(sessions,
+        JSON.parse(localStorage.getItem('iuhw_id_quiz_progress_v3')||'{}'),
+        JSON.parse(localStorage.getItem('iuhw_analysis_log_v1')||'[]'),cutoff);
+      if(!copy){
+        alert('Không tìm thấy bài làm trước 19:30 trên trình duyệt này. Hãy mở lại liên kết sau khi đăng nhập trên thiết bị đã làm bài.');
+        return;
+      }
+      if(!existing){
+        localStorage.setItem(SESSIONS_KEY,JSON.stringify([copy,...sessions]));
+        renderSessionsAndDonut();
+      }
+      location.replace('./infectious-diseases-quiz.html?v='+QUIZ_VER+'#session/'+copy.id);
+    }catch{
+      alert('Không thể lưu bản khôi phục. Các phiên đã có vẫn được giữ nguyên.');
+    }
+  });
   applyGlobalNavI18n();
   setSearchMode('search');
   renderSessionsAndDonut();

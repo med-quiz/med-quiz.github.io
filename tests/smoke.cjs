@@ -62,6 +62,27 @@ const fs=require('node:fs'), path=require('node:path'),assert=require('node:asse
   assert.equal(await p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_sessions_v1)[0].progress.answers).length),1);
   console.log('Overlapping sessions, history, retry, flags and resume passed.');
   await p.goto('https://mq.test/index.html');
+  // Earlier grades can survive in the aggregate or log even if history looks empty.
+  await p.evaluate(ids=>{
+    const ts=Date.parse('2026-12-17T19:30:00+09:00');
+    localStorage.iuhw_sessions_v1=JSON.stringify([{id:'old',title:'Old',qIds:ids,createdAt:ts-10000,progress:{}}]);
+    localStorage.iuhw_id_quiz_progress_v3=JSON.stringify({answers:{
+      [ids[0]]:{checked:true,correct:false,ts:ts-200,selected:[0]},
+      [ids[1]]:{checked:true,correct:true,ts:ts+1,selected:[1]},
+      [ids[2]]:{checked:true,correct:true,ts:ts+2,selected:[1]}
+    }});
+    localStorage.iuhw_analysis_log_v1=JSON.stringify([{sessionKey:'old',qid:ids[1],ts,correct:false}]);
+  },ids.slice(0,3));
+  await p.goto('https://mq.test/index.html?restore#restore-20261217-1930');
+  await p.waitForSelector('#clearAnsBtn');
+  const recovered=await p.evaluate(()=>JSON.parse(localStorage.iuhw_sessions_v1));
+  assert.equal(recovered.length,2);
+  assert.equal(recovered[1].id,'old');
+  assert.equal(recovered[0].progress.answers[ids[1]].correct,false);
+  assert(!recovered[0].progress.answers[ids[2]]);
+  assert(recovered[0].progress.answers[ids[0]].checked);
+  await p.goto('https://mq.test/index.html');
+  console.log('19:30 recovery, cutoff and original session preservation passed.');
   await p.evaluate(qIds=>localStorage.iuhw_sessions_v1=JSON.stringify([{id:'test',qIds,quizMode:'batch'}]),['L11-S01','L17-Q01','L21-S01','L04-Q17',...ids.filter(id=>id!=='L04-Q17').slice(0,49)]);
   await p.goto('https://mq.test/infectious-diseases-quiz.html#session/test');
   await p.waitForSelector('.opt-btn');
