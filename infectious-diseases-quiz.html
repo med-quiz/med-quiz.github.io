@@ -1107,7 +1107,9 @@ const MATOME_CLIPS = {};
   let pdfManifest = null;
   const pdfDocCache = {};
   const localPdfFileMap = {};
-  let localDirHandle = null;
+  // The legacy shared database has no owner. Never claim its contents on login.
+  const libraryOwner = () => window.MED_QUIZ_ZK?.loadZkSession()?.token?.split('.')[0];
+  const guestPdfs = new Map();
 
   function parseLecIdFromFilename(name) {
     const m = String(name || '').match(/^\s*(\d{1,2})\b/);
@@ -1127,10 +1129,11 @@ const MATOME_CLIPS = {};
   function openLocalPdfIdb() {
     return new Promise(res => {
       try {
-        const req = indexedDB.open('med_quiz_local_pdfs_db', 2);
+        const owner = libraryOwner();
+        if (!owner) return res(null);
+        const req = indexedDB.open('med_quiz_local_pdfs_db_' + owner, 2);
         req.onupgradeneeded = () => {
           const db = req.result;
-          if (!db.objectStoreNames.contains('dirs')) db.createObjectStore('dirs');
           if (!db.objectStoreNames.contains('pdfs')) db.createObjectStore('pdfs');
         };
         req.onsuccess = () => res(req.result);
@@ -1139,7 +1142,12 @@ const MATOME_CLIPS = {};
     });
   }
   async function saveLocalPdfBlobIdb(lid, name, blob) {
-    if (!await pdfMatches(lid, await blob.arrayBuffer())) return false;
+    const owner = libraryOwner();
+    if (!await pdfMatches(lid, await blob.arrayBuffer()) || owner !== libraryOwner()) return false;
+    if (!owner) {
+      guestPdfs.set(lid, {name, blob});
+      return true;
+    }
     const db = await openLocalPdfIdb();
     if (!db) return false;
     return new Promise(res => {
@@ -1152,6 +1160,7 @@ const MATOME_CLIPS = {};
     });
   }
   async function loadLocalPdfBlobIdb(lid) {
+    if (!libraryOwner()) return guestPdfs.get(lid);
     const db = await openLocalPdfIdb();
     if (!db) return null;
     return new Promise(res => {
@@ -1193,11 +1202,6 @@ const MATOME_CLIPS = {};
     updateLocalMatomeBtnUi();
     return added;
   }
-  async function saveLocalDirHandleIdb(h) {
-    const db = await openLocalPdfIdb();
-    if (!db) return;
-    try { db.transaction('dirs', 'readwrite').objectStore('dirs').put(h, 'matome_dir'); } catch (_) {}
-  }
   async function tryRestoreLocalDirHandle() {
     // 1. Instantly restore permanently cached PDF keys from local IndexedDB (0 permission prompts ever!)
     const keys = await listSavedLocalPdfKeysIdb();
@@ -1226,7 +1230,7 @@ const MATOME_CLIPS = {};
     libraryDrive.disabled = true;
     candidate = window.MED_QUIZ_ZK?.libraryClient();
     if (!candidate) {
-      libraryStatus.textContent = 'Sign in to Med-Quiz to sync your PDFs.';
+      libraryStatus.textContent = 'Guest PDFs stay in this page until you reload. Sign in before linking to save and sync them.';
       return;
     }
     libraryStatus.textContent = 'Loading Google sign-in…';
@@ -1306,7 +1310,17 @@ const MATOME_CLIPS = {};
     await tryRestoreLocalDirHandle().catch(() => {});
     updateLocalMatomeBtnUi();
   });
-  window.addEventListener('mq:expired', disconnectLibrary);
+  window.addEventListener('mq:expired', () => {
+    candidate = null;
+    for (const id of Object.keys(localPdfFileMap)) delete localPdfFileMap[id];
+    for (const id of Object.keys(pdfDocCache)) delete pdfDocCache[id];
+    disconnectLibrary();
+  });
+  window.addEventListener('pageshow', e => {
+    if (e.persisted && libraryOwner() !== pageOwner) location.reload();
+  });
+  let pageOwner;
+  window.addEventListener('DOMContentLoaded', () => { pageOwner = libraryOwner(); });
   window.addEventListener('mq:drive-expired', disconnectLibrary);
 
   const _lmBtn = document.getElementById('localMatomeBtn');
@@ -1322,8 +1336,6 @@ const MATOME_CLIPS = {};
       if (typeof window.showDirectoryPicker === 'function') {
         try {
           const h = await window.showDirectoryPicker({ mode: 'read' });
-          localDirHandle = h;
-          await saveLocalDirHandleIdb(h);
           const n = await scanLocalDirHandle(h);
           showToast(n > 0 ? `Linked ${n} PDFs. Open My Library to check sync availability.` : 'No matching PDFs saved. Check the edition and browser storage.');
           const curQ = state.queue[state.currentIdx];
@@ -1363,7 +1375,7 @@ const MATOME_CLIPS = {};
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v78');
+      const res = await fetch('./pdfs/manifest.json?v=v79');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1394,11 +1406,11 @@ const MATOME_CLIPS = {};
   }
 
   async function fetchDomain(domId, background) {
-    const cacheKey = 'med_quiz_dom_v78_' + domId;
+    const cacheKey = 'med_quiz_dom_v79_' + domId;
     let blocks;
     try { blocks = JSON.parse(sessionStorage.getItem(cacheKey)); } catch (_) {}
     if (!blocks) {
-      const res = await fetch('./data/' + domId + '.json?v=v78', {priority:background ? 'low' : 'auto'});
+      const res = await fetch('./data/' + domId + '.json?v=v79', {priority:background ? 'low' : 'auto'});
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       blocks = JSON.parse(text);
@@ -4093,7 +4105,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v78`);
+        const res = await fetch(`./rag/${domId}.json?v=v79`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -5316,6 +5328,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v78"></script>
+<script src="./zk-auth.js?v=v79"></script>
 </body>
 </html>

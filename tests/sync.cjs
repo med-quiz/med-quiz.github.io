@@ -20,8 +20,8 @@ async function device(browser,configured=true){
    const req=r.request(),u=new URL(req.url());
    if(u.origin===host) {
      const file=u.pathname.slice(1)||'account.html';
-     if(file==='zk-auth.js')return r.fulfill({contentType:'application/javascript',
-       body:fs.readFileSync(file,'utf8').replace(/const DRIVE_CLIENT_ID = .*?;/,"const DRIVE_CLIENT_ID = '"+(configured?"fixture.apps.googleusercontent.com":"")+"';")});
+     if(!configured && file==='zk-auth.js')return r.fulfill({contentType:'application/javascript',
+       body:fs.readFileSync(file,'utf8').replace(/const DRIVE_CLIENT_ID = .*?;/,"const DRIVE_CLIENT_ID = '';")});
      return fs.existsSync(file)?r.fulfill({path:file}):r.abort();
    }
    if(process.env.PDFJS_DIR && u.hostname==='cdnjs.cloudflare.com' && u.pathname.endsWith('.js')){
@@ -30,6 +30,7 @@ async function device(browser,configured=true){
    }
    if(u.href==='https://accounts.google.com/gsi/client')return r.fulfill({contentType:'application/javascript',body:`
      window.google={accounts:{oauth2:{initTokenClient:opts=>({requestAccessToken(){
+       if(!/^[0-9]+-[a-z0-9]+[.]apps[.]googleusercontent[.]com$/.test(opts.client_id))throw Error('Invalid Drive client ID');
        if(opts.scope!=='https://www.googleapis.com/auth/drive.appdata'||opts.include_granted_scopes!==false)throw Error('Wrong scope');
        opts.callback({access_token:'drive-only',scope:opts.scope,expires_in:3600});
      }})}}};`});
@@ -64,18 +65,18 @@ async function device(browser,configured=true){
  await p.goto(host+'/account.html');
  return p;
 }
-async function login(p,register=false,pw='fixture-one'){
- return p.evaluate(async ({register,pw})=>{
-  const z=window.MED_QUIZ_ZK,k=await z.deriveZkKeys('fixture',pw);
+async function login(p,register=false,pw='fixture-one',user='fixture'){
+ return p.evaluate(async ({register,pw,user})=>{
+  const z=window.MED_QUIZ_ZK,k=await z.deriveZkKeys(user,pw);
   const vault=z.collectLocalVaultPayload({displayName:'Test'});
-  const body={uidHash:k.uidHash,authKey:k.authKey,deviceHash:'a'.repeat(64),...await z.encryptVault(vault,k.encKey)};
+  const body={uidHash:k.uidHash,authKey:k.authKey,deviceHash:(user==='fixture'?'a':'b').repeat(64),...await z.encryptVault(vault,k.encKey)};
   const r=await fetch(z.PROXY_BASE+'/auth/'+(register?'register':'login'),{method:'POST',body:JSON.stringify(body)});
   if(!r.ok)return r.status;
   const data=await r.json();
   z.acceptLogin(k.uidHash,register?vault:await z.decryptVault(data.vaultIv,data.vaultCt,k.encKey));
   z.saveZkSession({token:data.token,encJwk:k.encJwk,profile:vault.profile,lastSyncedAt:data.updatedAt});
   return r.status;
- },{register,pw});
+ },{register,pw,user});
 }
 const update=(p,id)=>p.evaluate(id=>{
  const key='iuhw_id_quiz_progress_v3',s=JSON.parse(localStorage.getItem(key)||'{"answers":{}}');
@@ -206,6 +207,15 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     await other.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Reconnect'));
     assert(await other.isDisabled('#librarySync'));
     assert(await other.isEnabled('#libraryLink'));
+    await fresh.goto(host+'/account.html');
+    await fresh.evaluate(()=>{localStorage.clear();sessionStorage.clear()});
+    assert.equal(await login(fresh,true,'fixture-new','second'),201);
+    await openQuiz(fresh);
+    await fresh.click('#localMatomeBtn');
+    await fresh.click('#libraryDrive');
+    await fresh.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Drive connected'));
+    assert.match(await fresh.innerText('#libraryStats'),/0 on this device .* 0 synced/);
+    console.log('Separate users on one browser with the same mock Drive passed');
     console.log('My Library upload and PDF rendering on a fresh device passed');
   }
   console.log('Private library, second browser and password rotation passed');

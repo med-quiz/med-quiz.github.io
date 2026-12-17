@@ -473,7 +473,7 @@
     const a = document.createElement('a');
     a.id = 'zkAccountNavBtn';
     a.className = 'zk-nav-btn';
-    a.href = './account.html?v=v78';
+    a.href = './account.html?v=v79';
     target.parentNode.insertBefore(a, target.nextSibling);
     renderNavAccountBtn();
 
@@ -494,7 +494,7 @@
   else init();
 
   // Public Google OAuth Web client identifier. Never use a client secret here.
-  const DRIVE_CLIENT_ID = '';
+  const DRIVE_CLIENT_ID = '23647921161-mpfktjbu0t56q7sicv16km405gatmn47.apps.googleusercontent.com';
   const driveScope = 'https://www.googleapis.com/auth/drive.appdata';
   const googleApi = 'https://www.googleapis.com';
   let gisReady;
