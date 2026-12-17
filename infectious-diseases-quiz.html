@@ -484,7 +484,7 @@
     #ambossFabAi { bottom:calc(10px + env(safe-area-inset-bottom)); right:10px; }
   }
 </style>
-<script src="./question-ids.js?v=73"></script>
+<script src="./question-ids.js?v=84"></script>
 <script src="./course.js?v=80"></script>
 <script src="./quiz-markdown.js?v=63"></script>
 <style>
@@ -1557,7 +1557,7 @@ const MATOME_CLIPS = {};
   let manifestRequest;
   async function fetchManifest(){
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v83',{signal:AbortSignal.timeout(8000)});
+      const res = await fetch('./pdfs/manifest.json?v=v84',{signal:AbortSignal.timeout(8000)});
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     return pdfManifest || {};
@@ -1598,11 +1598,11 @@ const MATOME_CLIPS = {};
   }
 
   async function fetchDomain(domId, background) {
-    const cacheKey = 'med_quiz_dom_v83_' + domId;
+    const cacheKey = 'med_quiz_dom_v84_' + domId;
     let blocks;
     try { blocks = JSON.parse(sessionStorage.getItem(cacheKey)); } catch (_) {}
     if (!blocks) {
-      const res = await fetch('./data/' + domId + '.json?v=v83', {priority:background ? 'low' : 'auto'});
+      const res = await fetch('./data/' + domId + '.json?v=v84', {priority:background ? 'low' : 'auto'});
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       blocks = JSON.parse(text);
@@ -1719,17 +1719,40 @@ const MATOME_CLIPS = {};
 
   const $ = id => document.getElementById(id);
 
+  const attemptFields = ['answers','flags','hintsUsed','eliminated','highlights'];
+  function restoreAttempt(session, bank) {
+    const progress = session ? sessionProgress(session, currentAnswers(bank.answers)) : bank;
+    state.answers = currentAnswers(progress.answers);
+    state.flags = currentFlags(progress.flags);
+    for (const field of ['hintsUsed','eliminated','highlights']) state[field] = progress[field] || {};
+    state.tipShown = {};
+    retriedInSession = progress.retries || {};
+  }
+  // Only newly graded answers affect the overall dashboard. Reopening an
+  // older session must never replace a more recent grade in the bank.
+  const newGrades = {}, flagChanges = {};
+  function storedBank() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+    catch { return {}; }
+  }
+  function bankSnapshot(snapshot) {
+    if (!state.activeSessionId) return snapshot;
+    const bank = storedBank();
+    for (const key of attemptFields) snapshot[key] = bank[key] || {};
+    Object.assign(snapshot.answers, newGrades);
+    for (const [id,flag] of Object.entries(flagChanges)) {
+      if (flag) snapshot.flags[id]=true;
+      else delete snapshot.flags[id];
+    }
+    return snapshot;
+  }
   window.addEventListener('mq:synced', ({detail}) => {
     const p=detail.progress || {};
     const selectedId=state.queue[state.currentIdx]?.id;
     state.shuffleOrders=p.shuffleOrders || {};
     state.blockPositions=p.blockPositions || {};
-    state.answers=currentAnswers(p.answers);
-    state.flags=currentFlags(p.flags);
-    state.highlights=p.highlights || {};
-    state.eliminated=p.eliminated || {};
-    state.hintsUsed=p.hintsUsed || {};
     const session=detail.sessions?.find(x=>x.id===state.activeSessionId);
+    if(!state.activeSessionId || session) restoreAttempt(session,p);
     const order=state.shuffleOrders[orderKey()];
     if (order || (session && state.activeMode==='SAVED_SESSION')) {
       state.queue=ordered(state.queue,order?.ids || session.qIds);
@@ -1927,10 +1950,13 @@ const MATOME_CLIPS = {};
 
   function saveState() {
     rememberBlockQuestion();
-    const snap = buildSnapshot();
+    if (state.activeSessionId) persistActiveSessionIdx();
+    const snap = bankSnapshot(buildSnapshot());
     persist.lastSavedAt = snap.savedAt;
     persist.dirtySinceExport = true;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snap)); persist.localStorageOk = true; } catch (e) { persist.localStorageOk = false; }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
+      for (const map of [newGrades,flagChanges]) for (const key of Object.keys(map)) delete map[key];
+      persist.localStorageOk = true; } catch (e) { persist.localStorageOk = false; }
     try { window.name = 'IUHW_QUIZ_STATE:' + JSON.stringify(snap); } catch (e) {}
     idbWrite(snap);
     opfsWrite(snap);
@@ -2992,7 +3018,7 @@ const MATOME_CLIPS = {};
     renderQuestion();
   }
 
-  const retriedInSession = {};
+  let retriedInSession = {};
   const pageAttemptSessionKey = 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
 
   function checkCurrentAnswer() {
@@ -3026,6 +3052,7 @@ const MATOME_CLIPS = {};
     rec.ts = Date.now();
     rec.hammers = typeof getQuestionHammers === 'function' ? getQuestionHammers(q) : 2;
     rec.highYield = !!(q.isStarred);
+    if(state.activeSessionId) newGrades[q.id]={...rec};
     try {
       const log = batchLog || JSON.parse(localStorage.getItem('iuhw_analysis_log_v1') || '[]');
       const curSessKey = state.activeSessionId || pageAttemptSessionKey;
@@ -3082,6 +3109,7 @@ const MATOME_CLIPS = {};
       rec.checked = true;
       rec.correct = arraysEqualSorted(rec.selected, q.answer);
       state.answers[id] = rec;
+      if (state.activeSessionId) newGrades[id] = {...rec, ts:Date.now()};
       if (rec.correct) score++;
       if (!byBlock[q._blockShort]) byBlock[q._blockShort] = { c: 0, t: 0 };
       byBlock[q._blockShort].t++;
@@ -3432,6 +3460,7 @@ const MATOME_CLIPS = {};
     const q = state.queue[state.currentIdx];
     if (!q) return;
     if (state.flags[q.id]) delete state.flags[q.id]; else state.flags[q.id] = true;
+    if(state.activeSessionId) flagChanges[q.id]=!!state.flags[q.id];
     saveState(); renderHeaderStats(); renderQuestion();
   });
   $('finishMockBtn').addEventListener('click', submitMockExam);
@@ -3492,21 +3521,9 @@ const MATOME_CLIPS = {};
   if (!loadedSync) {
     Promise.all([idbRead().catch(() => null), opfsRead().catch(() => null)]).then(([idbData, opfsData]) => {
       const saved = idbData || opfsData;
-      if (saved && Object.keys(state.answers).length === 0) {
-        const wasSess = state.activeMode === 'SAVED_SESSION';
-        const savedSid = state.activeSessionId;
-        const savedQ = state.queue;
-        const savedIdx = state.currentIdx;
+      if (saved && !state.activeSessionId && Object.keys(state.answers).length === 0) {
         applySnapshot(saved, false);
-        if (wasSess) {
-          if (state.batchId) state.quizMode = 'exam';
-          state.activeMode = 'SAVED_SESSION';
-          state.activeSessionId = savedSid;
-          state.queue = savedQ;
-          state.currentIdx = savedIdx;
-        } else {
-          rebuildQueue(false);
-        }
+        rebuildQueue(false);
         renderAll();
       }
       updateSaveIndicator();
@@ -3579,6 +3596,8 @@ const MATOME_CLIPS = {};
       const idx = list.findIndex(s => s && s.id === state.activeSessionId);
       if (idx >= 0) {
         const curQ = state.queue[state.currentIdx];
+        list[idx].progress = Object.fromEntries(attemptFields.map(key=>[key,state[key]]));
+        list[idx].progress.retries = retriedInSession;
         if (inBatch()) {
           list[idx].batchAnswers = state.batchAnswers;
           list[idx].batchSubmitted = state.batchSubmitted;
@@ -3622,6 +3641,10 @@ const MATOME_CLIPS = {};
     if (!raw) return false;
     const parts = raw.split('/');
     const key = parts[0];
+    if(key !== 'session' && state.activeSessionId) {
+      state.activeSessionId = state.batchId = null;
+      restoreAttempt(null,storedBank());
+    }
     const num = parts[1] ? parseInt(parts[1], 10) : NaN;
 
     // Resume a persistent Question Session — ALWAYS opens the latest recently opened question (even if user switched Blocks or used Browser Back!)
@@ -3635,6 +3658,7 @@ const MATOME_CLIPS = {};
       sess.qIds = sessionQuestionIds(sess.qIds);
       if (!sess.qIds.length) return false;
       state.activeSessionId = sid;
+      restoreAttempt(sess, storedBank());
       state.quizMode = sess.quizMode === 'batch' ? 'exam' : sess.quizMode === 'exam' ? 'exam' : 'study';
       state.filter = 'all';
       sess.lastQId = currentId(sess.lastQId);
@@ -4430,7 +4454,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v83`);
+        const res = await fetch(`./rag/${domId}.json?v=v84`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -5655,6 +5679,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v83"></script>
+<script src="./zk-auth.js?v=v84"></script>
 </body>
 </html>

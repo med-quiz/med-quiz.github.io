@@ -591,7 +591,7 @@
   @media (max-width: 820px) { .dash-grid, .sb-body { grid-template-columns: 1fr; } .sb-left { border-right: none; border-bottom: 1px solid var(--border); } }
   @media (max-width: 560px) { .theme-lbl { display: none; } main { padding-top: 24px; } }
 </style>
-<script src="./question-ids.js?v=73"></script>
+<script src="./question-ids.js?v=84"></script>
 <script src="./course.js?v=80"></script>
 <script src="./quiz-markdown.js?v=63"></script>
 <style>
@@ -1101,7 +1101,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v83';
+const QUIZ_VER = 'v84';
 
 const HUB_I18N = {
   en: {
@@ -2231,11 +2231,13 @@ const SB_BLOCKS = [
       const qIds = Array.isArray(s.qIds) ? sessionQuestionIds(s.qIds) : [];
       const tot = Array.isArray(s.qIds) ? qIds.length : (s.count || 0);
       let done = 0, cPure = 0, cHint = 0, wrong = 0;
+      const progress = sessionProgress(s, globalAns);
+      const grades = currentAnswers(s.quizMode === 'batch' ? s.batchAnswers : progress.answers);
       qIds.forEach(qid => {
-        const a = s.quizMode === 'batch' ? s.batchAnswers?.[qid] : globalAns[qid];
+        const a = grades[qid];
         if (a && a.checked) {
           done++;
-          if (a.correct) { const uh = typeof a.usedHint === 'boolean' ? a.usedHint : !!globalHints[qid]; if (uh) cHint++; else cPure++; }
+          if (a.correct) { const uh = typeof a.usedHint === 'boolean' ? a.usedHint : !!progress.hintsUsed?.[qid]; if (uh) cHint++; else cPure++; }
           else wrong++;
         }
       });
@@ -2441,11 +2443,13 @@ const SB_BLOCKS = [
         const qIds = Array.isArray(s.qIds) ? sessionQuestionIds(s.qIds) : [];
         const tot = Array.isArray(s.qIds) ? qIds.length : (s.count || 0);
         let done = 0, cPure = 0, cHint = 0, wrong = 0;
+        const progress = sessionProgress(s, globalAns);
+        const grades = currentAnswers(s.quizMode === 'batch' ? s.batchAnswers : progress.answers);
         qIds.forEach(qid => {
-          const a = s.quizMode === 'batch' ? s.batchAnswers?.[qid] : globalAns[qid];
+          const a = grades[qid];
           if (a && a.checked) {
             done++;
-            if (a.correct) { const uh = typeof a.usedHint === 'boolean' ? a.usedHint : !!globalHints[qid]; if (uh) cHint++; else cPure++; }
+            if (a.correct) { const uh = typeof a.usedHint === 'boolean' ? a.usedHint : !!progress.hintsUsed?.[qid]; if (uh) cHint++; else cPure++; }
             else wrong++;
           }
         });
@@ -2937,6 +2941,7 @@ const SB_BLOCKS = [
       title,
       createdAt: Date.now(),
       quizMode: sbMode,
+      progress: {},
       status: sbStatus,
       blocks: [...sbSelectedBlocks],
       hammers: [...sbHammers],
@@ -2998,6 +3003,6 @@ const SB_BLOCKS = [
   renderSessionsAndDonut();
 })();
 </script>
-<script src="./zk-auth.js?v=v83"></script>
+<script src="./zk-auth.js?v=v84"></script>
 </body>
 </html>

@@ -236,3 +236,23 @@ function questionBlock(id) {
   const key = currentId(id);
   return reassignedBlocks[key] || String(key || '').split('-')[0];
 }
+
+// Older sessions shared one answer map. Recover only grades attributable to
+// this session, never another attempt's selection or the account-wide flags.
+function sessionProgress(session, globalAnswers = {}) {
+  if (session.progress) return session.progress;
+  const answers = {};
+  if (session.quizMode === 'batch') return {answers:session.batchSubmitted ? session.batchAnswers : {}};
+  try {
+    const log = JSON.parse(localStorage.getItem('iuhw_analysis_log_v1') || '[]');
+    for (const entry of log) {
+      if (entry?.sessionKey !== session.id) continue;
+      const id = currentId(entry.qid);
+      const grade = globalAnswers[id];
+      answers[id] = grade?.checked && grade.ts === entry.ts ? grade :
+        {checked:true, selected:[], migrated:true, correct:!!entry.correct,
+         usedHint:!!entry.usedHint, ts:entry.ts, timeMs:entry.timeMs};
+    }
+  } catch (_) {}
+  return {answers};
+}

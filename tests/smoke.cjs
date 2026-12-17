@@ -19,6 +19,49 @@ const fs=require('node:fs'), path=require('node:path'),assert=require('node:asse
   });
   assert.equal(new Set(ids).size,ids.length);
   assert(ids.length>=50);
+  await p.evaluate(id=>{
+    localStorage.iuhw_sessions_v1=JSON.stringify(['first','second','exam'].map(name=>({
+      id:name,title:name,qIds:[id],createdAt:Date.now(),quizMode:name==='exam'?'exam':'study',progress:{}
+    })));
+  },ids[0]);
+  const openAttempt=async name=>{
+    await p.goto('https://mq.test/infectious-diseases-quiz.html?test='+name+'#session/'+name);
+    await p.waitForSelector('.opt-btn');
+  };
+  await openAttempt('first');
+  await p.click('#flagBtn');
+  await p.click('#checkBtn');
+  await p.waitForSelector('#clearAnsBtn');
+  for(const name of ['second','exam']){
+    await openAttempt(name);
+    assert(await p.isHidden('#clearAnsBtn'));
+    assert.equal(await p.getAttribute('#flagBtn','aria-pressed'),'false');
+  }
+  await p.goto('https://mq.test/index.html');
+  for(const name of ['first','second','exam']){
+    const row=p.locator('.sess-row').filter({has:p.locator('[data-del-sess="'+name+'"]')}).first();
+    assert.equal(await row.locator('.sess-cnt').textContent(),name==='first'?'1/1':'0/1');
+  }
+  await openAttempt('second');
+  await p.click('#checkBtn');
+  await p.click('#clearAnsBtn');
+  await p.reload();
+  await p.waitForSelector('#checkBtn');
+  await openAttempt('first');
+  await p.waitForSelector('#clearAnsBtn');
+  assert.equal(await p.getAttribute('#flagBtn','aria-pressed'),'true');
+  await p.evaluate(()=>{
+    const list=JSON.parse(localStorage.iuhw_sessions_v1);
+    for(const session of list) delete session.progress;
+    localStorage.iuhw_sessions_v1=JSON.stringify(list);
+  });
+  await openAttempt('exam');
+  assert(await p.isHidden('#clearAnsBtn'));
+  await openAttempt('first');
+  await p.waitForSelector('#clearAnsBtn');
+  assert.equal(await p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_sessions_v1)[0].progress.answers).length),1);
+  console.log('Overlapping sessions, history, retry, flags and resume passed.');
+  await p.goto('https://mq.test/index.html');
   await p.evaluate(qIds=>localStorage.iuhw_sessions_v1=JSON.stringify([{id:'test',qIds,quizMode:'batch'}]),['L11-S01','L17-Q01','L21-S01','L04-Q17',...ids.filter(id=>id!=='L04-Q17').slice(0,49)]);
   await p.goto('https://mq.test/infectious-diseases-quiz.html#session/test');
   await p.waitForSelector('.opt-btn');
