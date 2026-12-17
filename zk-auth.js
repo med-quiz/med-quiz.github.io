@@ -473,7 +473,7 @@
     const a = document.createElement('a');
     a.id = 'zkAccountNavBtn';
     a.className = 'zk-nav-btn';
-    a.href = './account.html?v=v81';
+    a.href = './account.html?v=v82';
     target.parentNode.insertBefore(a, target.nextSibling);
     renderNavAccountBtn();
 
@@ -497,7 +497,7 @@
   const DRIVE_CLIENT_ID = '23647921161-mpfktjbu0t56q7sicv16km405gatmn47.apps.googleusercontent.com';
   const driveScope = 'https://www.googleapis.com/auth/drive.appdata';
   const folderScope = 'https://www.googleapis.com/auth/drive.file';
-  const pickerBrowserKey = ''; // Restricted public browser key for Google Picker, when enabled.
+  const pickerBrowserKey = 'AIzaSyCArlsc3q683SbXYH2jt34Wi293dMwYDbY'; // Public web key restricted to Google Picker and the two approved referrers.
   const folderType = 'application/vnd.google-apps.folder';
   const googleApi = 'https://www.googleapis.com';
   let gisReady;
