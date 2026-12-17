@@ -121,3 +121,14 @@ for (const [id,block] of Object.entries({
 assert.doesNotMatch(bank.get('L09-P01').prompt,/Case [12]|ETEC|Shigella/i);
 assert.doesNotMatch(bank.get('L12-Q20').prompt,/cured|lupus|no syphilis history/i);
 assert.doesNotMatch(bank.get('L12-Q17').options.join(' '),/painful|painless/i);
+
+for (const q of bank.values()) {
+  for (const lesson of Object.keys(q.readerPages)) {
+    assert(!['L21','L22'].includes(lesson),q.id);
+    assert.match(manifest[lesson].sha256,/^[a-f0-9]{64}$/);
+  }
+}
+assert.deepEqual(bank.get('L17-Q12').readerPages,{L17:[3],L32:[1]});
+assert.deepEqual(bank.get('L17-Q05').readerPages,{L41:[2]});
+assert.deepEqual(bank.get('L27-Q06').readerPages,{L43:[2,3]});
+assert.deepEqual(bank.get('L16-Q20').readerPages,{L32:[4]});

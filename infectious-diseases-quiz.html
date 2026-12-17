@@ -315,7 +315,13 @@
     #app:has(#blueprintPanel:not(.hidden)) #workspaceShell { --quiz-header:0px; }
   }
   .pdf-reader-body { overflow:auto; contain:size; aspect-ratio:var(--page-ratio, 1 / 1.414); }
-  .pdf-reader-body:has(.pdf-canvas:not(.hidden)) { display:grid; grid-template-columns:minmax(0,1fr); align-items:safe center; }
+  .pdf-reader-body { position:relative; display:block; }
+  .pdf-canvas + .pdf-canvas { margin-top:8px; }
+  .pdf-findbar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px; font-size:13px; }
+  .pdf-findbar[hidden] { display:none; }
+  .pdf-findbar input { min-width:0; flex:1 1 90px; background:var(--content); padding:5px; }
+  .pdf-findbar button,.pdf-find { min-width:28px; min-height:28px; }
+  .pdf-match { position:absolute; pointer-events:none; background:#ffbd0059; outline:1px solid #de9000; }
 
   .opaque-sidebar { background-color: var(--sidebar, #f8fafc) !important; }
   .pill-scroll::-webkit-scrollbar { height: 5px; width: 5px; }
@@ -556,7 +562,6 @@
           <span id="localMatomeDot" class="w-2 h-2 rounded-full inline-block" style="background:var(--muted-foreground)"></span>
           <span id="localMatomeLbl">My Library</span>
         </button>
-        <input id="localMatomeFallbackInput" type="file" webkitdirectory multiple accept=".pdf" class="hidden" />
         <button id="blueprintBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)] inline-flex items-center gap-1.5">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg> Blueprint
         </button>
@@ -806,20 +811,22 @@
   <p id="libraryStats"></p>
   <p id="libraryHelp"></p>
   <div class="lib-row">
+        <input id="localMatomeFallbackInput" type="file" webkitdirectory multiple accept=".pdf" class="hidden" />
     <button id="libraryLink" type="button"></button>
     <button id="libraryFiles" type="button"></button>
     <input type="file" id="libraryFileInput" accept=".pdf,application/pdf" multiple hidden>
   </div>
   <div class="lib-row">
+    <select id="libraryFolders"><option value="folder"></option><option value="private"></option></select>
     <button id="libraryDrive" type="button" disabled></button>
-    <button id="libraryFolders" type="button" disabled></button>
   </div>
   <div class="lib-row" id="libraryDestination" hidden>
     <select id="libraryFolder"></select>
     <button id="libraryCreate"></button>
     <button id="libraryPick" hidden></button>
+    <button id="libraryImport" hidden></button>
   </div>
-  <label class="lib-row"><input type="checkbox" id="libraryAll"><span id="libraryAllLabel"></span></label>
+  <label class="lib-row" id="librarySelection"><input type="checkbox" id="libraryAll"><span id="libraryAllLabel"></span></label>
   <button type="button" id="libraryRecent" hidden></button>
   <div id="libraryItems"></div>
   <div class="lib-row"><button id="librarySync" type="button" disabled></button></div>
@@ -1150,7 +1157,10 @@ const MATOME_CLIPS = {};
     recent:['Select last import only','Chỉ chọn lần nhập gần nhất','直前の追加分のみ選択','최근 추가한 파일만 선택','仅选中上次导入的文件','ເລືອກແຕ່ໄຟລ໌ທີ່ເພີ່ມລ່າສຸດ'],
     folderHelp:['Choose an authorized folder or create a new one in My Drive.','Chọn thư mục đã cấp quyền hoặc tạo thư mục mới trong Drive của tôi.','許可済みのフォルダを選ぶか、マイドライブに新規作成します。','허용된 폴더를 선택하거나 내 드라이브에 새 폴더를 만드세요.','选择已授权的文件夹或在我的云端硬盘中新建。','ເລືອກໂຟນເດີທີ່ອະນຸຍາດ ຫຼື ສ້າງໃໝ່ໃນ Drive.'],
     title:["My Library", "Thư viện của tôi", "マイライブラリ", "내 라이브러리", "我的资料库", "ຫ້ອງສະໝຸດຂອງຂ້ອຍ"],
-    help:["Add PDFs, choose private storage or a Drive folder, then select files to sync. Copies are encrypted. Only verified course PDFs appear in answers.", "Thêm PDF, chọn kho riêng hoặc thư mục Drive rồi chọn tệp để đồng bộ. Bản sao được mã hóa. Chỉ PDF khớp bài giảng mới hiện trong lời giải.", "PDFを追加し、非公開領域またはDriveフォルダを選び、同期するファイルを選択します。コピーは暗号化され、確認済みの教材のみ解説に表示されます。", "PDF를 추가하고 비공개 저장소 또는 Drive 폴더와 동기화할 파일을 선택하세요. 사본은 암호화되며 확인된 강의 자료만 해설에 표시됩니다.", "添加 PDF，选择私有空间或 Drive 文件夹，再选择要同步的文件。副本已加密，解析仅显示匹配的课程资料。", "ເພີ່ມ PDF ເລືອກບ່ອນເກັບສ່ວນຕົວ ຫຼື ໂຟນເດີ Drive ແລ້ວເລືອກໄຟລ໌ເພື່ອຊິງ. ສຳເນົາຖືກເຂົ້າລະຫັດ. ສະແດງສະເພາະບົດຮຽນທີ່ກວດແລ້ວໃນຄຳອະທິບາຍ"],
+    help:['Add a folder or PDFs to read on this device immediately. Drive is optional. Only matching editions open in answers.','Thêm thư mục hoặc PDF để đọc ngay trên máy. Drive là tùy chọn. Lời giải chỉ mở đúng phiên bản tài liệu.','端末に追加するとすぐ読めます。Drive は任意です。解説には一致する版のみ表示します。','기기에 추가하면 바로 읽을 수 있습니다. Drive는 선택 사항이며 일치하는 판만 해설에 표시됩니다.','添加文件夹或 PDF 即可在本机阅读。Drive 可选。解析仅显示匹配的版本。','ເພີ່ມ PDF ເພື່ອອ່ານໃນເຄື່ອງ. Drive ເປັນທາງເລືອກ.'],
+    import:['Import PDFs from Drive','Nhập PDF từ Drive','Drive から PDF を追加','Drive에서 PDF 가져오기','从 Drive 导入 PDF','ນຳເຂົ້າ PDF ຈາກ Drive'],
+    duplicate:['Duplicate filename skipped','Bỏ qua tên tệp trùng','同名ファイルをスキップ','중복 파일 이름 건너뜀','已跳过重名文件','ຂ້າມຊື່ຊ້ຳ'],
+    matched:['matched to lessons','tệp khớp bài học','件の教材が一致','개 강의 일치','个课程匹配','ກົງກັບບົດຮຽນ'],
     link:["Add folder", "Thêm thư mục", "フォルダを追加", "폴더 추가", "添加文件夹", "ເພີ່ມໂຟນເດີ"],
     files:["Add PDFs", "Thêm PDF", "PDFを追加", "PDF 추가", "添加 PDF", "ເພີ່ມ PDF"],
     drive:["Connect Google Drive", "Kết nối Google Drive", "Google Drive に接続", "Google Drive 연결", "连接 Google Drive", "ເຊື່ອມຕໍ່ Google Drive"],
@@ -1250,7 +1260,7 @@ const MATOME_CLIPS = {};
     lib('Status').textContent=[extra,word(key)].filter(Boolean).join(' ');
   }
   function pendingIds(){
-    return Object.keys(localPdfFileMap).filter(id=>!cloudIds.has(id));
+    return Object.keys(localPdfFileMap).filter(id=>!aliases(id).some(k=>cloudIds.has(k)));
   }
   function libraryControls(){
     const pending=pendingIds();
@@ -1258,26 +1268,34 @@ const MATOME_CLIPS = {};
     lib('All').checked=!!pending.length && count===pending.length;
     lib('All').indeterminate=count>0 && count<pending.length;
     lib('All').disabled=busy || !pending.length;
-    lib('Recent').hidden=!pending.some(id=>lastImport.has(id));
+    lib('Selection').hidden=!destination;
+    lib('Sync').hidden=!destination;
+    lib('Recent').hidden=!destination || !pending.some(id=>lastImport.has(id));
     lib('Recent').disabled=busy;
     lib('Recent').textContent=word('recent');
     lib('Sync').disabled=busy || !cloud || !destination || !count;
     lib('Sync').textContent=word('sync')+(count?' ('+count+')':'');
     for(const id of ['Files','Link','Create','Folder','Pick']) lib(id).disabled=busy;
     for(const id of ['Drive','Folders']) lib(id).disabled=busy || preparing || !candidate;
-    lib('Folders').hidden=folderMode;
+    lib('Folders').hidden=!!cloud;
+    lib('Import').hidden=!folderMode || !cloud?.canPick;
+    lib('Import').disabled=busy;
+    lib('Folder').disabled=busy;
+    lib('Folders').ariaLabel='Google Drive';
+    lib('Folders').options[0].text=word('folders');
+    lib('Folders').options[1].text=word('private');
     lib('Destination').hidden=!folderMode;
     lib('Pick').hidden=!cloud?.canPick;
   }
   function updateLocalMatomeBtnUi(){
     const ids=new Set([...Object.keys(localPdfFileMap),...cloudIds]);
-    lib('Stats').textContent=Object.keys(localPdfFileMap).length+' '+word('local')+' · '+cloudIds.size+' '+word('synced');
+    lib('Stats').textContent=Object.keys(localPdfFileMap).length+' '+word('local')+' · '+cloudIds.size+' '+word('synced')+' · '+Object.keys(pdfManifest||{}).filter(id=>pdfManifest[id].sha256 && storedId(id)).length+' '+word('matched');
     document.getElementById('localMatomeDot').style.background=ids.size?'var(--success)':'var(--muted-foreground)';
     const lbl=document.getElementById('localMatomeLbl');
     lbl.textContent=lbl.closest('button').title=word('title');
     lib('Language').value=siteUiLang;
     lib('Close').ariaLabel=word('close');
-    for(const id of ['Title','Link','Files','Create','Pick','Folders','Help']) lib(id).textContent=word(id.toLowerCase());
+    for(const id of ['Title','Link','Files','Create','Pick','Import','Help']) lib(id).textContent=word(id.toLowerCase());
     lib('AllLabel').textContent=word('all');
     lib('Drive').textContent=word(cloud?'disconnect':'drive');
     lib('Folder').ariaLabel=word('folders');
@@ -1287,14 +1305,17 @@ const MATOME_CLIPS = {};
     if(!libraryModal.open) return;
     const rows=document.createDocumentFragment();
     for(const id of ids){
+      if(storedId(id)!==id) continue;
       const name=localPdfFileMap[id]?.name || cloud?.name(id) || id+'.pdf';
       const row=document.createElement('label'), text=document.createElement('span');
       text.textContent=name;
-      if(!cloudIds.has(id)){
-        const box=document.createElement('input');
-        box.type='checkbox'; box.checked=selectedPdfs.has(id); box.disabled=busy;
-        box.onchange=()=>{if(box.checked) selectedPdfs.add(id); else selectedPdfs.delete(id); libraryControls();};
-        row.append(box);
+      if(!aliases(id).some(k=>cloudIds.has(k))){
+        if(destination){
+          const box=document.createElement('input');
+          box.type='checkbox'; box.checked=selectedPdfs.has(id); box.disabled=busy;
+          box.onchange=()=>{if(box.checked) selectedPdfs.add(id); else selectedPdfs.delete(id); libraryControls();};
+          row.append(box);
+        }
       } else text.textContent='✓ '+name;
       const download=document.createElement('button');
       download.textContent=word('download'); download.disabled=busy;
@@ -1321,10 +1342,18 @@ const MATOME_CLIPS = {};
     const q=state.queue[state.currentIdx];
     if(q && !$('qExplanation').classList.contains('hidden')) renderMainPdfReaders(q);
   }
+  const conflictNames=new Set();
   function replaceCloudIds(ids){
+    conflictNames.clear();
     for(const id of cloudIds) if(!localPdfFileMap[id]) delete pdfDocCache[id];
     cloudIds.clear();
-    for(const id of ids) cloudIds.add(id);
+    for(const id of ids) {
+      if(conflicts(id,cloud?.name(id)||id+'.pdf')){
+        conflictNames.add(filenameKey(cloud?.name(id)||id+'.pdf'));
+        continue;
+      }
+      cloudIds.add(id);
+    }
   }
   function disconnectLibrary(){
     cloud?.disconnect(); cloud=null; candidate=null;
@@ -1355,7 +1384,7 @@ const MATOME_CLIPS = {};
     if(client!==cloud) return;
     destination=id;
     replaceCloudIds(ids);
-    status(folderMode?'ready':'private');
+    status(conflictNames.size?'duplicate':folderMode?'ready':'private');
   }
   async function connect(folders){
     const client=window.MED_QUIZ_ZK.libraryClient();
@@ -1364,19 +1393,27 @@ const MATOME_CLIPS = {};
       const listing=folders ? await client.folders() : await client.list();
       if(pageOwner!==libraryOwner()) throw Error();
       cloud?.disconnect(); cloud=client; folderMode=folders;
-      selectedPdfs.clear();
       destination=folders?'':'appDataFolder';
       replaceCloudIds(folders?[]:listing);
       lib('Folder').replaceChildren(new Option(word('folders'),''));
       if(folders) for(const entry of listing) lib('Folder').add(new Option(entry.name,entry.id));
-      status(folders?'folderHelp':'ready');
+      status(conflictNames.size?'duplicate':folders?'folderHelp':'ready');
     }catch(e){client?.disconnect();throw e;}
+    if(folders && client.canPick) await addFolder(true);
   }
   lib('Drive').onclick=()=>{
-    if(!cloud) return task(()=>connect(false));
+    if(!cloud) return task(()=>connect(lib('Folders').value==='folder'));
     if(window.confirm(word('confirm'))) disconnectLibrary();
   };
-  lib('Folders').onclick=()=>task(()=>connect(true));
+  lib('Import').onclick=()=>task(async()=>{
+    const client=cloud;
+    libraryModal.close();
+    let docs;
+    try { docs=await client.pickFolder(true); }
+    finally { if(!libraryModal.open) libraryModal.showModal(); }
+    if(!docs || client!==cloud) return status('');
+    await importPdfs({files:docs},client);
+  });
   lib('Folder').onchange=()=>task(async()=>{
     selectedPdfs.clear();
     try { await loadFolder(cloud,lib('Folder').value); }
@@ -1395,7 +1432,6 @@ const MATOME_CLIPS = {};
     }
     if(!entry || client!==cloud) return status('folderHelp');
     if(![...lib('Folder').options].some(o=>o.value===entry.id)) lib('Folder').add(new Option(entry.name,entry.id));
-    selectedPdfs.clear();
     await loadFolder(client,entry.id);
     lib('Folder').value=entry.id;
   }
@@ -1421,7 +1457,8 @@ const MATOME_CLIPS = {};
       status('busy',(i+1)+' / '+pending.length);
       const rec=await loadLocalPdfBlobIdb(id);
       const bytes=await rec.blob.arrayBuffer();
-      if(await pdfId(bytes)!==id || client!==cloud) throw Error();
+      if(conflictNames.has(filenameKey(rec.name)) || conflicts(id,rec.name)) return status('duplicate',rec.name);
+      if(!aliases(id).includes(await pdfId(bytes)) || client!==cloud) throw Error();
       await client.put(id,bytes,rec.name);
       if(client!==cloud) throw Error();
       selectedPdfs.delete(id); cloudIds.add(id);
@@ -1435,24 +1472,47 @@ const MATOME_CLIPS = {};
     const manifest=await ensurePdfManifest();
     return Object.keys(manifest).find(id=>manifest[id].sha256===hash) || 'P'+hash;
   }
-  async function importPdfs(input){
+  function aliases(id){
+    const hash=pdfManifest?.[id]?.sha256;
+    if(hash) return [id,'P'+hash];
+    const lesson=id.startsWith('P') && Object.keys(pdfManifest||{}).find(k=>pdfManifest[k].sha256===id.slice(1));
+    return lesson ? [lesson,id] : [id];
+  }
+  function storedId(id){
+    const keys=aliases(id);
+    return keys.find(k=>localPdfFileMap[k]) || keys.find(k=>cloudIds.has(k));
+  }
+  const filenameKey=name=>name?.normalize('NFKC').trim().toLowerCase();
+  function conflicts(id,name){
+    const keys=aliases(id);
+    return [...Object.keys(localPdfFileMap),...cloudIds].some(k=>!keys.includes(k) &&
+      [localPdfFileMap[k]?.name,cloudIds.has(k)?cloud?.name(k):null].some(n=>n && filenameKey(n)===filenameKey(name)));
+  }
+  async function importPdfs(input,client=null){
     const files=[...input.files].filter(f=>/\.pdf$/i.test(f.name));
     input.value='';
-    let skipped=0;
+    let skipped=0, duplicates=0;
     lastImport.clear();
     selectedPdfs.clear();
     for(const [i,file] of files.entries()){
       status('busy',(i+1)+' / '+files.length);
       if(pageOwner!==libraryOwner()) throw Error();
       try {
-        const id=await pdfId(await file.arrayBuffer());
-        if(!id || pageOwner!==libraryOwner() || !await saveLocalPdfBlobIdb(id,file.name,file)){skipped++;continue;}
+        const blob=client ? await client.readPickedPdf(file.id) : file;
+        if(client && cloud!==client) throw Error();
+        const bytes=await blob.arrayBuffer();
+        const matched=await pdfId(bytes);
+        if(!matched){skipped++;continue;}
+        const id=storedId(matched)||matched;
+        if(conflicts(id,file.name)){duplicates++;continue;}
+        if(!id || pageOwner!==libraryOwner() || !await saveLocalPdfBlobIdb(id,file.name,new Blob([bytes],{type:"application/pdf"}))){skipped++;continue;}
         lastImport.add(id);
         localPdfFileMap[id]={name:file.name};
         delete pdfDocCache[id];
       }catch{skipped++;}
     }
-    if(skipped || !files.length) status('skipped',String(skipped));
+    if(duplicates) status('duplicate',String(duplicates));
+    else if(skipped || !files.length) status('skipped',String(skipped));
     else status(pageOwner?'':'guest');
   }
   lib('Link').onclick=()=>document.getElementById('localMatomeFallbackInput').click();
@@ -1473,7 +1533,7 @@ const MATOME_CLIPS = {};
     pageOwner=libraryOwner();
     lib('Language').innerHTML=siteLangOptsHtml;
     updateLocalMatomeBtnUi();
-    const index=await localPdfIndex();
+    const [index]=await Promise.all([localPdfIndex(),ensurePdfManifest()]);
     if(pageOwner!==libraryOwner()) return;
     for(const [id,name] of index) localPdfFileMap[id]={name};
     refreshReader();
@@ -1490,12 +1550,17 @@ const MATOME_CLIPS = {};
 
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
+    if (manifestRequest) return manifestRequest;
+    manifestRequest=fetchManifest().finally(()=>{manifestRequest=null;});
+    return manifestRequest;
+  }
+  let manifestRequest;
+  async function fetchManifest(){
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v82');
+      const res = await fetch('./pdfs/manifest.json?v=v83',{signal:AbortSignal.timeout(8000)});
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
-    if (!pdfManifest) pdfManifest = {};
-    return pdfManifest;
+    return pdfManifest || {};
   }
   async function ensureClipLabels() {
     await ensurePdfManifest();
@@ -1533,11 +1598,11 @@ const MATOME_CLIPS = {};
   }
 
   async function fetchDomain(domId, background) {
-    const cacheKey = 'med_quiz_dom_v82_' + domId;
+    const cacheKey = 'med_quiz_dom_v83_' + domId;
     let blocks;
     try { blocks = JSON.parse(sessionStorage.getItem(cacheKey)); } catch (_) {}
     if (!blocks) {
-      const res = await fetch('./data/' + domId + '.json?v=v82', {priority:background ? 'low' : 'auto'});
+      const res = await fetch('./data/' + domId + '.json?v=v83', {priority:background ? 'low' : 'auto'});
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       blocks = JSON.parse(text);
@@ -2282,7 +2347,9 @@ const MATOME_CLIPS = {};
     return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('') === expected;
   }
 
-  async function loadPdfDocCached(lecId) {
+  async function loadPdfDocCached(lesson) {
+    const lecId=storedId(lesson);
+    if(!lecId || pageOwner!==libraryOwner()) throw Error('Session changed');
     if (pdfDocCache[lecId]) return pdfDocCache[lecId];
     if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js not loaded');
     if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
@@ -2292,7 +2359,7 @@ const MATOME_CLIPS = {};
     if (!localEntry && cloud && cloudIds.has(lecId)) {
       const client = cloud;
       const data = await client.get(lecId);
-      if (!await pdfMatches(lecId,data)) throw new Error('PDF_VERSION');
+      if (!await pdfMatches(lesson,data)) throw new Error('PDF_VERSION');
       const doc = await pdfjsLib.getDocument({data, isEvalSupported:false}).promise;
       if (cloud !== client || !cloudIds.has(lecId)) { doc.destroy(); throw Error('Session changed'); }
       pdfDocCache[lecId] = doc;
@@ -2302,8 +2369,9 @@ const MATOME_CLIPS = {};
     const fObj = (await loadLocalPdfBlobIdb(lecId))?.blob;
     if (!fObj) throw new Error('LOCAL_PDF_NOT_FOUND');
     const buf = await fObj.arrayBuffer();
-    if (!await pdfMatches(lecId, buf)) throw new Error('PDF_VERSION');
+    if (!await pdfMatches(lesson, buf)) throw new Error('PDF_VERSION');
     const doc = await pdfjsLib.getDocument({ data: buf, isEvalSupported:false }).promise;
+    if(pageOwner!==libraryOwner() || !localPdfFileMap[lecId]){doc.destroy();throw Error('Session changed');}
     pdfDocCache[lecId] = doc;
     return doc;
   }
@@ -2325,7 +2393,7 @@ const MATOME_CLIPS = {};
     await ensurePdfManifest();
     if (seq !== pdfRenderSeq) return;
     const allRefs = parsePdfRefs(q);
-    const refs = allRefs.filter(r => localPdfFileMap[r.lecId] || cloudIds.has(r.lecId));
+    const refs = allRefs.filter(r => storedId(r.lecId));
     wrap.classList.remove('pdf-grid-1', 'pdf-grid-2', 'pdf-grid-odd');
     wrap.classList.toggle('hidden', !refs.length);
     wrap.replaceChildren();
@@ -2351,13 +2419,21 @@ const MATOME_CLIPS = {};
               <button type="button" class="pdf-zoom-fit" aria-label="Fit to width" title="Fit to width">Fit</button>
             </div>
             <div class="flex items-center gap-1 shrink-0">
+              <button type="button" class="pdf-find" title="Find in PDF (Ctrl+F)" aria-label="Find in PDF">⌕</button>
               <button type="button" class="pdf-prev px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)]">‹</button>
               <span class="pdf-page-ind font-mono text-[11px] text-[var(--muted-foreground)] px-1">p. ${firstPage}</span>
               <button type="button" class="pdf-next px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)]">›</button>
-              <span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[10px] font-semibold text-[var(--success)]">${localPdfFileMap[r.lecId] ? 'Local' : 'My Library'}</span>
+              <span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[10px] font-semibold text-[var(--success)]">${localPdfFileMap[storedId(r.lecId)] ? 'Local' : 'My Library'}</span>
             </div>
           </div>
-          <div class="pdf-reader-body">
+          <div class="pdf-findbar" hidden>
+            <input type="search" aria-label="Find in PDF" placeholder="Find in PDF">
+            <output aria-live="polite"></output>
+            <button type="button" aria-label="Previous match">↑</button>
+            <button type="button" aria-label="Next match">↓</button>
+            <button type="button" aria-label="Close search">×</button>
+          </div>
+          <div class="pdf-reader-body" tabindex="0">
             <div class="pdf-status text-xs text-[var(--muted-foreground)] py-8">Loading ${escapeHtml(r.info.title)} (p. ${firstPage})...</div>
             <canvas class="pdf-canvas hidden"></canvas>
           </div>
@@ -2374,7 +2450,89 @@ const MATOME_CLIPS = {};
       let curPage = r.pages[0] || 1;
       let totalPages = 0;
       let docRef = null;
-      let renderTask = null, drawSeq = 0;
+      const sheets=[], jobs=new Map();
+      let stopped=false, scrolling=0, position=0;
+      const findbar=card.querySelector('.pdf-findbar'), field=findbar.querySelector('input');
+      const count=findbar.querySelector('output'), mark=document.createElement('div');
+      mark.className='pdf-match';
+      let results=[], cursor=-1, indexPromise, querySeq=0;
+      function highlight(){
+        mark.remove();
+        const hit=results[cursor];
+        if(!hit) return;
+        const c=sheets[hit.pg-1];
+        const x=c.offsetLeft+hit.x*c.clientWidth, y=c.offsetTop+hit.y*c.clientHeight;
+        Object.assign(mark.style,{left:x+'px',top:y+'px',width:hit.w*c.clientWidth+'px',height:hit.h*c.clientHeight+'px'});
+        bodyEl.append(mark);
+      }
+      function jump(step){
+        if(!results.length) return;
+        cursor=(cursor+step+results.length)%results.length;
+        count.textContent=(cursor+1)+' / '+results.length;
+        highlight();
+        bodyEl.scrollTop=mark.offsetTop-bodyEl.clientHeight*.35;
+        bodyEl.scrollLeft=mark.offsetLeft-bodyEl.clientWidth*.3;
+      }
+      async function indexText(){
+        const entries=[];
+        for(let pg=1;pg<=totalPages && !stopped;pg++){
+          const page=await docRef.getPage(pg), view=page.getViewport({scale:1});
+          const {items}=await page.getTextContent();
+          let text='';
+          const parts=[];
+          for(const item of items){
+            if(!item.str?.trim()) continue;
+            const [x,y]=view.convertToViewportPoint(item.transform[4],item.transform[5]);
+            const h=Math.max(1,item.height);
+            parts.push({start:text.length,pg,x:x/view.width,y:(y-h)/view.height,w:item.width/view.width,h:h/view.height});
+            text+=item.str.toLowerCase().trim().replace(/\s+/g,' ')+' ';
+          }
+          entries.push({text,parts});
+        }
+        return entries;
+      }
+      async function search(){
+        const run=++querySeq, q=field.value.trim().toLowerCase().replace(/\s+/g,' ');
+        results=[]; cursor=-1; mark.remove(); count.textContent='';
+        if(!q || !docRef) return;
+        count.textContent='…';
+        try{
+          const index=await (indexPromise ||= indexText());
+          if(run!==querySeq || stopped) return;
+          for(const {text,parts} of index){
+            let part=0;
+            for(let at=text.indexOf(q);at>=0;at=text.indexOf(q,at+q.length)){
+              while(parts[part+1]?.start<=at) part++;
+              const hit=parts[part], len=(parts[part+1]?.start??text.length)-hit.start-1;
+              results.push({...hit,x:hit.x+hit.w*(at-hit.start)/len,w:hit.w*Math.min(q.length,len-at+hit.start)/len});
+            }
+          }
+          count.textContent=index.some(page=>page.text)?'0 / 0':'No searchable text'; jump(1);
+        }catch{indexPromise=null;count.textContent='Search unavailable';}
+      }
+      function openSearch(){findbar.hidden=false;field.focus();field.select();}
+      function closeSearch(){findbar.hidden=true;field.value='';search();bodyEl.focus({preventScroll:true});}
+      card.querySelector('.pdf-find').onclick=openSearch;
+      const [back,forward,close]=findbar.querySelectorAll('button');
+      back.onclick=()=>jump(-1);forward.onclick=()=>jump(1);close.onclick=closeSearch;
+      field.oninput=search;
+      field.onkeydown=e=>{
+        e.stopPropagation();
+        if(e.key==='Enter'){e.preventDefault();jump(e.shiftKey?-1:1);}
+        if(e.key==='Escape'){e.preventDefault();closeSearch();}
+      };
+      const shortcut=e=>{
+        if(e.defaultPrevented || !(e.ctrlKey||e.metaKey) || e.key.toLowerCase()!=='f' || !card.getClientRects().length) return;
+        const hovered=wrap.querySelector('.pdf-reader-card:hover');
+        const visible=[...wrap.querySelectorAll('.pdf-reader-card')].filter(c=>{
+          const rect=c.getBoundingClientRect();
+          return rect.height && rect.bottom>0 && rect.top<innerHeight;
+        });
+        const active=hovered || document.activeElement?.closest('.pdf-reader-card') || (visible.length===1 && !document.activeElement.matches('input,textarea,select') ? visible[0] : null);
+        if(active!==card || !visible.includes(card) || libraryModal.open) return;
+        e.preventDefault();openSearch();
+      };
+      document.addEventListener('keydown',shortcut,true);
       const bodyEl = card.querySelector('.pdf-reader-body');
       let renderedWidth = 0, resizeTimer, zoom = 100;
       const zoomIn = card.querySelector('.pdf-zoom-in');
@@ -2396,7 +2554,8 @@ const MATOME_CLIPS = {};
           const old = canvas.getBoundingClientRect();
           const rect = bodyEl.getBoundingClientRect();
           const x = pointer ? pointer.clientX : rect.left + rect.width / 2;
-          canvas.style.width = zoom + '%';
+          for(const c of sheets) c.style.width=zoom+'%';
+          highlight();
           if (old.width) {
             const next = canvas.getBoundingClientRect();
             const ratio = next.width / old.width;
@@ -2405,7 +2564,7 @@ const MATOME_CLIPS = {};
             bodyEl.scrollTop += next.top - old.top + (y - old.top) * (ratio - 1);
           }
           // Only the higher-resolution bitmap waits for the gesture to settle.
-          resizeTimer = setTimeout(() => drawPage(curPage), 110);
+          resizeTimer = setTimeout(repaint, 110);
         });
       }
       zoomIn.onclick = () => setZoom(zoom + 25);
@@ -2441,7 +2600,8 @@ const MATOME_CLIPS = {};
       const observer = new ResizeObserver(() => {
         if (docRef && bodyEl.clientWidth && bodyEl.clientWidth !== renderedWidth) {
           clearTimeout(resizeTimer);
-          resizeTimer = setTimeout(() => drawPage(curPage), 120);
+          bodyEl.scrollTop=position*bodyEl.clientWidth;
+          resizeTimer = setTimeout(repaint, 120);
         }
       });
       observer.observe(bodyEl);
@@ -2449,63 +2609,97 @@ const MATOME_CLIPS = {};
         observer.disconnect();
         cancelAnimationFrame(frame);
         clearTimeout(resizeTimer);
-        renderTask?.cancel();
+        stopped=true;
+        document.removeEventListener('keydown',shortcut,true);
+        cancelAnimationFrame(scrolling);
+        for(const job of jobs.values()) job.task?.cancel();
+        jobs.clear();
       });
-
-      async function drawPage(pg) {
-        if (!docRef) return;
-        const draw = ++drawSeq;
-        const clamped = Math.max(1, Math.min(pg, docRef.numPages));
-        curPage = clamped;
-        indEl.textContent = `p. ${clamped} / ${docRef.numPages}`;
-        card.querySelectorAll('.pdf-pg-pill').forEach(btn => {
-          btn.classList.toggle('active', parseInt(btn.dataset.pg, 10) === clamped);
-        });
-        try {
-          if (renderTask) { try { renderTask.cancel(); } catch (_) {} }
-          const page = await docRef.getPage(clamped);
-          if (draw !== drawSeq || seq !== pdfRenderSeq) return;
-          const bodyW = bodyEl.clientWidth;
-          if (!bodyW) return;
-          renderedWidth = bodyW;
-          const baseVp = page.getViewport({ scale: 1 });
-          bodyEl.style.setProperty('--page-ratio', baseVp.width + ' / ' + baseVp.height);
-            const cssScale = bodyW * (zoom / 100) / baseVp.width;
-          // Bound the backing bitmap independently of the CSS width on wide displays.
-          const dpr = Math.min(window.devicePixelRatio || 1, 2, 4096 / (cssScale * Math.max(baseVp.width, baseVp.height)));
-          const vp = page.getViewport({ scale: cssScale * dpr });
-          const buffer = document.createElement('canvas');
-          buffer.width = Math.floor(vp.width);
-          buffer.height = Math.floor(vp.height);
-          const ctx = buffer.getContext('2d');
-          renderTask = page.render({ canvasContext: ctx, viewport: vp });
-          await renderTask.promise;
-          if (draw !== drawSeq || seq !== pdfRenderSeq) return;
-          canvas.width = buffer.width;
-          canvas.height = buffer.height;
-          canvas.getContext('2d').drawImage(buffer, 0, 0);
-          statusEl.classList.add('hidden');
-          canvas.classList.remove('hidden');
-        } catch (err) {
-          if (draw !== drawSeq || seq !== pdfRenderSeq || err?.name === 'RenderingCancelledException') return;
-          statusEl.textContent = 'Could not render page ' + clamped + '.';
-          statusEl.classList.remove('hidden');
-          canvas.classList.add('hidden');
+      function indicate(pg){
+        curPage=pg;
+        indEl.textContent='p. '+pg+' / '+totalPages;
+        card.querySelectorAll('.pdf-pg-pill').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.pg)===pg));
+      }
+      function drawPage(pg){
+        const c=sheets[pg-1];
+        if(!c) return;
+        bodyEl.scrollTop=c.offsetTop;
+        position=bodyEl.scrollTop/Math.max(1,bodyEl.clientWidth);
+        indicate(pg); repaint();
+      }
+      async function paint(c,n){
+        const width=c.clientWidth;
+        if(!width || jobs.get(c)?.width===width) return;
+        jobs.get(c)?.task?.cancel();
+        const job={width};jobs.set(c,job);
+        try{
+          const page=await docRef.getPage(n);
+          if(jobs.get(c)!==job) return;
+          const vp=page.getViewport({scale:1});
+          const scale=Math.min(width/vp.width*Math.min(devicePixelRatio,2),4096/Math.max(vp.width,vp.height));
+          const viewport=page.getViewport({scale});
+          const buffer=document.createElement('canvas');
+          buffer.width=Math.round(viewport.width);buffer.height=Math.round(viewport.height);
+          job.task=page.render({canvasContext:buffer.getContext('2d'),viewport});
+          await job.task.promise;
+          if(jobs.get(c)!==job) return;
+          job.task=null;
+          c.width=buffer.width;c.height=buffer.height;
+          c.getContext('2d').drawImage(buffer,0,0);
+        }catch(err){
+          if(jobs.get(c)!==job) return;
+          jobs.delete(c);statusEl.textContent='Could not render page '+n;statusEl.classList.remove('hidden');
         }
       }
-
+      function repaint(){
+        resizeTimer=0;
+        if(stopped || !sheets.length) return;
+        renderedWidth=bodyEl.clientWidth;
+        const y=bodyEl.scrollTop,h=bodyEl.clientHeight;
+        sheets.forEach((c,i)=>{
+          const top=c.offsetTop, bottom=top+c.clientHeight;
+          if(bottom>y-h*.25 && top<y+h*1.25) paint(c,i+1);
+          else if(jobs.has(c) && (bottom<y-h || top>y+h*2)){
+            jobs.get(c).task?.cancel();jobs.delete(c);c.width=c.height=1;
+          }
+        });
+        highlight();
+      }
+      bodyEl.addEventListener('scroll',()=>{
+        if(scrolling || stopped) return;
+        scrolling=requestAnimationFrame(()=>{
+          scrolling=0;
+          if(renderedWidth===bodyEl.clientWidth) position=bodyEl.scrollTop/Math.max(1,bodyEl.clientWidth);
+          const y=bodyEl.scrollTop+bodyEl.clientHeight*.22;
+          const current=sheets.findLastIndex(c=>c.offsetTop<=y);
+          if(current>=0 && current+1!==curPage) indicate(current+1);
+          if(bodyEl.clientWidth===renderedWidth && !resizeTimer) repaint();
+        });
+      },{passive:true});
       card.querySelector('.pdf-prev').addEventListener('click', () => { if (curPage > 1) drawPage(curPage - 1); });
       card.querySelector('.pdf-next').addEventListener('click', () => { if (totalPages && curPage < totalPages) drawPage(curPage + 1); });
       card.querySelectorAll('.pdf-pg-pill').forEach(btn => {
         btn.addEventListener('click', () => drawPage(parseInt(btn.dataset.pg, 10)));
       });
 
-      loadPdfDocCached(r.lecId).then(doc => {
+      loadPdfDocCached(r.lecId).then(async doc => {
         if (seq !== pdfRenderSeq) return;
         docRef = doc;
         totalPages = doc.numPages;
         if (curPage > totalPages) throw new Error('PDF_VERSION');
+        const sizes=await Promise.all(Array.from({length:totalPages},async(_,i)=>(await doc.getPage(i+1)).getViewport({scale:1})));
+        if(stopped) return;
+        statusEl.classList.add('hidden');
+        bodyEl.style.setProperty('--page-ratio',sizes[0].width+' / '+sizes[0].height);
+        sizes.forEach((vp,i)=>{
+          const c=i?document.createElement('canvas'):canvas;
+          c.className='pdf-canvas';c.style.width=zoom+'%';
+          c.style.aspectRatio=vp.width+' / '+vp.height;
+          c.setAttribute('aria-label','Page '+(i+1));
+          sheets.push(c);if(i) bodyEl.append(c);
+        });
         drawPage(curPage);
+        if(field.value) search();
       }).catch(err => {
         if (seq !== pdfRenderSeq) return;
         if (err.message === 'PDF_VERSION') {
@@ -4236,7 +4430,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v82`);
+        const res = await fetch(`./rag/${domId}.json?v=v83`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -4924,7 +5118,7 @@ const MATOME_CLIPS = {};
       `Core Takeaway: ${q.coreTakeaway || ''}\n` +
       `Explanation: ${q.explanation || ''}\n` +
       (optDetailsText ? `Slide-Verified Option Breakdown:\n${optDetailsText}\n` : '') +
-      (q.studyRef ? `Lecture Reference: ${q.studyRef}` : '') +
+      Object.entries(q.readerPages||{}).map(([lesson,pages])=>lesson+' pp. '+pages.join(', ')).join(' / ') +
       termAnchor +
       slideRagBlock +
       bankRagBlock
@@ -5461,6 +5655,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v82"></script>
+<script src="./zk-auth.js?v=v83"></script>
 </body>
 </html>

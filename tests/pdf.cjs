@@ -31,7 +31,7 @@ const fs=require('node:fs'), path=require('node:path'), assert=require('node:ass
     assert(await p.isDisabled('#librarySync'));
     await p.click('#libraryClose');
     await p.click('#checkBtn');
-    const canvas=p.locator('.pdf-reader-card[data-lec="L43"] canvas');
+    const canvas=p.locator('.pdf-reader-card[data-lec="L43"] canvas').first();
     await canvas.waitFor();
     assert.match(await p.innerText('.pdf-page-ind'),/1 \/ 4/);
     for(const width of [1600,390,844,1280]){
@@ -82,6 +82,36 @@ const fs=require('node:fs'), path=require('node:path'), assert=require('node:ass
     }
     await p.click('.pdf-next');
     await p.waitForFunction(()=>document.querySelector('.pdf-page-ind').textContent.includes('2 / 4'));
+    assert.equal(await p.locator('.pdf-canvas').count(),4);
+    await p.locator('.pdf-reader-body').evaluate(el=>{el.scrollTop=el.scrollHeight;el.focus()});
+    await p.waitForFunction(()=>document.querySelector('.pdf-page-ind').textContent.includes('4 / 4'));
+    await p.keyboard.press('Control+f');
+    await p.fill('.pdf-findbar input','Salmonella');
+    await p.waitForSelector('.pdf-match');
+    await p.waitForFunction(()=>document.querySelector('.pdf-page-ind').textContent.includes('1 / 4'));
+    await p.keyboard.press('Escape');
+    assert(await p.isHidden('.pdf-findbar'));
+    if(process.env.LOCAL_PDF_17 && process.env.LOCAL_PDF_32){
+      const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'mq-pdf-'));
+      try{
+        for(const n of [17,32]) fs.copyFileSync(process.env['LOCAL_PDF_'+n],path.join(dir,n+'.pdf'));
+        await p.addInitScript(()=>localStorage.iuhw_sessions_v1=JSON.stringify([{id:'pair',qIds:['L17-Q12'],quizMode:'study'}]));
+        await p.goto('https://mq.test/infectious-diseases-quiz.html?pair#session/pair');
+        await p.waitForSelector('.opt-btn');
+        await p.click('#checkBtn');
+        await p.click('#localMatomeBtn');
+        await p.setInputFiles('#localMatomeFallbackInput',dir);
+        await p.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('2 matched'));
+        await p.click('#libraryClose');
+        await p.waitForFunction(()=>document.querySelectorAll('.pdf-reader-card canvas').length===10);
+        assert.match(await p.innerText('[data-lec="L17"] .pdf-page-ind'),/3 \/ 6/);
+        assert.match(await p.innerText('[data-lec="L32"] .pdf-page-ind'),/1 \/ 4/);
+        console.log('Local folder and two independent references passed');
+      }finally{
+        for(const n of [17,32])fs.rmSync(path.join(dir,n+'.pdf'),{force:true});
+        fs.rmdirSync(dir);
+      }
+    }
     assert.deepEqual(errors,[]);
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

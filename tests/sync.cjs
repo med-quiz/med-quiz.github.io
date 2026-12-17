@@ -39,7 +39,7 @@ async function device(browser,configured=true){
    if(u.href==='https://apis.google.com/js/api.js')return r.fulfill({contentType:'application/javascript',body:`
      window.gapi={load:(module,opts)=>module==='picker' && opts.callback()};
      google.picker={
-       ViewId:{FOLDERS:'folders'},
+       ViewId:{FOLDERS:'folders',PDFS:'pdfs'},Feature:{MULTISELECT_ENABLED:'multi'},
        DocsView:class {
          constructor(view){this.view=view}
          setIncludeFolders(on){this.include=on;return this}
@@ -50,11 +50,16 @@ async function device(browser,configured=true){
          setAppId(id){this.id=id;return this}
          setDeveloperKey(key){this.key=key;return this}
          setOAuthToken(token){this.token=token;return this}
+         enableFeature(f){this.multi=f;return this}
          addView(view){this.view=view;return this}
          setCallback(callback){this.callback=callback;return this}
          build(){return this}
          setVisible(on){
            const v=this.view;
+           if(v.view==='pdfs' && v.type==='application/pdf' && this.multi==='multi'){
+             this.callback({action:'picked',docs:[{name:'Drive.pdf',id:'picked1'},{name:'private 39.PDF',id:'picked2'}]});
+             return;
+           }
            if(!on||!v.include||!v.select||v.view!=='folders'||v.type!=='application/vnd.google-apps.folder'
              ||this.token!=='drive-only'||this.key!=='mock-picker'||this.id!=='23647921161')throw Error('Picker configuration');
            this.callback(window.cancelPick?{action:'cancel'}:{action:'picked',docs:[{name:'Existing',id:'existing'}]});
@@ -80,6 +85,7 @@ async function device(browser,configured=true){
        bucket.set(id,req.postDataBuffer());
        return r.fulfill({headers,json:{id}});
      }
+     if(/^picked[12]$/.test(id))return r.fulfill({headers,body:'%PDF-1.4 '+id});
      if(u.searchParams.get('alt')==='media')return r.fulfill({headers,body:bucket.get(id)});
      const q=u.searchParams.get('q');
      if(q.includes('mimeType'))return r.fulfill({headers,json:{files:folders}});
@@ -219,6 +225,7 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     await fresh.setInputFiles('#localMatomeFallbackInput',process.env.LOCAL_PDF_43);
     await fresh.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('1 on this device'));
     await fresh.click('#localMatomeBtn');
+    if(await fresh.isVisible('#libraryFolders')) await fresh.selectOption('#libraryFolders','private');
     await fresh.click('#libraryDrive');
     await fresh.check('#libraryAll');
     await fresh.click('#librarySync');
@@ -227,6 +234,7 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     assert.equal(await login(other,false,'fixture-two'),200);
     await openQuiz(other);
     await other.click('#localMatomeBtn');
+    if(await other.isVisible('#libraryFolders')) await other.selectOption('#libraryFolders','private');
     await other.click('#libraryDrive');
     await other.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('0 on this device · 2 synced'));
     await other.click('#libraryClose');
@@ -235,13 +243,16 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     assert.match(await other.innerText('.pdf-page-ind'),/1 \/ 4/);
     await other.click('#localMatomeBtn');
     other.once('dialog',d=>d.dismiss());
+    if(await other.isVisible('#libraryFolders')) await other.selectOption('#libraryFolders','private');
     await other.click('#libraryDrive');
     assert.match(await other.innerText('#libraryDrive'),/Disconnect/);
     other.once('dialog',d=>d.accept());
+    if(await other.isVisible('#libraryFolders')) await other.selectOption('#libraryFolders','private');
     await other.click('#libraryDrive');
     await other.waitForSelector('.pdf-reader-card[data-lec="L43"] canvas',{state:'detached'});
     assert.equal(bucket.size,2);
     await other.route('https://www.googleapis.com/**',r=>r.fulfill({status:401,headers:{'access-control-allow-origin':host}}));
+    if(await other.isVisible('#libraryFolders')) await other.selectOption('#libraryFolders','private');
     await other.click('#libraryDrive');
     await other.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Reconnect'));
     assert(await other.isDisabled('#librarySync'));
@@ -254,8 +265,10 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
       name:'Private '+i+'.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 fixture '+i)
     })));
     await fresh.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('41 on this device'));
-    await fresh.click('#libraryFolders');
-    await fresh.click('#libraryPick');
+    fresh.once('dialog',d=>d.accept());
+    await fresh.click('#libraryDrive');
+    await fresh.selectOption('#libraryFolders','folder');
+    await fresh.click('#libraryDrive');
     await fresh.waitForFunction(()=>document.querySelector('#libraryFolder').value==='existing');
     await fresh.evaluate(()=>window.cancelPick=true);
     await fresh.click('#libraryPick');
@@ -288,7 +301,8 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     await mobile.setViewportSize({width:360,height:720});
     await openQuiz(mobile);
     await mobile.evaluate(()=>document.querySelector('#localMatomeBtn').click());
-    await mobile.click('#libraryFolders');
+    await mobile.click('#libraryDrive');
+    await mobile.waitForFunction(()=>document.querySelector('#libraryFolder').value==='existing');
     await mobile.selectOption('#libraryFolder','folder0');
     await mobile.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('41 synced'));
     for(const lang of ['vi','ja','ko','lo','zh-CN','en']){
@@ -301,6 +315,11 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     const download=await saved;
     assert.equal(download.suggestedFilename(),'Private 39.pdf');
     assert.equal(fs.readFileSync(await download.path(),'utf8'),'%PDF-1.4 fixture 39');
+    await mobile.click('#libraryImport');
+    await mobile.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Duplicate'));
+    assert.match(await mobile.innerText('#libraryStats'),/1 on this device · 41 synced/);
+    assert.equal(await mobile.locator('#libraryItems label').count(),42);
+    assert.equal(await mobile.locator('#libraryItems input').count(),1);
     await mobile.close();
     console.log('Folder destination, 41 PDFs, selection, confirmation and language passed');
     await fresh.goto(host+'/account.html');
@@ -308,6 +327,7 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     assert.equal(await login(fresh,true,'fixture-new','second'),201);
     await openQuiz(fresh);
     await fresh.click('#localMatomeBtn');
+    if(await fresh.isVisible('#libraryFolders')) await fresh.selectOption('#libraryFolders','private');
     await fresh.click('#libraryDrive');
     await fresh.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Drive connected'));
     assert.match(await fresh.innerText('#libraryStats'),/0 on this device .* 0 synced/);

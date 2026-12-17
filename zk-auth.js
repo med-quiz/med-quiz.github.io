@@ -473,7 +473,7 @@
     const a = document.createElement('a');
     a.id = 'zkAccountNavBtn';
     a.className = 'zk-nav-btn';
-    a.href = './account.html?v=v82';
+    a.href = './account.html?v=v83';
     target.parentNode.insertBefore(a, target.nextSibling);
     renderNavAccountBtn();
 
@@ -606,7 +606,11 @@
         });
         return response.json();
       },
-      async pickFolder(){
+      async readPickedPdf(id){
+        if(!folderAccess || !/^[\w-]+$/.test(id)) throw Error('Invalid file');
+        return (await request(googleApi+'/drive/v3/files/'+id+'?alt=media')).blob();
+      },
+      async pickFolder(pdfs=false){
         if(!folderAccess || !pickerBrowserKey) throw Error('Picker unavailable');
         if(!window.gapi) await new Promise((resolve,reject)=>{
           const script=document.createElement('script');
@@ -616,12 +620,13 @@
         await new Promise((resolve,reject)=>gapi.load('picker',{callback:resolve,onerror:reject,timeout:15000,ontimeout:reject}));
         check();
         return new Promise(resolve=>{
-          const view=new google.picker.DocsView(google.picker.ViewId.FOLDERS)
+          const view=pdfs ? new google.picker.DocsView(google.picker.ViewId.PDFS).setMimeTypes("application/pdf") : new google.picker.DocsView(google.picker.ViewId.FOLDERS)
             .setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes(folderType);
-          new google.picker.PickerBuilder().setAppId(DRIVE_CLIENT_ID.split('-')[0])
-            .setDeveloperKey(pickerBrowserKey).setOAuthToken(bearer).addView(view)
-            .setCallback(r=>{
-              if(r.action==='picked') resolve(r.docs[0]);
+          const builder=new google.picker.PickerBuilder().setAppId(DRIVE_CLIENT_ID.split('-')[0])
+            .setDeveloperKey(pickerBrowserKey).setOAuthToken(bearer).addView(view);
+          if(pdfs) builder.enableFeature(google.picker.Feature.MULTISELECT_ENABLED);
+          builder.setCallback(r=>{
+              if(r.action==='picked') resolve(pdfs?r.docs:r.docs[0]);
               if(r.action==='cancel') resolve(null);
             }).build().setVisible(true);
         });
