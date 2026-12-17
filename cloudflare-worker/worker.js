@@ -357,6 +357,7 @@ export default {
         keysConfigured: keys.length,
         hasGroqFallback: !!(env.GROQ_API_KEY && env.GROQ_API_KEY.trim()),
         hasZkSync: !!env.DB,
+        libraryKV: !!env.LIBRARY,
         syncProtocol: 2,
         dailyLimitPerUser: parseInt(env.DAILY_LIMIT || String(DEFAULT_DAILY_LIMIT), 10)
       }, 200, origin);
@@ -476,6 +477,41 @@ export default {
       }
       const token = await signSessionToken(uidHash, env, newVerifier);
       return jsonResp({ ok: true, token, updatedAt: now }, 200, origin);
+    }
+
+    // Each account has an independent namespace. Only encrypted manifests
+    // are listed. A manifest is committed after all its parts are uploaded.
+    if (url.pathname === '/library') {
+      if (!env.LIBRARY || !env.DB) return jsonResp({error:'Unavailable'},503,origin);
+      const auth = request.headers.get('Authorization') || '';
+      const session = auth.startsWith('Bearer ') && await verifySessionToken(auth.slice(7),env,true);
+      if (!session?.uidHash) return jsonResp({error:'Sign in again'},401,origin);
+      const prefix = 'v1/'+session.uidHash+'/';
+      const id = url.searchParams.get('id');
+      const part = url.searchParams.get('part');
+      if (!id && request.method==='GET') {
+        const result=await env.LIBRARY.list({prefix:prefix+'index/',cursor:url.searchParams.get('cursor')||undefined});
+        return jsonResp({entries:result.keys.map(k=>[k.name.slice(prefix.length+6),k.metadata?.data]),
+          cursor:result.list_complete?null:result.cursor},200,origin,{'Cache-Control':'no-store'});
+      }
+      if(!/^[a-f0-9]{64}$/.test(id||'') || (part!==null && !/^(?:[0-9]|1[01])$/.test(part)))
+        return jsonResp({error:'Invalid item'},400,origin);
+      const key=prefix+(part===null?'index/'+id:'data/'+id+'/'+part);
+      if(request.method==='GET' && part!==null){
+        const data=await env.LIBRARY.get(key,'stream');
+        return new Response(data,{status:data?200:404,headers:{...corsHeaders(origin),'Cache-Control':'no-store','Content-Type':'application/octet-stream'}});
+      }
+      if(request.method==='PUT'){
+        const size=Number(request.headers.get('Content-Length'));
+        if(!size || size<1 || size>(part===null?960:8388608)) return jsonResp({error:'Invalid size'},413,origin);
+        if(part===null){
+          const data=await request.text();
+          if(!/^[A-Za-z0-9+/=]+$/.test(data)) return jsonResp({error:'Invalid metadata'},400,origin);
+          await env.LIBRARY.put(key,'1',{metadata:{data}});
+        }else await env.LIBRARY.put(key,request.body);
+        return jsonResp({ok:true},200,origin);
+      }
+      return jsonResp({error:'Invalid operation'},405,origin);
     }
 
     if (url.pathname === '/sync' && (request.method === 'GET' || request.method === 'PUT')) {

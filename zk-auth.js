@@ -473,7 +473,7 @@
     const a = document.createElement('a');
     a.id = 'zkAccountNavBtn';
     a.className = 'zk-nav-btn';
-    a.href = './account.html?v=v84';
+    a.href = './account.html?v=v85';
     target.parentNode.insertBefore(a, target.nextSibling);
     renderNavAccountBtn();
 
@@ -567,13 +567,13 @@
       if(!res.ok) throw Error(res.status===401?'Reconnect Google Drive.':'Drive request failed ('+res.status+').');
       return res;
     }
-    async function key(create) {
+    async function key(create,guard=check) {
       if(!baseline(uid)?.libraryKey) {
-        check();
+        guard();
         const result=await pushEncryptedVaultNow(undefined,create);
         if(!result.ok) throw Error(result.error);
       }
-      check();
+      guard();
       const secret=baseline(uid)?.libraryKey;
       if(!secret) throw Error('Library key missing. Sign in again.');
       return crypto.subtle.importKey('raw',b64ToBuf(secret),'AES-GCM',false,['encrypt','decrypt']);
@@ -591,6 +591,79 @@
     }
     const params=(id,iv)=>({name:'AES-GCM',iv,additionalData:te.encode(uid+'/'+id)});
     return {
+      accountStorage(){
+        const index=new Map();
+        const guard=()=>{if(!current(token)) throw Error('Account changed');};
+        async function requestKV(query='',body){
+          guard();
+          const res=await fetch(PROXY_BASE+'/library'+query,{method:body?'PUT':'GET',body,
+            headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(120000)});
+          guard();
+          if(!res.ok) throw Error('Account storage unavailable');
+          return res;
+        }
+        async function seal(secret,path,data){
+          const nonce=crypto.getRandomValues(new Uint8Array(12));
+          const ct=await crypto.subtle.encrypt(params('kv/'+path,nonce),secret,data);
+          return new Blob([nonce,ct]);
+        }
+        function open(secret,path,buf){
+          return crypto.subtle.decrypt(params('kv/'+path,new Uint8Array(buf,0,12)),secret,buf.slice(12));
+        }
+        return {
+          account:true,disconnect:()=>index.clear(),name:id=>index.get(id)?.name,
+          async list(){
+            const found=new Map();
+            let cursor,secret;
+            do{
+              const page=await (await requestKV(cursor?'?cursor='+encodeURIComponent(cursor):'')).json();
+              for(const [ref,encoded] of page.entries){
+                secret ||= await key(false,guard);
+                const info=JSON.parse(td.decode(await open(secret,ref,b64ToBuf(encoded))));
+                if(!validId(info.id)||!Number.isInteger(info.parts)||info.parts<1||info.parts>12) throw Error('Invalid PDF');
+                found.set(info.id,{...info,ref});
+              }
+              cursor=page.cursor;
+            }while(cursor);
+            guard();
+            for(const [id,entry] of found) index.set(id,entry);
+            return [...index.keys()];
+          },
+          async put(id,bytes,name){
+            if(index.has(id)) return;
+            if(!validId(id)) throw Error('Invalid PDF');
+            const secret=await key(true,guard);
+            const ref=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+            const raw=new Blob([bytes]);
+            const compressed=typeof CompressionStream==='function' && typeof DecompressionStream==='function'
+              ? await new Response(raw.stream().pipeThrough(new CompressionStream('gzip'))).blob() : raw;
+            const gzip=compressed.size<raw.size;
+            const data=gzip?compressed:raw;
+            const step=8388608-28, parts=Math.ceil(data.size/step);
+            const entry={id,name,gzip,parts};
+            const metadata=bufToB64(await (await seal(secret,ref,te.encode(JSON.stringify(entry)))).arrayBuffer());
+            if(parts>12 || metadata.length>960) throw Error('PDF too large');
+            for(let i=0;i<parts;i++){
+              const piece=await data.slice(i*step,(i+1)*step).arrayBuffer();
+              await requestKV('?id='+ref+'&part='+i,await seal(secret,ref+'/'+i,piece));
+            }
+            await requestKV('?id='+ref,metadata);
+            index.set(id,{...entry,ref});
+          },
+          async get(id){
+            const {ref,parts,gzip}=index.get(id);
+            const secret=await key(false,guard), pieces=[];
+            for(let i=0;i<parts;i++){
+              const res=await requestKV('?id='+ref+'&part='+i);
+              pieces.push(await open(secret,ref+'/'+i,await res.arrayBuffer()));
+            }
+            const data=new Blob(pieces);
+            const bytes=gzip ? await new Response(data.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : await data.arrayBuffer();
+            guard();
+            return bytes;
+          }
+        };
+      },
       prepare:prepareDrive,connect,disconnect,
       canPick:!!pickerBrowserKey,
       name:id=>names.get(id),

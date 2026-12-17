@@ -132,3 +132,5 @@ assert.deepEqual(bank.get('L17-Q12').readerPages,{L17:[3],L32:[1]});
 assert.deepEqual(bank.get('L17-Q05').readerPages,{L41:[2]});
 assert.deepEqual(bank.get('L27-Q06').readerPages,{L43:[2,3]});
 assert.deepEqual(bank.get('L16-Q20').readerPages,{L32:[4]});
+
+assert.deepEqual(bank.get('L17-Q02').readerPages,{L17:[5,6]});

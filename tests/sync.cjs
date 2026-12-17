@@ -4,7 +4,12 @@ const {DatabaseSync}=require('node:sqlite');
 const fs=require('node:fs'), assert=require('node:assert/strict');
 const db=new DatabaseSync(':memory:');
 db.exec('CREATE TABLE zk_accounts(uid_hash TEXT PRIMARY KEY, auth_salt TEXT, auth_verifier TEXT, device_hash TEXT, vault_iv TEXT, vault_ct TEXT, created_at INTEGER, updated_at INTEGER)');
-const env={OWNER_TOKEN:'local-test',DB:{prepare(sql){
+const objects=new Map();
+const env={LIBRARY:{
+  async list({prefix}){return {list_complete:true,keys:[...objects].filter(([k])=>k.startsWith(prefix)).map(([name,v])=>({name,metadata:v.metadata}))}},
+  async get(k){return objects.get(k)?.value||null},
+  async put(k,data,opts){objects.set(k,{value:Buffer.from(await new Response(data).arrayBuffer()),metadata:opts?.metadata})}
+},OWNER_TOKEN:'local-test',DB:{prepare(sql){
   const s=db.prepare(sql);
   return {bind:(...a)=>({first:()=>s.get(...a),run:()=>({meta:s.run(...a)})})};
 }}};
@@ -91,6 +96,11 @@ async function device(browser,configured=true){
      if(q.includes('mimeType'))return r.fulfill({headers,json:{files:folders}});
      const parent=u.searchParams.get('spaces')==='drive'?q.split("'")[1]:'appDataFolder';
      return r.fulfill({headers,json:{files:[...bucket.keys()].filter(k=>parents.get(k)===parent).map(name=>({name,id:name})).concat({name:'foreign-L02',id:'other'})}});
+   }
+   if(u.pathname==='/library'){
+     const body=req.postDataBuffer();
+     const res=await service.fetch(new Request(u,{method:req.method(),headers:{...req.headers(),origin:host,'content-length':String(body?.length||0)},body}),env,{});
+     return r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())});
    }
    if(!u.pathname.startsWith('/auth/') && u.pathname!='/sync')return r.abort();
    const res=await service.fetch(new Request(u,{method:req.method(),headers:{...req.headers(),origin:host},body:req.postData()}),env,{});
@@ -225,6 +235,13 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     await fresh.setInputFiles('#localMatomeFallbackInput',process.env.LOCAL_PDF_43);
     await fresh.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('1 on this device'));
     await fresh.click('#localMatomeBtn');
+    await fresh.check('#libraryAll');
+    await fresh.click('#librarySync');
+    await fresh.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Sync complete'));
+    assert(objects.size>=2);
+    for(const obj of objects.values())assert(!obj.value.includes('%PDF-'));
+    console.log('Encrypted account upload without Drive passed');
+    await fresh.evaluate(()=>document.querySelector('#libraryOptions').open=true);
     if(await fresh.isVisible('#libraryFolders')) await fresh.selectOption('#libraryFolders','private');
     await fresh.click('#libraryDrive');
     await fresh.check('#libraryAll');
@@ -233,25 +250,33 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     const other=await device(b);
     assert.equal(await login(other,false,'fixture-two'),200);
     await openQuiz(other);
+    await other.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('1 synced'));
+    await other.click('#checkBtn');
+    await other.waitForSelector('.pdf-canvas');
+    console.log('Second device rendered account PDF without Drive');
     await other.click('#localMatomeBtn');
+    await other.evaluate(()=>document.querySelector('#libraryOptions').open=true);
     if(await other.isVisible('#libraryFolders')) await other.selectOption('#libraryFolders','private');
     await other.click('#libraryDrive');
     await other.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('0 on this device · 2 synced'));
     await other.click('#libraryClose');
-    await other.click('#checkBtn');
     await other.waitForSelector('.pdf-reader-card[data-lec="L43"] canvas');
     assert.match(await other.innerText('.pdf-page-ind'),/1 \/ 4/);
     await other.click('#localMatomeBtn');
     other.once('dialog',d=>d.dismiss());
+    await other.evaluate(()=>document.querySelector('#libraryOptions').open=true);
     if(await other.isVisible('#libraryFolders')) await other.selectOption('#libraryFolders','private');
     await other.click('#libraryDrive');
     assert.match(await other.innerText('#libraryDrive'),/Disconnect/);
     other.once('dialog',d=>d.accept());
+    await other.evaluate(()=>document.querySelector('#libraryOptions').open=true);
     if(await other.isVisible('#libraryFolders')) await other.selectOption('#libraryFolders','private');
     await other.click('#libraryDrive');
-    await other.waitForSelector('.pdf-reader-card[data-lec="L43"] canvas',{state:'detached'});
+    await other.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('1 synced'));
+    await other.waitForSelector('.pdf-reader-card[data-lec="L43"] canvas');
     assert.equal(bucket.size,2);
     await other.route('https://www.googleapis.com/**',r=>r.fulfill({status:401,headers:{'access-control-allow-origin':host}}));
+    await other.evaluate(()=>document.querySelector('#libraryOptions').open=true);
     if(await other.isVisible('#libraryFolders')) await other.selectOption('#libraryFolders','private');
     await other.click('#libraryDrive');
     await other.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Reconnect'));
@@ -271,6 +296,7 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     await fresh.click('#libraryDrive');
     await fresh.waitForFunction(()=>document.querySelector('#libraryFolder').value==='existing');
     await fresh.evaluate(()=>window.cancelPick=true);
+    await fresh.click('#libraryOptions summary');
     await fresh.click('#libraryPick');
     await fresh.waitForFunction(()=>document.querySelector('#libraryModal').open && !document.querySelector('#libraryPick').disabled);
     assert.equal(await fresh.inputValue('#libraryFolder'),'existing');
@@ -293,6 +319,7 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     await fresh.click('#librarySync');
     await fresh.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Sync complete'));
     assert.equal(bucket.size,43);
+    await fresh.click('#libraryOptions summary');
     await fresh.selectOption('#libraryFolder','');
     await fresh.selectOption('#libraryFolder','folder0');
     await fresh.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('41 synced'));
@@ -301,8 +328,10 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     await mobile.setViewportSize({width:360,height:720});
     await openQuiz(mobile);
     await mobile.evaluate(()=>document.querySelector('#localMatomeBtn').click());
+    await mobile.click('#libraryOptions summary');
     await mobile.click('#libraryDrive');
     await mobile.waitForFunction(()=>document.querySelector('#libraryFolder').value==='existing');
+    await mobile.click('#libraryOptions summary');
     await mobile.selectOption('#libraryFolder','folder0');
     await mobile.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('41 synced'));
     for(const lang of ['vi','ja','ko','lo','zh-CN','en']){
@@ -327,10 +356,25 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     assert.equal(await login(fresh,true,'fixture-new','second'),201);
     await openQuiz(fresh);
     await fresh.click('#localMatomeBtn');
+    await fresh.evaluate(()=>document.querySelector('#libraryOptions').open=true);
     if(await fresh.isVisible('#libraryFolders')) await fresh.selectOption('#libraryFolders','private');
     await fresh.click('#libraryDrive');
     await fresh.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Drive connected'));
     assert.match(await fresh.innerText('#libraryStats'),/0 on this device .* 0 synced/);
+    const partsBefore=objects.size;
+    const result=await fresh.evaluate(async()=>{
+      const account=MED_QUIZ_ZK.libraryClient().accountStorage();
+      const before=await account.list();
+      const bytes=new Uint8Array(8500000);
+      for(let offset=0;offset<bytes.length;offset+=65536) crypto.getRandomValues(bytes.subarray(offset,offset+65536));
+      await account.put('L01',bytes.buffer,'Private name.pdf');
+      const restored=new Uint8Array(await account.get('L01'));
+      return [before,restored.length,restored.every((v,i)=>v===bytes[i])];
+    });
+    assert.deepEqual(result,[[],8500000,true]);
+    assert.equal(objects.size,partsBefore+3);
+    assert(!JSON.stringify([...objects.values()].map(x=>x.metadata)).includes('Private name'));
+    console.log('Isolated account, initial key and multi-part round trip passed');
     console.log('Separate users on one browser with the same mock Drive passed');
     console.log('My Library upload and PDF rendering on a fresh device passed');
   }
