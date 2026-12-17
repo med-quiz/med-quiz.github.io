@@ -85,11 +85,16 @@ assert len(ids)==len(set(ids))==48
 assert all(0<p<=manifest[lid]['count'] for group in bank.values() for q in group for lid,pp in q['readerPages'].items() for p in pp)
 meta={'domains':{},'totalQuestions':len(ids)}
 with ZipFile(root.parent/'Med-Quiz-Hybrid.zip','w',ZIP_DEFLATED) as out:
-    for path in ['index.html','account.html','question-ids.js','zk-auth.js','quiz-markdown.js','favicon.svg','pdfs/manifest.json']:
+    for path in ['index.html','account.html','question-ids.js','zk-auth.js','quiz-markdown.js','medical-rag.js','favicon.svg','pdfs/manifest.json']:
         if path == 'index.html':
             out.writestr(path, read(path).replace('818',str(len(ids))).replace('id="slideScope"', 'id="slideScope" style="display:none"'))
         else:
             out.write(root/path,path)
+    # Derive the public index only from the review cards packaged here.
+    out.writestr('rag/quiz_kb.json',dump([
+        dict(id=q['id'],tg=q['topicTag'],t=q['coreTakeaway'])
+        for group in bank.values() for q in group
+    ]))
     # Read block IDs and ordering only. Build new content and retrieval data from scratch.
     for domain in ['overview','bacterial','parasitic','viral','fungal','syndrome','stewardship']:
         blocks=[]

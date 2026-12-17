@@ -496,6 +496,7 @@
 </style>
 <script src="./question-ids.js?v=85"></script>
 <script src="./course.js?v=86"></script>
+<script src="./medical-rag.js?v=87"></script>
 <script src="./quiz-markdown.js?v=63"></script>
 <style>
 .ai-msg-bot,.ai-bubble-bot { min-width:0; overflow-wrap:anywhere; white-space:normal; }
@@ -951,7 +952,7 @@
   <div class="px-3.5 py-1.5 border-b border-[var(--border)] bg-[var(--content)] flex items-center justify-between gap-2 text-[10.5px]">
     <span id="aiRagLbl" class="text-[var(--muted-foreground)] font-semibold">Hybrid RAG</span>
     <div class="flex items-center gap-1.5">
-      <button id="ragSlideToggle" type="button" class="rag-pill on" title="Search course notes">Slides: ON</button>
+      <button id="ragSlideToggle" type="button" class="rag-pill on" title="Search course notes">Med-Quiz: ON</button>
       <button id="ragWebToggle" type="button" class="rag-pill on" title="Live Web RAG (AMBOSS, NCBI/StatPearls/PubMed, Bootcamp, Sketchy)">Web: ON</button>
     </div>
   </div>
@@ -1597,7 +1598,7 @@ const MATOME_CLIPS = {};
   let manifestRequest;
   async function fetchManifest(){
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v86',{signal:AbortSignal.timeout(8000)});
+      const res = await fetch('./pdfs/manifest.json?v=v87',{signal:AbortSignal.timeout(8000)});
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     return pdfManifest || {};
@@ -1638,11 +1639,11 @@ const MATOME_CLIPS = {};
   }
 
   async function fetchDomain(domId, background) {
-    const cacheKey = 'med_quiz_dom_v86_' + domId;
+    const cacheKey = 'med_quiz_dom_v87_' + domId;
     let blocks;
     try { blocks = JSON.parse(sessionStorage.getItem(cacheKey)); } catch (_) {}
     if (!blocks) {
-      const res = await fetch('./data/' + domId + '.json?v=v86', {priority:background ? 'low' : 'auto'});
+      const res = await fetch('./data/' + domId + '.json?v=v87', {priority:background ? 'low' : 'auto'});
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       blocks = JSON.parse(text);
@@ -4481,117 +4482,25 @@ const MATOME_CLIPS = {};
       const s2 = localStorage.getItem(RAG_WEB_KEY); if (s2 !== null) ragWebOn = s2 === '1';
     } catch(e) {}
 
-    const ragDomainCache = {};
-    const RAG_STOP = new Set(['the','and','for','with','that','this','from','are','was','were','which','what','why','how','does','can','not','you','your','all','about','into','have','has','had','but','more','than','most','only','also','one','two','three','following','patient','presents','years','year','old','man','woman','cua','cho','voi','nhung','cac','trong','khi','nao','sao','tai','giai','thich']);
-
-    function ragTokenize(str) {
-      return String(str || '').toLowerCase()
-        .replace(/[^a-z0-9\u00c0-\u024f\u1e00-\u1eff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0e80-\u0eff]+/g, ' ')
-        .split(/\s+/).filter(w => w.length >= 2 && !RAG_STOP.has(w));
-    }
-
-    async function loadRagDomain(domId) {
-      if (!domId) return [];
-      if (ragDomainCache[domId]) return ragDomainCache[domId];
-      try {
-        const res = await fetch(`./rag/${domId}.json?v=v86`);
-        if (!res.ok) return [];
-        const data = await res.json();
-        ragDomainCache[domId] = Array.isArray(data) ? data : [];
-        return ragDomainCache[domId];
-      } catch(e) { return []; }
-    }
-
-    async function retrieveSlideRag(q, userQuery, topK) {
-      if (!q) return [];
-      const dom = DOMAINS.find(d => d.blocks.includes(q._blockId));
-      const domId = dom ? dom.id : (state.activeDomainId || 'overview');
-      const domainsToLoad = new Set([domId]);
-      // A topic change must not disconnect the original lecture notes.
-      const sources = new Set(Object.keys(q.readerPages || {}));
-      if (!sources.size) sources.add(q.id.split('-')[0]);
-      for (const d of DOMAINS) {
-        if (d.blocks.some(id => sources.has(id))) domainsToLoad.add(d.id);
-      }
-      // Cross-domain med-quiz RAG: auto-include other lecture domains if student asks cross-topic terms
-      const ql = String(userQuery || '').toLowerCase();
-      if (/fung|candida|asperg|crypto|mucor|pneumocystis|azole|amphotericin|echinocandin/.test(ql)) domainsToLoad.add('fungal');
-      if (/virus|viral|hiv|htlv|hbv|hcv|hav|hepatitis|covid|measles|rubella|mumps|varicella|influenza|rsv|antiviral|zoono|rabies|ebola|sfts|lassa|cchf|vhf|hemorrhagic|mpox|marburg|japanese encephalitis/.test(ql)) domainsToLoad.add('viral');
-      if (/parasit|malaria|plasmodium|giardia|amoeba|helminth|schistosom|ascaris|anisakis|filaria|paragonimus/.test(ql)) domainsToLoad.add('parasitic');
-      if (/antibiotic|antimicrobial|resistance|esbl|mrsa|vre|cre|vancomycin|carbapenem|vaccine|hai|hcai|clabsi|cauti|travel|precaution|droplet|airborne|n95|hand hygiene|fit test|seal check|needlestick|isolation/.test(ql)) domainsToLoad.add('stewardship');
-      if (/pneumonia|meningitis|uti|pyelonephritis|diarrhea|sepsis|endocarditis|cellulitis|fasciitis|syphilis|gonorrh|chlamydia|sti|intraabdominal/.test(ql)) domainsToLoad.add('syndrome');
-      if (/gram|staph|strep|pseudomonas|klebsiella|ecoli|tuberculosis|mycobacter|leprosy|ntm|rickettsia|mycoplasma|legionella/.test(ql)) domainsToLoad.add('bacterial');
-
-      const loadedLists = await Promise.all([...domainsToLoad].map(d => loadRagDomain(d)));
-      const chunks = loadedLists.flat();
-      if (!chunks.length) return [];
-      const qTokens = ragTokenize(`${userQuery} ${q.topicTag || ''} ${q.prompt || ''} ${(q.options || []).join(' ')}`);
-      const uniqueQ = [...new Set(qTokens)];
-      const userTokSet = new Set(ragTokenize(userQuery));
-      if (!uniqueQ.length) {
-        return chunks.filter(c => sources.has(c.b) || c.b === q._blockId).slice(0, topK);
-      }
-      const N = chunks.length;
-      const df = {};
-      const chunkToks = chunks.map(c => {
-        const toks = ragTokenize(`${c.l || ''} ${c.t || ''}`);
-        const seen = new Set(toks);
-        seen.forEach(w => { df[w] = (df[w] || 0) + 1; });
-        return { toks, len: toks.length || 1 };
-      });
-      const avgLen = chunkToks.reduce((a, b) => a + b.len, 0) / Math.max(N, 1);
-      const k1 = 1.5, bParam = 0.75;
-      const scored = chunks.map((c, idx) => {
-        const ct = chunkToks[idx];
-        const tf = {};
-        ct.toks.forEach(w => { tf[w] = (tf[w] || 0) + 1; });
-        let score = 0;
-        uniqueQ.forEach(w => {
-          const f = tf[w] || 0;
-          if (!f) return;
-          const idf = Math.log(1 + (N - (df[w] || 0) + 0.5) / ((df[w] || 0) + 0.5));
-          const bm25 = idf * ((f * (k1 + 1)) / (f + k1 * (1 - bParam + bParam * (ct.len / avgLen))));
-          score += userTokSet.has(w) ? bm25 * 2.2 : bm25;
-        });
-        if (sources.has(c.b) || c.b === q._blockId) score = (score + 1.2) * 2.2;
-        return { c, score };
-      });
-      scored.sort((a, b) => b.score - a.score);
-      return scored.slice(0, topK).filter(x => x.score > 0).map(x => x.c);
-    }
-
-    // Full-web med-quiz.github.io Question Bank RAG: retrieves related verified MCQs & core takeaways
-    function retrieveBankRag(q, userQuery, topK) {
-      if (!Array.isArray(ALL_QUESTIONS) || !ALL_QUESTIONS.length) return [];
-      const uToks = ragTokenize(`${userQuery} ${q ? (q.topicTag || '') : ''}`);
-      if (!uToks.length) return [];
-      const uSet = new Set(uToks);
-      const scored = [];
-      ALL_QUESTIONS.forEach(cand => {
-        if (q && cand.id === q.id) return;
-        const hay = `${cand.topicTag || ''} ${cand.prompt || ''} ${cand.coreTakeaway || ''}`.toLowerCase();
-        let hits = 0;
-        uSet.forEach(w => { if (hay.includes(w)) hits += (w.length >= 5 ? 2 : 1); });
-        if (q && cand._blockId === q._blockId && hits > 0) hits += 1.5;
-        if (hits >= 3) scored.push({ cand, hits });
-      });
-      scored.sort((a, b) => b.hits - a.hits);
-      return scored.slice(0, topK).map(x => x.cand);
-    }
-
     function syncRagToggleUi() {
+      const words = window.MedicalRag?.controls(getActiveChatUiLang()) || ['On','Off','Med-Quiz','Web'];
       const sBtn = $('ragSlideToggle');
       const wBtn = $('ragWebToggle');
       if (sBtn) {
         sBtn.classList.toggle('on', ragSlideOn);
-        sBtn.textContent = ragSlideOn ? 'Slides: ON' : 'Slides: OFF';
+        sBtn.textContent = 'Med-Quiz: ' + words[ragSlideOn ? 0 : 1];
+        sBtn.title = words[2];
+        sBtn.setAttribute('aria-pressed',String(ragSlideOn));
       }
       if (wBtn) {
         wBtn.classList.toggle('on', ragWebOn);
-        wBtn.textContent = ragWebOn ? 'Web: ON' : 'Web: OFF';
+        wBtn.textContent = 'Web: ' + words[ragWebOn ? 0 : 1];
+        wBtn.title = words[3];
+        wBtn.setAttribute('aria-pressed',String(ragWebOn));
       }
     }
     syncRagToggleUi();
+    chatLangSel.addEventListener('change',syncRagToggleUi);
     if ($('ragSlideToggle')) {
       $('ragSlideToggle').addEventListener('click', () => {
         ragSlideOn = !ragSlideOn;
@@ -5138,14 +5047,15 @@ const MATOME_CLIPS = {};
     const topSlideK = aiEffort === 'high' ? 5 : (aiEffort === 'med' ? 4 : 3);
     const maxChunkLen = aiEffort === 'high' ? 820 : (aiEffort === 'med' ? 620 : 460);
     if (ragSlideOn && q) {
-      slideHits = await retrieveSlideRag(q, txt, topSlideK);
-      bankHits = retrieveBankRag(q, txt, 2);
+      const hits = await window.MedicalRag?.search(txt, q, topSlideK).catch(() => []) || [];
+      slideHits = hits.filter(c => !c.bank);
+      bankHits = hits.filter(c => c.bank).map(c => ({id:c.id,topicTag:c.l,coreTakeaway:c.t}));
     }
     if (myCtrl.signal.aborted) { bDiv.textContent = 'Stopped.'; setChatBusy(false); return; }
 
     const slideRagBlock = slideHits.length
       ? `\n\nRETRIEVED COURSE NOTES:\n` +
-        slideHits.map((c, i) => `[S${i + 1}: ${c.l}]\n${c.t.slice(0, maxChunkLen)}`).join('\n---\n')
+        slideHits.map((c, i) => `[${c.id}: ${c.l}]\n${c.t.slice(0, maxChunkLen)}`).join('\n---\n')
       : '';
     const bankRagBlock = bankHits.length
       ? `\n\nRELATED VERIFIED QUESTIONS FROM MED-QUIZ.GITHUB.IO BANK:\n` +
@@ -5248,7 +5158,7 @@ const MATOME_CLIPS = {};
 
     const normAsk = txt.toLowerCase().replace(/\s+/g, ' ').slice(0, 90);
     const sharedTutorCacheKey = (q && chatHistory.length === 0)
-      ? `tutor_v4_${q.id}_${quickKey || normAsk}_${aiEffort}_${chatLang === 'auto' ? uiLang : chatLang}_${ragWebOn ? 'w1' : 'w0'}`
+      ? `tutor_v5_${ragSlideOn ? "rag" : "base"}_${q.id}_${quickKey || normAsk}_${aiEffort}_${chatLang === 'auto' ? uiLang : chatLang}_${ragWebOn ? 'w1' : 'w0'}`
       : '';
 
     try {
@@ -5281,15 +5191,16 @@ const MATOME_CLIPS = {};
 
       // Render Hybrid RAG Citation Pills + Listen button + Latency
       const chips = [];
+      const sourceLabels = window.MedicalRag?.labels(chatLang === 'auto' ? uiLang : chatLang) || ['Notes','Questions'];
       if (slideHits.length) {
         slideHits.slice(0, 3).forEach(c => {
-          const shortLbl = `${c.b} · p.${c.p}`;
-          chips.push(`<span class="rag-src-chip slide" title="${escapeHtml(c.l)}">Notes: ${escapeHtml(shortLbl)}</span>`);
+          const shortLbl = c.id;
+          chips.push(`<span class="rag-src-chip slide" title="${escapeHtml(c.l)}">${sourceLabels[0]}: ${escapeHtml(shortLbl)}</span>`);
         });
       }
       if (bankHits.length) {
         bankHits.forEach(b => {
-          chips.push(`<span class="rag-src-chip bank" title="${escapeHtml(b.topicTag || b.id)}">Bank: ${escapeHtml(b.id)}</span>`);
+          chips.push(`<span class="rag-src-chip bank" title="${escapeHtml(b.topicTag || b.id)}">${sourceLabels[1]}: ${escapeHtml(b.id)}</span>`);
         });
       }
       if (Array.isArray(r.webSources) && r.webSources.length) {
@@ -5719,6 +5630,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v86"></script>
+<script src="./zk-auth.js?v=v87"></script>
 </body>
 </html>
