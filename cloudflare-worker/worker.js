@@ -575,25 +575,45 @@ export default {
       return jsonResp({ ok: true, inserted }, 200, origin);
     }
 
-    // ==================== OWNER-ONLY UNIFIED RAG INGEST (Lectures + BOOKS -> D1 FTS5) ====================
+    // ==================== SCOPED PUBLIC RAG INGEST (Lectures + BOOKS -> D1 FTS5) ====================
     if (url.pathname === '/rag/ingest' && request.method === 'POST') {
-      if (!isOwner) return jsonResp({ error: 'Owner token required' }, 403, origin);
+      // This credential is deliberately independent of login signing and owner privileges.
+      const key = (env.RAG_INGEST_TOKEN || '').trim();
+      const canAppend = key.length >= 32 && key !== (env.OWNER_TOKEN || '').trim()
+        && safeEqual(request.headers.get('X-RAG-Ingest-Token') || '', key);
+      if (!isOwner && !canAppend) return jsonResp({ error: 'Ingest authorization required' }, 403, origin);
       if (!env.DB) return jsonResp({ error: 'DB not configured' }, 503, origin);
       let payload;
       try { payload = await request.json(); } catch (_) { return jsonResp({ error: 'Invalid JSON' }, 400, origin); }
+      if (!payload || typeof payload !== 'object') return jsonResp({ error: 'Invalid payload' }, 400, origin);
+      if (!isOwner) {
+        if ('clearType' in payload) return jsonResp({ error: 'Owner required for deletion' }, 403, origin);
+        const valid = x => x && x.src_type === 'public' &&
+          typeof x.src_id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(x.src_id) &&
+          Number.isSafeInteger(x.page) && x.page > 0 &&
+          typeof x.title === 'string' && x.title.trim() && x.title.length <= 200 &&
+          typeof x.body === 'string' && x.body.trim() && x.body.length <= 3500;
+        if (!Array.isArray(payload.chunks) || !payload.chunks.length ||
+            payload.chunks.length > 50 || !payload.chunks.every(valid)) {
+          return jsonResp({ error: 'Expected 1-50 public records' }, 400, origin);
+        }
+      }
       if (payload.clearType) {
         await env.DB.prepare('DELETE FROM zk_rag_chunks WHERE src_type = ?').bind(String(payload.clearType)).run();
       }
       const rows = Array.isArray(payload.chunks) ? payload.chunks : [];
+      let inserted = 0;
       if (rows.length) {
-        const stmts = rows.map(c =>
-          env.DB.prepare('INSERT INTO zk_rag_chunks (src_type, src_id, page, title, body) VALUES (?, ?, ?, ?, ?)')
-            .bind(String(c.src_type || 'lecture'), String(c.src_id || ''), Number(c.page || 1), String(c.title || '').slice(0, 200), String(c.body || '').slice(0, 3500))
-        );
-        await env.DB.batch(stmts);
+        const sql = 'INSERT INTO zk_rag_chunks (src_type, src_id, page, title, body) ' +
+          (isOwner ? 'VALUES (?, ?, ?, ?, ?)' :
+            'SELECT ?1, ?2, ?3, ?4, ?5 WHERE NOT EXISTS (SELECT 1 FROM zk_rag_chunks WHERE src_type=?1 AND src_id=?2 AND page=?3)');
+        const results = await env.DB.batch(rows.map(c =>
+          env.DB.prepare(sql).bind(String(c.src_type || 'lecture'), String(c.src_id || ''), Number(c.page || 1), String(c.title || '').slice(0, 200), String(c.body || '').slice(0, 3500))
+        ));
+        inserted = results.reduce((sum, r) => sum + r.meta.changes, 0);
       }
       const cnt = await env.DB.prepare('SELECT COUNT(*) AS n FROM zk_rag_chunks').first();
-      return jsonResp({ ok: true, inserted: rows.length, totalChunks: cnt ? cnt.n : 0 }, 200, origin);
+      return jsonResp({ ok: true, inserted, totalChunks: cnt ? cnt.n : 0 }, 200, origin);
     }
 
     // ==================== 6-LANGUAGE WHISPER STT ====================
