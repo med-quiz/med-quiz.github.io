@@ -22,6 +22,8 @@ async function device(browser,configured=true){
      const file=u.pathname.slice(1)||'account.html';
      if(!configured && file==='zk-auth.js')return r.fulfill({contentType:'application/javascript',
        body:fs.readFileSync(file,'utf8').replace(/const DRIVE_CLIENT_ID = .*?;/,"const DRIVE_CLIENT_ID = '';")});
+     if(file==='zk-auth.js')return r.fulfill({contentType:'application/javascript',
+       body:fs.readFileSync(file,'utf8').replace(/const pickerBrowserKey = .*?;/,"const pickerBrowserKey = 'mock-picker';")});
      return fs.existsSync(file)?r.fulfill({path:file}):r.abort();
    }
    if(process.env.PDFJS_DIR && u.hostname==='cdnjs.cloudflare.com' && u.pathname.endsWith('.js')){
@@ -34,6 +36,31 @@ async function device(browser,configured=true){
        if(!['https://www.googleapis.com/auth/drive.appdata','https://www.googleapis.com/auth/drive.file'].includes(opts.scope)||opts.include_granted_scopes!==false)throw Error('Wrong scope');
        opts.callback({access_token:'drive-only',scope:opts.scope,expires_in:3600});
      }})}}};`});
+   if(u.href==='https://apis.google.com/js/api.js')return r.fulfill({contentType:'application/javascript',body:`
+     window.gapi={load:(module,opts)=>module==='picker' && opts.callback()};
+     google.picker={
+       ViewId:{FOLDERS:'folders'},
+       DocsView:class {
+         constructor(view){this.view=view}
+         setIncludeFolders(on){this.include=on;return this}
+         setSelectFolderEnabled(on){this.select=on;return this}
+         setMimeTypes(type){this.type=type;return this}
+       },
+       PickerBuilder:class {
+         setAppId(id){this.id=id;return this}
+         setDeveloperKey(key){this.key=key;return this}
+         setOAuthToken(token){this.token=token;return this}
+         addView(view){this.view=view;return this}
+         setCallback(callback){this.callback=callback;return this}
+         build(){return this}
+         setVisible(on){
+           const v=this.view;
+           if(!on||!v.include||!v.select||v.view!=='folders'||v.type!=='application/vnd.google-apps.folder'
+             ||this.token!=='drive-only'||this.key!=='mock-picker'||this.id!=='23647921161')throw Error('Picker configuration');
+           this.callback(window.cancelPick?{action:'cancel'}:{action:'picked',docs:[{name:'Existing',id:'existing'}]});
+         }
+       }
+     };`});
    if(u.hostname==='www.googleapis.com'){
      assert.equal(req.headers().authorization,'Bearer drive-only');
      const headers={'access-control-allow-origin':host,'access-control-expose-headers':'Location'};
@@ -228,6 +255,14 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     })));
     await fresh.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('41 on this device'));
     await fresh.click('#libraryFolders');
+    await fresh.click('#libraryPick');
+    await fresh.waitForFunction(()=>document.querySelector('#libraryFolder').value==='existing');
+    await fresh.evaluate(()=>window.cancelPick=true);
+    await fresh.click('#libraryPick');
+    await fresh.waitForFunction(()=>document.querySelector('#libraryModal').open && !document.querySelector('#libraryPick').disabled);
+    assert.equal(await fresh.inputValue('#libraryFolder'),'existing');
+    assert.equal(bucket.size,2);
+    console.log('Picker folder selection and cancellation passed');
     fresh.once('dialog',d=>d.accept('Exam'));
     await fresh.click('#libraryCreate');
     await fresh.waitForFunction(()=>document.querySelector('#libraryFolder').value==='folder0');
