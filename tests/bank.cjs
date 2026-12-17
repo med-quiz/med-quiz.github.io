@@ -4,6 +4,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const read = path => fs.readFileSync(path, 'utf8');
 const html = read('infectious-diseases-quiz.html');
+// Fail early on syntax errors before launching the browser suite.
+for (const page of [html,read('index.html')]) {
+  for (const [,code] of page.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(code);
+}
 const meta = JSON.parse(html.match(/window\.DOMAIN_META = (.*?);/)[1]);
 const bank = new Map();
 const prompts = new Set();
@@ -90,10 +94,15 @@ assert(active.has('L11-P07') && active.has('L11-P03'));
 assert.doesNotMatch(html + read('index.html'), /qSourceBadge|data-preset="PAST_ALL"|data-sb-status="past"|Past Exams/i);
 console.log(active.size, 'active questions, including', legacy.filter(q=>active.has(q.id)).length, 'retained without source labels');
 
+const indexById = new Map(kb.map(row=>[row.id,row]));
 const getBlock = vm.runInNewContext(read('question-ids.js') + '\nquestionBlock');
 for (const domain of Object.keys(course.domains)) {
   for (const block of JSON.parse(read('data/' + domain + '.json'))) {
-    for (const q of selectCourse(block)) assert.equal(getBlock(q.id),block.id,q.id);
+    for (const q of selectCourse(block)) {
+      assert.equal(getBlock(q.id),block.id,q.id);
+      const row=indexById.get(q.id);
+      if (row) assert.deepEqual([row.d,row.b],[domain,block.id],q.id);
+    }
   }
 }
 for (const id of ['L14-Q14','L14-Q15']) assert.equal(getBlock(id),'L39');
@@ -102,3 +111,9 @@ assert(!bank.get('L35-P09').options.some(x=>x.includes('(')));
 const mr=bank.get('L31-Q15');
 assert.equal(mr.options[mr.answer[0]],'2 months');
 assert.match(mr.prompt,/Japan/);
+
+for (const [id,block] of Object.entries({
+  'L17-Q04':'L41','L17-Q07':'L41','L21-Q04':'L16','L21-P07':'L21',
+  'L19-Q14':'L18','L12-Q25':'L18','L27-Q13':'L08','L09-Q20':'L07',
+  'L09-Q07':'L09','L39-P01':'L03','L16-S01':'L01','L40-P21':'L28'
+})) assert.equal(getBlock(id),block,id);

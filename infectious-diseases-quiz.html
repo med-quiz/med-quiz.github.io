@@ -431,8 +431,8 @@
     #ambossFabAi { bottom:calc(10px + env(safe-area-inset-bottom)); right:10px; }
   }
 </style>
-<script src="./question-ids.js?v=72"></script>
-<script src="./course.js?v=71"></script>
+<script src="./question-ids.js?v=73"></script>
+<script src="./course.js?v=73"></script>
 <script src="./quiz-markdown.js?v=63"></script>
 <style>
 .ai-msg-bot,.ai-bubble-bot { min-width:0; overflow-wrap:anywhere; white-space:normal; }
@@ -948,8 +948,8 @@ const QUIZ_BANKS = [];
 
 
 window.__DATA_MODE = 'split';
-window.DOMAIN_META = {"domains":{"bacterial":184,"fungal":45,"overview":51,"parasitic":69,"stewardship":123,"syndrome":182,"viral":153},"totalQuestions":807};
-window.COURSE_META = {"domains":{"bacterial":189,"fungal":46,"overview":51,"parasitic":68,"stewardship":124,"syndrome":187,"viral":153},"totalQuestions":818};
+window.DOMAIN_META = {"domains":{"bacterial":211,"fungal":44,"overview":53,"parasitic":74,"stewardship":121,"syndrome":150,"viral":154},"totalQuestions":807};
+window.COURSE_META = {"domains":{"bacterial":215,"fungal":45,"overview":54,"parasitic":73,"stewardship":122,"syndrome":154,"viral":155},"totalQuestions":818};
 const MATOME_CLIP_LABELS = {};
 const MATOME_CLIPS = {};
 
@@ -1216,7 +1216,7 @@ const MATOME_CLIPS = {};
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v72');
+      const res = await fetch('./pdfs/manifest.json?v=v73');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1232,7 +1232,7 @@ const MATOME_CLIPS = {};
       LOADED_DOMAINS[domId] = true;
       return;
     }
-    const cacheKey = `med_quiz_dom_v72_${domId}`;
+    const cacheKey = `med_quiz_dom_v73_${domId}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -1242,7 +1242,7 @@ const MATOME_CLIPS = {};
       }
     } catch (_) {}
     try {
-      const res = await fetch(`./data/${domId}.json?v=v72`);
+      const res = await fetch(`./data/${domId}.json?v=v73`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const rawTxt = await res.text();
       const blocksArr = JSON.parse(rawTxt);
@@ -1739,6 +1739,7 @@ const MATOME_CLIPS = {};
         domQs.forEach(q => { const r = state.answers[q.id]; if (r && r.checked) { dDone++; if (r.correct) dCorr++; } });
       } else {
         Object.keys(state.answers).forEach(qid => {
+          if (!courseIds.has(qid)) return;
           const lid = questionBlock(qid);
           if (dom.blocks.includes(lid)) {
             const r = state.answers[qid];
@@ -3041,7 +3042,11 @@ const MATOME_CLIPS = {};
         delete state.batchAnswers['L35-P02'];
       }
       state.batchSubmitted = !!sess.batchSubmitted;
-      // If user last switched to a specific domain block inside this session, restore that exact domain & question!
+      // Follow the saved question if it has moved since the session was saved.
+      if (sess.lastMode === 'domain' && courseIds.has(sess.lastQId)) {
+        const lastBlock = questionBlock(sess.lastQId);
+        sess.lastDomainId = DOMAINS.find(d => d.blocks.includes(lastBlock))?.id || sess.lastDomainId;
+      }
       if (!state.batchId && sess.lastMode === 'domain' && sess.lastDomainId && DOMAINS.some(d => d.id === sess.lastDomainId)) {
         await loadDomain(sess.lastDomainId);
         state.activeMode = 'domain';
@@ -3807,7 +3812,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v72`);
+        const res = await fetch(`./rag/${domId}.json?v=v73`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -3820,6 +3825,12 @@ const MATOME_CLIPS = {};
       const dom = DOMAINS.find(d => d.blocks.includes(q._blockId));
       const domId = dom ? dom.id : (state.activeDomainId || 'overview');
       const domainsToLoad = new Set([domId]);
+      // A topic change must not disconnect the original lecture notes.
+      const sources = new Set(Object.keys(q.readerPages || {}));
+      if (!sources.size) sources.add(q.id.split('-')[0]);
+      for (const d of DOMAINS) {
+        if (d.blocks.some(id => sources.has(id))) domainsToLoad.add(d.id);
+      }
       // Cross-domain med-quiz RAG: auto-include other lecture domains if student asks cross-topic terms
       const ql = String(userQuery || '').toLowerCase();
       if (/fung|candida|asperg|crypto|mucor|pneumocystis|azole|amphotericin|echinocandin/.test(ql)) domainsToLoad.add('fungal');
@@ -3836,7 +3847,7 @@ const MATOME_CLIPS = {};
       const uniqueQ = [...new Set(qTokens)];
       const userTokSet = new Set(ragTokenize(userQuery));
       if (!uniqueQ.length) {
-        return chunks.filter(c => c.b === q._blockId).slice(0, topK);
+        return chunks.filter(c => sources.has(c.b) || c.b === q._blockId).slice(0, topK);
       }
       const N = chunks.length;
       const df = {};
@@ -3860,7 +3871,7 @@ const MATOME_CLIPS = {};
           const bm25 = idf * ((f * (k1 + 1)) / (f + k1 * (1 - bParam + bParam * (ct.len / avgLen))));
           score += userTokSet.has(w) ? bm25 * 2.2 : bm25;
         });
-        if (c.b === q._blockId) score = (score + 1.2) * 2.2;
+        if (sources.has(c.b) || c.b === q._blockId) score = (score + 1.2) * 2.2;
         return { c, score };
       });
       scored.sort((a, b) => b.score - a.score);
@@ -5023,6 +5034,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v72"></script>
+<script src="./zk-auth.js?v=v73"></script>
 </body>
 </html>

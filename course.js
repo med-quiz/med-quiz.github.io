@@ -154,44 +154,6 @@ const courseAdditions = {
     "studyRef": "Lecture 9",
     "bookRef": "FA1:164"
   },
-  "L12": {
-    "id": "L12-S01",
-    "source": "Course review",
-    "isPastExam": false,
-    "isStarred": false,
-    "format": "single",
-    "topicTag": "HPV risk groups",
-    "prompt": "Which pair is in the higher-risk group for cervical cancer?",
-    "options": [
-      "16 and 18",
-      "6 and 11",
-      "42 and 44"
-    ],
-    "answer": [
-      0
-    ],
-    "explanation": "Persistent infection with high-risk HPV types can increase cancer risk. A positive test alone does not diagnose cancer.",
-    "coreTakeaway": "Persistent infection with high-risk HPV types can increase cancer risk. A positive test alone does not diagnose cancer.",
-    "optionDetails": [
-      {
-        "why": "Both types belong to the high-risk group."
-      },
-      {
-        "why": "These types are in the low-risk group."
-      },
-      {
-        "why": "Both types are listed in the low-risk group."
-      }
-    ],
-    "readerPages": {
-      "L12": [
-        19
-      ]
-    },
-    "slideRef": "12:35",
-    "studyRef": "Lecture 12",
-    "bookRef": "FA1:244,683"
-  },
   "L14": {
     "id": "L14-S01",
     "source": "Course review",
@@ -229,44 +191,6 @@ const courseAdditions = {
     "slideRef": "14:5,15",
     "studyRef": "Lecture 14",
     "bookRef": "Micro:58"
-  },
-  "L16": {
-    "id": "L16-S01",
-    "source": "Course review",
-    "isPastExam": false,
-    "isStarred": false,
-    "format": "single",
-    "topicTag": "Syndrome versus cause",
-    "prompt": "A chest radiograph supports pneumonia. Which question still needs a separate answer?",
-    "options": [
-      "Is there a lung finding?",
-      "Which organism is responsible?",
-      "Which body system is affected?"
-    ],
-    "answer": [
-      1
-    ],
-    "explanation": "Symptoms and imaging can establish a clinical diagnosis, while identifying its cause requires additional evidence.",
-    "coreTakeaway": "Symptoms and imaging can establish a clinical diagnosis, while identifying its cause requires additional evidence.",
-    "optionDetails": [
-      {
-        "why": "The radiograph already shows a pulmonary finding."
-      },
-      {
-        "why": "A radiograph cannot by itself establish the pathogen."
-      },
-      {
-        "why": "The site has already been localized to the lung."
-      }
-    ],
-    "readerPages": {
-      "L16": [
-        1
-      ]
-    },
-    "slideRef": "16:3",
-    "studyRef": "Lecture 16",
-    "bookRef": ""
   },
   "L23": {
     "id": "L23-S01",
@@ -609,6 +533,82 @@ const courseAdditions = {
     "slideRef": "42:13,22",
     "studyRef": "Lecture 42",
     "bookRef": ""
+  },
+  "L01": {
+    "id": "L16-S01",
+    "source": "Course review",
+    "isPastExam": false,
+    "isStarred": false,
+    "format": "single",
+    "topicTag": "Syndrome versus cause",
+    "prompt": "A chest radiograph supports pneumonia. Which question still needs a separate answer?",
+    "options": [
+      "Is there a lung finding?",
+      "Which organism is responsible?",
+      "Which body system is affected?"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "Symptoms and imaging can establish a clinical diagnosis, while identifying its cause requires additional evidence.",
+    "coreTakeaway": "Symptoms and imaging can establish a clinical diagnosis, while identifying its cause requires additional evidence.",
+    "optionDetails": [
+      {
+        "why": "The radiograph already shows a pulmonary finding."
+      },
+      {
+        "why": "A radiograph cannot by itself establish the pathogen."
+      },
+      {
+        "why": "The site has already been localized to the lung."
+      }
+    ],
+    "readerPages": {
+      "L16": [
+        1
+      ]
+    },
+    "slideRef": "16:3",
+    "studyRef": "Lecture 16",
+    "bookRef": ""
+  },
+  "L11": {
+    "id": "L12-S01",
+    "source": "Course review",
+    "isPastExam": false,
+    "isStarred": false,
+    "format": "single",
+    "topicTag": "HPV risk groups",
+    "prompt": "Which pair is in the higher-risk group for cervical cancer?",
+    "options": [
+      "16 and 18",
+      "6 and 11",
+      "42 and 44"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Persistent infection with high-risk HPV types can increase cancer risk. A positive test alone does not diagnose cancer.",
+    "coreTakeaway": "Persistent infection with high-risk HPV types can increase cancer risk. A positive test alone does not diagnose cancer.",
+    "optionDetails": [
+      {
+        "why": "Both types belong to the high-risk group."
+      },
+      {
+        "why": "These types are in the low-risk group."
+      },
+      {
+        "why": "Both types are listed in the low-risk group."
+      }
+    ],
+    "readerPages": {
+      "L12": [
+        19
+      ]
+    },
+    "slideRef": "12:35",
+    "studyRef": "Lecture 12",
+    "bookRef": "FA1:244,683"
   }
 };
 

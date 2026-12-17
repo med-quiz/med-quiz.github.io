@@ -57,6 +57,16 @@ const fs=require('node:fs'), path=require('node:path'),assert=require('node:asse
     await p.setViewportSize({width,height:800});
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
   }
+  // A pre-migration session should reopen the same question, not the old ordinal.
+  await p.evaluate(()=>localStorage.iuhw_sessions_v1=JSON.stringify([{
+    id:'moved',qIds:['L17-Q05'],lastMode:'domain',lastDomainId:'stewardship',
+    lastQId:'L17-Q05',currentIdx:3,quizMode:'study'
+  }]));
+  await p.goto('https://mq.test/index.html');
+  await p.goto('https://mq.test/infectious-diseases-quiz.html#session/moved');
+  await p.waitForSelector('.opt-btn');
+  assert.match(await p.innerText('#activeTitle'),/Viral Infections/);
+  assert.match(await p.innerText('#qPrompt'),/zoster/i);
   assert.deepEqual(errors,[]);
   console.log(ids.length,'questions loaded. Batch, reload, flag, resizing and mobile widths passed.');
  } finally {await browser.close()}
