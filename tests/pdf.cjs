@@ -47,13 +47,27 @@ const fs=require('node:fs'), path=require('node:path'), assert=require('node:ass
           const c=document.querySelector('.pdf-canvas');
           return c.parentElement.scrollWidth>c.parentElement.clientWidth && Math.abs(c.width-c.clientWidth)<=1;
         });
-        assert.equal(await p.innerText('.pdf-zoom-fit'),'125%');
+        assert.equal(await p.inputValue('.pdf-zoom-value'),'125');
         assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
         await p.click('.pdf-zoom-fit');
-        assert.equal(await canvas.evaluate(c=>c.clientWidth===c.parentElement.clientWidth),true);
+        await p.waitForFunction(()=>{const c=document.querySelector('.pdf-canvas');return c.clientWidth===c.parentElement.clientWidth});
         await p.click('.pdf-zoom-out');
-        assert.equal(await p.innerText('.pdf-zoom-fit'),'75%');
-        assert(await canvas.evaluate(c=>Math.abs(c.clientWidth-c.parentElement.clientWidth*.75)<1));
+        assert.equal(await p.inputValue('.pdf-zoom-value'),'75');
+        await p.waitForFunction(()=>{const c=document.querySelector('.pdf-canvas');return Math.abs(c.clientWidth-c.parentElement.clientWidth*.75)<1});
+        await p.fill('.pdf-zoom-value','137.5');
+        await p.press('.pdf-zoom-value','Enter');
+        await p.waitForFunction(()=>{const c=document.querySelector('.pdf-canvas');return Math.abs(c.clientWidth-c.parentElement.clientWidth*1.375)<2});
+        const sizes=await canvas.evaluate(async c=>{
+          const wheel=(dy,ctrlKey=true)=>c.dispatchEvent(new WheelEvent('wheel',{deltaY:dy,ctrlKey,bubbles:true,cancelable:true,clientX:200,clientY:300}));
+          const before=c.clientWidth, normal=wheel(10,false);
+          for(let i=0;i<10;i++) wheel(-2);
+          await new Promise(requestAnimationFrame);
+          const bigger=c.clientWidth;
+          wheel(20);
+          await new Promise(requestAnimationFrame);
+          return {normal,before,bigger,after:c.clientWidth};
+        });
+        assert(sizes.normal && sizes.bigger>sizes.before && sizes.after===sizes.before,JSON.stringify(sizes));
         await p.click('.pdf-zoom-fit');
       }
       console.log(width,actual,'px centered');

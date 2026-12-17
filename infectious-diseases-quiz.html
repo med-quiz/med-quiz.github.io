@@ -138,7 +138,13 @@
   .pdf-zoom { display:flex; align-items:center; gap:3px; }
   .pdf-zoom button { border:1px solid var(--border); border-radius:6px; min-width:32px; min-height:32px; padding:0 6px; background:var(--card); font-weight:600; }
   .pdf-zoom button:disabled { opacity:.4; }
-  .pdf-zoom-fit { font-size:12px; font-variant-numeric:tabular-nums; }
+  .pdf-zoom-fit { font-size:12px; }
+  .pdf-zoom label { display:flex; align-items:center; gap:2px; padding:0 6px; border:1px solid var(--border); border-radius:6px; background:var(--card); font-size:12px; min-height:32px; }
+  .pdf-zoom label:focus-within { outline:2px solid var(--primary); }
+  .pdf-zoom-value { width:5ch; padding:0; color:inherit; text-align:right; background:transparent; font-variant-numeric:tabular-nums; border:0; outline:none; }
+  .pdf-reader-body { overflow-anchor:none; }
+  #clearAnsBtn { text-transform:none; }
+  #clearAnsBtn:focus-visible { outline:2px solid var(--primary); }
   .pdf-reader-body { overflow-x:auto; width: 100%; min-width: 0; background: var(--content); }
   .pdf-reader-body .pdf-canvas { max-width:none; display: block; margin-inline: auto; width: 100%; height: auto; background: #fff; }
   .pdf-pg-pill { padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; cursor: pointer; }
@@ -719,7 +725,7 @@
               <button id="finishMockBtn" class="hidden px-4 py-1.5 rounded-lg bg-[var(--success)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90">Submit Mock Exam</button>
             </div>
             <div class="flex items-center gap-2">
-              <button id="clearAnsBtn" class="hidden amb-act-btn">Reset Question</button>
+              <button id="clearAnsBtn" class="hidden amb-act-btn" aria-keyshortcuts="R">Retry Question</button>
               <button id="prevBtn" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-bold hover:border-[var(--primary)]">&lsaquo; Previous</button>
               <button id="nextBtn" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90">Skip &rsaquo;</button>
             </div>
@@ -1229,7 +1235,7 @@ const MATOME_CLIPS = {};
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v74');
+      const res = await fetch('./pdfs/manifest.json?v=v75');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1245,7 +1251,7 @@ const MATOME_CLIPS = {};
       LOADED_DOMAINS[domId] = true;
       return;
     }
-    const cacheKey = `med_quiz_dom_v74_${domId}`;
+    const cacheKey = `med_quiz_dom_v75_${domId}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -1255,7 +1261,7 @@ const MATOME_CLIPS = {};
       }
     } catch (_) {}
     try {
-      const res = await fetch(`./data/${domId}.json?v=v74`);
+      const res = await fetch(`./data/${domId}.json?v=v75`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const rawTxt = await res.text();
       const blocksArr = JSON.parse(rawTxt);
@@ -2046,8 +2052,9 @@ const MATOME_CLIPS = {};
             <div class="flex items-center gap-1 flex-wrap">${pills}</div>
             <div class="pdf-zoom" role="group" aria-label="PDF zoom">
               <button type="button" class="pdf-zoom-out" aria-label="Zoom out">−</button>
-              <button type="button" class="pdf-zoom-fit" aria-label="Fit to width" title="Fit to width">100%</button>
+              <label><input type="text" inputmode="decimal" class="pdf-zoom-value" value="100" aria-label="PDF zoom percentage" title="50–300%">%</label>
               <button type="button" class="pdf-zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" class="pdf-zoom-fit" aria-label="Fit to width" title="Fit to width">Fit</button>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" class="pdf-prev px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)]">‹</button>
@@ -2079,28 +2086,77 @@ const MATOME_CLIPS = {};
       const zoomIn = card.querySelector('.pdf-zoom-in');
       const zoomOut = card.querySelector('.pdf-zoom-out');
       const fit = card.querySelector('.pdf-zoom-fit');
-      function setZoom(value) {
-        const center = (bodyEl.scrollLeft + bodyEl.clientWidth / 2) / canvas.clientWidth;
-        zoom = Math.max(50, Math.min(300, value));
+      const percent = card.querySelector('.pdf-zoom-value');
+      let frame = 0, gestureStart = 0;
+      const clampZoom = n => Math.max(50, Math.min(300, n));
+      const displayZoom = () => { percent.value = String(Math.round(zoom * 10) / 10); };
+      function setZoom(value, pointer) {
+        zoom = clampZoom(value);
+        displayZoom();
         zoomIn.disabled = zoom === 300;
         zoomOut.disabled = zoom === 50;
-        fit.textContent = zoom + '%';
-        canvas.style.width = zoom + '%';
-        bodyEl.scrollLeft = (Number.isFinite(center) ? center : 0.5) * canvas.clientWidth - bodyEl.clientWidth / 2;
-        drawPage(curPage);
+        cancelAnimationFrame(frame);
+        clearTimeout(resizeTimer);
+        // Scale the existing pixels on the next paint, keeping the pointer on the same PDF point.
+        frame = requestAnimationFrame(() => {
+          const old = canvas.getBoundingClientRect();
+          const rect = bodyEl.getBoundingClientRect();
+          const x = pointer ? pointer.clientX : rect.left + rect.width / 2;
+          canvas.style.width = zoom + '%';
+          if (old.width) {
+            const next = canvas.getBoundingClientRect();
+            const ratio = next.width / old.width;
+            bodyEl.scrollLeft += next.left - old.left + (x - old.left) * (ratio - 1);
+            if (pointer) {
+              const main = $('mainArea');
+              const scroller = /auto|scroll/.test(getComputedStyle(main).overflowY) ? main : document.scrollingElement;
+              scroller.scrollTop += next.top - old.top + (pointer.clientY - old.top) * (ratio - 1);
+            }
+          }
+          // Only the higher-resolution bitmap waits for the gesture to settle.
+          resizeTimer = setTimeout(() => drawPage(curPage), 110);
+        });
       }
       zoomIn.onclick = () => setZoom(zoom + 25);
       zoomOut.onclick = () => setZoom(zoom - 25);
       fit.onclick = () => setZoom(100);
+      percent.onfocus = () => percent.select();
+      percent.onblur = () => {
+        const raw = percent.value.trim().replace(',', '.').replace(/%$/, '');
+        if (raw && Number.isFinite(Number(raw))) setZoom(Number(raw));
+        else displayZoom();
+      };
+      percent.onkeydown = e => {
+        if (e.key === 'Escape') displayZoom();
+        if (e.key === 'Enter' || e.key === 'Escape') {
+          e.preventDefault();
+          percent.blur();
+        }
+      };
+      bodyEl.addEventListener('wheel', e => {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        if (gestureStart) return;
+        const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? bodyEl.clientHeight : 1);
+        setZoom(zoom * Math.exp(-delta * 0.006), e);
+      }, {passive:false});
+      // Safari reports trackpad pinches as gesture events.
+      bodyEl.addEventListener('gesturestart', e => { e.preventDefault(); gestureStart = zoom; }, {passive:false});
+      bodyEl.addEventListener('gesturechange', e => {
+        e.preventDefault();
+        if (gestureStart && e.scale > 0) setZoom(gestureStart * e.scale, e);
+      }, {passive:false});
+      bodyEl.addEventListener('gestureend', e => { e.preventDefault(); gestureStart = 0; }, {passive:false});
       const observer = new ResizeObserver(() => {
-        clearTimeout(resizeTimer);
         if (docRef && bodyEl.clientWidth && bodyEl.clientWidth !== renderedWidth) {
+          clearTimeout(resizeTimer);
           resizeTimer = setTimeout(() => drawPage(curPage), 120);
         }
       });
       observer.observe(bodyEl);
       pdfCleanups.push(() => {
         observer.disconnect();
+        cancelAnimationFrame(frame);
         clearTimeout(resizeTimer);
         renderTask?.cancel();
       });
@@ -2126,12 +2182,16 @@ const MATOME_CLIPS = {};
           // Bound the backing bitmap independently of the CSS width on wide displays.
           const dpr = Math.min(window.devicePixelRatio || 1, 2, 4096 / (cssScale * Math.max(baseVp.width, baseVp.height)));
           const vp = page.getViewport({ scale: cssScale * dpr });
-          canvas.width = Math.floor(vp.width);
-          canvas.height = Math.floor(vp.height);
-          const ctx = canvas.getContext('2d');
+          const buffer = document.createElement('canvas');
+          buffer.width = Math.floor(vp.width);
+          buffer.height = Math.floor(vp.height);
+          const ctx = buffer.getContext('2d');
           renderTask = page.render({ canvasContext: ctx, viewport: vp });
           await renderTask.promise;
           if (draw !== drawSeq || seq !== pdfRenderSeq) return;
+          canvas.width = buffer.width;
+          canvas.height = buffer.height;
+          canvas.getContext('2d').drawImage(buffer, 0, 0);
           statusEl.classList.add('hidden');
           canvas.classList.remove('hidden');
         } catch (err) {
@@ -2911,7 +2971,16 @@ const MATOME_CLIPS = {};
 
   // Keyboard shortcuts
   document.addEventListener('keydown', e => {
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.defaultPrevented || e.isComposing || e.target.isContentEditable ||
+        e.target.closest?.('input,textarea,select,.pdf-zoom')) return;
+    if (e.key === 'r' || e.key === 'R') {
+      const retry = $('clearAnsBtn');
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || retry.disabled ||
+          !retry.getClientRects().length || document.querySelector('div[id$="Modal"]:not(.hidden)')) return;
+      e.preventDefault();
+      retry.click();
+      return;
+    }
     const q = state.queue[state.currentIdx];
     if (!q) return;
     if (e.key >= '1' && e.key <= '5') {
@@ -3227,7 +3296,7 @@ const MATOME_CLIPS = {};
   const QUIZ_UI_I18N = {
     en: {
       sub: 'Clinical Question Bank · High-Yield & References',
-      prev: '← Prev', next: 'Next →', check: 'Check Answer', retry: 'Retry Q', shuffle: 'Shuffle',
+      prev: '← Prev', next: 'Next →', check: 'Check Answer', retry: 'Retry Question', shuffle: 'Shuffle',
       modeStudy: 'Mode: Study', modeExam: 'Mode: Exam',
       flag: 'Flag', flagged: 'Flagged', hlOn: 'Highlight: ON', hlOff: 'Highlight: OFF', clearHl: 'Clear HL', unstrike: 'Unstrike',
       saveLoad: 'Save / Load', reset: 'Reset', searchPh: 'Search study block or topic...', navTitle: 'Question Navigator',
@@ -3299,7 +3368,8 @@ const MATOME_CLIPS = {};
     if (hdrSub) hdrSub.textContent = t.sub;
     if ($('prevBtn')) $('prevBtn').textContent = t.prev;
     if ($('nextBtn')) $('nextBtn').textContent = t.next;
-    if ($('clearAnsBtn')) $('clearAnsBtn').textContent = t.retry;
+    $('clearAnsBtn').textContent = t.retry;
+    $('clearAnsBtn').title = t.retry + ' (R)';
     updateShuffleLabel();
     if ($('modeToggleBtn')) $('modeToggleBtn').textContent = state.quizMode === 'exam' ? t.modeExam : t.modeStudy;
     if ($('hlToggleBtn')) $('hlToggleBtn').textContent = state.hlMode ? t.hlOn : t.hlOff;
@@ -3868,7 +3938,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v74`);
+        const res = await fetch(`./rag/${domId}.json?v=v75`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -5090,6 +5160,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v74"></script>
+<script src="./zk-auth.js?v=v75"></script>
 </body>
 </html>

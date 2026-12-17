@@ -98,6 +98,16 @@ const fs=require('node:fs'), path=require('node:path'),assert=require('node:asse
   await shuffle.click();
   assert.equal(await p.innerText('#qPrompt'),fungal);
   console.log('Block positions, reload, shuffle tooltip and undo passed.');
+  await p.click('#checkBtn');
+  await p.waitForSelector('#clearAnsBtn');
+  assert.equal(await p.textContent('#clearAnsBtn'),'Retry Question');
+  await p.focus('#blockSearch');
+  await p.keyboard.press('r');
+  assert(await p.isVisible('#clearAnsBtn'));
+  await p.locator('#blockSearch').blur();
+  await p.keyboard.press('r');
+  assert(await p.isHidden('#clearAnsBtn'));
+  assert(await p.isVisible('#checkBtn'));
   assert.deepEqual(errors,[]);
   console.log(ids.length,'questions loaded. Batch, reload, flag, resizing and mobile widths passed.');
  } finally {await browser.close()}
