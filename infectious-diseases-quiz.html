@@ -135,7 +135,15 @@
     white-space:nowrap; z-index:10; pointer-events:none; padding:5px 9px; border-radius:6px;
     background:var(--foreground); color:var(--background); font-size:12px;
   }
-  #libraryModal { margin:auto; width:min(420px,92vw); padding:22px; color:var(--foreground); background:var(--card); border:1px solid var(--border); border-radius:16px; }
+  #libraryModal { margin:auto; width:min(560px,94vw); max-height:90dvh; overflow:auto; padding:18px; color:var(--foreground); background:var(--card); border:1px solid var(--border); border-radius:16px; }
+  #libraryModal select { max-width:100%; padding:7px; background:var(--card); border:1px solid var(--border); border-radius:8px; }
+  #libraryModal [hidden] { display:none!important; }
+  #libraryModal .lib-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  #libraryItems { max-height:29dvh; overflow:auto; border-block:1px solid var(--border); }
+  #libraryItems label { display:flex; padding:7px 2px; gap:9px; align-items:center; font-size:13px; overflow-wrap:anywhere; }
+  #libraryItems span { flex:1; min-width:0; }
+  #libraryModal input[type=checkbox] { width:18px; height:18px; flex:none; }
+  #libraryModal #libraryItems button { padding:5px 9px; }
   #libraryModal::backdrop { background:#11182770; }
   #libraryModal p { margin:12px 0; font-size:14px; line-height:1.55; }
   #libraryModal button { border-radius:8px; padding:10px 12px; font-weight:600; background:var(--content); border:1px solid var(--border); }
@@ -794,13 +802,27 @@
     <strong id="libraryTitle">My Library</strong>
     <button type="button" aria-label="Close library" id="libraryClose">×</button>
   </div>
+  <div class="lib-row"><select id="libraryLanguage" aria-label="Language"></select></div>
   <p id="libraryStats"></p>
-  <p>Link a folder to read PDFs locally. Sync PDFs saves encrypted copies to private app storage in your Google Drive. Only sync files you have permission to store.</p>
-  <div class="flex flex-wrap gap-2">
-    <button id="libraryLink" type="button">Link folder</button>
-    <button id="libraryDrive" type="button" disabled>Connect Google Drive</button>
-    <button id="librarySync" type="button" disabled>Sync PDFs</button>
+  <p id="libraryHelp"></p>
+  <div class="lib-row">
+    <button id="libraryLink" type="button"></button>
+    <button id="libraryFiles" type="button"></button>
+    <input type="file" id="libraryFileInput" accept=".pdf,application/pdf" multiple hidden>
   </div>
+  <div class="lib-row">
+    <button id="libraryDrive" type="button" disabled></button>
+    <button id="libraryFolders" type="button" disabled></button>
+  </div>
+  <div class="lib-row" id="libraryDestination" hidden>
+    <select id="libraryFolder"></select>
+    <button id="libraryCreate"></button>
+    <button id="libraryPick" hidden></button>
+  </div>
+  <label class="lib-row"><input type="checkbox" id="libraryAll"><span id="libraryAllLabel"></span></label>
+  <button type="button" id="libraryRecent" hidden></button>
+  <div id="libraryItems"></div>
+  <div class="lib-row"><button id="librarySync" type="button" disabled></button></div>
   <p id="libraryStatus" role="status"></p>
 </dialog>
 <div id="progressModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-4">
@@ -1123,21 +1145,34 @@ const MATOME_CLIPS = {};
   const libraryOwner = () => window.MED_QUIZ_ZK?.loadZkSession()?.token?.split('.')[0];
   const guestPdfs = new Map();
 
-  function parseLecIdFromFilename(name) {
-    const m = String(name || '').match(/^\s*(\d{1,2})\b/);
-    if (!m) return null;
-    return 'L' + String(parseInt(m[1], 10)).padStart(2, '0');
-  }
-  function updateLocalMatomeBtnUi() {
-    const cnt = new Set([...Object.keys(localPdfFileMap), ...cloudIds]).size;
-    document.getElementById('libraryStats').textContent =
-      Object.keys(localPdfFileMap).length + ' on this device · ' + cloudIds.size + ' synced';
-    const dot = document.getElementById('localMatomeDot');
-    const lbl = document.getElementById('localMatomeLbl');
-    if (dot) dot.style.background = cnt > 0 ? 'var(--success)' : 'var(--muted-foreground)';
-    if (lbl) lbl.closest('button').title = 'My Library · Link a folder or sync encrypted PDFs';
-    if (lbl) lbl.textContent = 'My Library';
-  }
+  const lib = id => document.getElementById('library'+id);
+  const libraryWords = {
+    recent:['Select last import only','Chỉ chọn lần nhập gần nhất','直前の追加分のみ選択','최근 추가한 파일만 선택','仅选中上次导入的文件','ເລືອກແຕ່ໄຟລ໌ທີ່ເພີ່ມລ່າສຸດ'],
+    folderHelp:['Choose an authorized folder or create a new one in My Drive.','Chọn thư mục đã cấp quyền hoặc tạo thư mục mới trong Drive của tôi.','許可済みのフォルダを選ぶか、マイドライブに新規作成します。','허용된 폴더를 선택하거나 내 드라이브에 새 폴더를 만드세요.','选择已授权的文件夹或在我的云端硬盘中新建。','ເລືອກໂຟນເດີທີ່ອະນຸຍາດ ຫຼື ສ້າງໃໝ່ໃນ Drive.'],
+    title:["My Library", "Thư viện của tôi", "マイライブラリ", "내 라이브러리", "我的资料库", "ຫ້ອງສະໝຸດຂອງຂ້ອຍ"],
+    help:["Add PDFs, choose private storage or a Drive folder, then select files to sync. Copies are encrypted. Only verified course PDFs appear in answers.", "Thêm PDF, chọn kho riêng hoặc thư mục Drive rồi chọn tệp để đồng bộ. Bản sao được mã hóa. Chỉ PDF khớp bài giảng mới hiện trong lời giải.", "PDFを追加し、非公開領域またはDriveフォルダを選び、同期するファイルを選択します。コピーは暗号化され、確認済みの教材のみ解説に表示されます。", "PDF를 추가하고 비공개 저장소 또는 Drive 폴더와 동기화할 파일을 선택하세요. 사본은 암호화되며 확인된 강의 자료만 해설에 표시됩니다.", "添加 PDF，选择私有空间或 Drive 文件夹，再选择要同步的文件。副本已加密，解析仅显示匹配的课程资料。", "ເພີ່ມ PDF ເລືອກບ່ອນເກັບສ່ວນຕົວ ຫຼື ໂຟນເດີ Drive ແລ້ວເລືອກໄຟລ໌ເພື່ອຊິງ. ສຳເນົາຖືກເຂົ້າລະຫັດ. ສະແດງສະເພາະບົດຮຽນທີ່ກວດແລ້ວໃນຄຳອະທິບາຍ"],
+    link:["Add folder", "Thêm thư mục", "フォルダを追加", "폴더 추가", "添加文件夹", "ເພີ່ມໂຟນເດີ"],
+    files:["Add PDFs", "Thêm PDF", "PDFを追加", "PDF 추가", "添加 PDF", "ເພີ່ມ PDF"],
+    drive:["Connect Google Drive", "Kết nối Google Drive", "Google Drive に接続", "Google Drive 연결", "连接 Google Drive", "ເຊື່ອມຕໍ່ Google Drive"],
+    private:["Private app storage", "Kho riêng của ứng dụng", "アプリ専用領域", "앱 전용 저장소", "应用私有空间", "ບ່ອນເກັບສ່ວນຕົວ"],
+    disconnect:["Disconnect Drive", "Ngắt kết nối Drive", "Drive を切断", "Drive 연결 해제", "断开 Drive", "ຕັດການເຊື່ອມຕໍ່ Drive"],
+    confirm:["Disconnect Google Drive on this page? Saved files will remain.", "Ngắt kết nối Google Drive trên trang này? Các tệp đã lưu vẫn được giữ lại.", "このページで Drive を切断しますか？保存済みのファイルは残ります。", "이 페이지에서 Drive 연결을 해제할까요? 저장된 파일은 유지됩니다.", "断开此页面的 Drive 连接？已保存文件会保留。", "ຕັດການເຊື່ອມຕໍ່ Drive ບໍ? ໄຟລ໌ທີ່ບັນທຶກຈະຍັງຢູ່."],
+    folders:["Choose Drive folder", "Chọn thư mục Drive", "Drive フォルダを選択", "Drive 폴더 선택", "选择 Drive 文件夹", "ເລືອກໂຟນເດີ Drive"],
+    create:["New folder", "Tạo thư mục", "新規フォルダ", "새 폴더", "新建文件夹", "ສ້າງໂຟນເດີ"],
+    pick:["Browse Drive", "Duyệt Drive", "Drive を参照", "Drive 탐색", "浏览 Drive", "ເບິ່ງ Drive"],
+    all:["Select all unsynced PDFs", "Chọn tất cả PDF chưa đồng bộ", "未同期のPDFをすべて選択", "미동기화 PDF 모두 선택", "全选未同步 PDF", "ເລືອກ PDF ທີ່ຍັງບໍ່ຊິງທັງໝົດ"],
+    sync:["Sync PDFs", "Đồng bộ PDF", "PDFを同期", "PDF 동기화", "同步 PDF", "ຊິງ PDF"],
+    local:["on this device", "trên thiết bị", "この端末", "이 기기", "本机", "ໃນອຸປະກອນ"],
+    synced:["synced", "đã đồng bộ", "同期済み", "동기화됨", "已同步", "ຊິງແລ້ວ"],
+    download:["Download", "Tải xuống", "ダウンロード", "다운로드", "下载", "ດາວໂຫຼດ"],
+    guest:["Guest files last until reload. Sign in before adding files to keep them.", "Tệp khách chỉ giữ đến khi tải lại trang. Hãy đăng nhập trước khi thêm để lưu lâu dài.", "ゲストのファイルは再読み込みで消えます。追加前にログインしてください。", "새로고침 시 게스트 파일이 사라집니다. 추가 전에 로그인하세요.", "访客文件刷新后失效，请先登录再添加。", "ໄຟລ໌ຂອງແຂກຈະຫາຍເມື່ອໂຫຼດໃໝ່. ເຂົ້າລະບົບກ່ອນເພີ່ມ."],
+    busy:["Working…", "Đang xử lý…", "処理中…", "처리 중…", "处理中…", "ກຳລັງເຮັດວຽກ…"],
+    ready:["Drive connected", "Đã kết nối Drive", "Drive 接続済み", "Drive 연결됨", "Drive 已连接", "ເຊື່ອມຕໍ່ Drive ແລ້ວ"],
+    done:["Sync complete", "Đồng bộ hoàn tất", "同期完了", "동기화 완료", "同步完成", "ຊິງສຳເລັດ"],
+    error:["Could not finish. Reconnect or retry.", "Chưa hoàn tất. Hãy kết nối lại hoặc thử lại.", "失敗しました。再接続または再試行してください。", "다시 연결하거나 재시도하세요.", "未完成，请重新连接或重试。", "ບໍ່ສຳເລັດ. ກະລຸນາລອງໃໝ່."],
+    skipped:["PDFs skipped. Check file format and device storage.", "PDF bị bỏ qua. Kiểm tra định dạng và bộ nhớ.", "件のPDFをスキップしました。形式と空き容量を確認してください。", "개 PDF 건너뜀. 형식과 저장 공간을 확인하세요.", "个 PDF 已跳过。请检查格式与存储空间。", "PDF ຖືກຂ້າມ. ກວດຮູບແບບ ແລະ ພື້ນທີ່."],
+    close:["Close", "Đóng", "閉じる", "닫기", "关闭", "ປິດ"],
+  };
   function openLocalPdfIdb() {
     return new Promise(res => {
       try {
@@ -1155,7 +1190,7 @@ const MATOME_CLIPS = {};
   }
   async function saveLocalPdfBlobIdb(lid, name, blob) {
     const owner = libraryOwner();
-    if (!await pdfMatches(lid, await blob.arrayBuffer()) || owner !== libraryOwner()) return false;
+    if (!lid || owner !== pageOwner) return false;
     if (!owner) {
       guestPdfs.set(lid, {name, blob});
       return true;
@@ -1166,7 +1201,7 @@ const MATOME_CLIPS = {};
       try {
         const tx = db.transaction('pdfs', 'readwrite');
         tx.objectStore('pdfs').put({ name, blob }, lid);
-        tx.oncomplete = () => res(true);
+        tx.oncomplete = () => { db.close(); res(true); };
         tx.onerror = tx.onabort = () => res(false);
       } catch (_) { res(false); }
     });
@@ -1179,217 +1214,284 @@ const MATOME_CLIPS = {};
       try {
         const tx = db.transaction('pdfs', 'readonly');
         const r = tx.objectStore('pdfs').get(lid);
+        tx.oncomplete=()=>db.close();
         r.onsuccess = () => res(r.result || null);
         r.onerror = () => res(null);
       } catch (_) { res(null); }
     });
   }
-  async function listSavedLocalPdfKeysIdb() {
+  async function localPdfIndex() {
     const db = await openLocalPdfIdb();
     if (!db) return [];
     return new Promise(res => {
       try {
         const tx = db.transaction('pdfs', 'readonly');
-        const r = tx.objectStore('pdfs').getAllKeys();
-        r.onsuccess = () => res(Array.isArray(r.result) ? r.result : []);
+        const rows=[];
+        const r = tx.objectStore('pdfs').openCursor();
+        r.onsuccess=()=>{
+          const cursor=r.result;
+          if(!cursor) return res(rows);
+          rows.push([cursor.key,cursor.value.name]);
+          cursor.continue();
+        };
+        tx.oncomplete=()=>db.close();
         r.onerror = () => res([]);
       } catch (_) { res([]); }
     });
   }
-  async function scanLocalDirHandle(dirHandle) {
-    let added = 0;
-    showToast('Adding PDFs to My Library…');
-    for await (const entry of dirHandle.values()) {
-      if (entry.kind === 'file' && /\.pdf$/i.test(entry.name) && /まとめ/i.test(entry.name)) {
-        const lid = parseLecIdFromFilename(entry.name);
-        if (lid) {
-          const fObj = await entry.getFile();
-          if (!await saveLocalPdfBlobIdb(lid, entry.name, fObj)) continue;
-          localPdfFileMap[lid] = { kind: 'idb', name: entry.name };
-          delete pdfDocCache[lid];
-          added++;
-        }
-      }
+  const libraryModal=lib('Modal'), cloudIds=new Set(), selectedPdfs=new Set(), lastImport=new Set();
+  let cloud=null, candidate=null, folderMode=false, busy=false, preparing=false, destination='', pageOwner;
+  let notice='', progress='';
+  function word(key){
+    return libraryWords[key]?.[SITE_LANGUAGES.findIndex(l=>l.code===siteUiLang)] || libraryWords[key]?.[0] || '';
+  }
+  function status(key,extra=''){
+    notice=key; progress=extra;
+    lib('Status').textContent=[extra,word(key)].filter(Boolean).join(' ');
+  }
+  function pendingIds(){
+    return Object.keys(localPdfFileMap).filter(id=>!cloudIds.has(id));
+  }
+  function libraryControls(){
+    const pending=pendingIds();
+    const count=pending.filter(id=>selectedPdfs.has(id)).length;
+    lib('All').checked=!!pending.length && count===pending.length;
+    lib('All').indeterminate=count>0 && count<pending.length;
+    lib('All').disabled=busy || !pending.length;
+    lib('Recent').hidden=!pending.some(id=>lastImport.has(id));
+    lib('Recent').disabled=busy;
+    lib('Recent').textContent=word('recent');
+    lib('Sync').disabled=busy || !cloud || !destination || !count;
+    lib('Sync').textContent=word('sync')+(count?' ('+count+')':'');
+    for(const id of ['Files','Link','Create','Folder','Pick']) lib(id).disabled=busy;
+    for(const id of ['Drive','Folders']) lib(id).disabled=busy || preparing || !candidate;
+    lib('Folders').hidden=folderMode;
+    lib('Destination').hidden=!folderMode;
+    lib('Pick').hidden=!cloud?.canPick;
+  }
+  function updateLocalMatomeBtnUi(){
+    const ids=new Set([...Object.keys(localPdfFileMap),...cloudIds]);
+    lib('Stats').textContent=Object.keys(localPdfFileMap).length+' '+word('local')+' · '+cloudIds.size+' '+word('synced');
+    document.getElementById('localMatomeDot').style.background=ids.size?'var(--success)':'var(--muted-foreground)';
+    const lbl=document.getElementById('localMatomeLbl');
+    lbl.textContent=lbl.closest('button').title=word('title');
+    lib('Language').value=siteUiLang;
+    lib('Close').ariaLabel=word('close');
+    for(const id of ['Title','Link','Files','Create','Pick','Folders','Help']) lib(id).textContent=word(id.toLowerCase());
+    lib('AllLabel').textContent=word('all');
+    lib('Drive').textContent=word(cloud?'disconnect':'drive');
+    lib('Folder').ariaLabel=word('folders');
+    if(lib('Folder').options.length) lib('Folder').options[0].text=word('folders');
+    status(notice,progress);
+    libraryControls();
+    if(!libraryModal.open) return;
+    const rows=document.createDocumentFragment();
+    for(const id of ids){
+      const name=localPdfFileMap[id]?.name || cloud?.name(id) || id+'.pdf';
+      const row=document.createElement('label'), text=document.createElement('span');
+      text.textContent=name;
+      if(!cloudIds.has(id)){
+        const box=document.createElement('input');
+        box.type='checkbox'; box.checked=selectedPdfs.has(id); box.disabled=busy;
+        box.onchange=()=>{if(box.checked) selectedPdfs.add(id); else selectedPdfs.delete(id); libraryControls();};
+        row.append(box);
+      } else text.textContent='✓ '+name;
+      const download=document.createElement('button');
+      download.textContent=word('download'); download.disabled=busy;
+      download.onclick=async e=>{
+        e.preventDefault();
+        const client=cloud;
+        try {
+          const rec=await loadLocalPdfBlobIdb(id);
+          const blob=rec?.blob || new Blob([await client.get(id)],{type:'application/pdf'});
+          if(pageOwner!==libraryOwner() || (!rec && cloud!==client)) return;
+          const link=document.createElement('a');
+          link.href=URL.createObjectURL(blob);
+          link.download=name.replace(/[\\/:*?"<>|]/g,'_').replace(/\.pdf$/i,'')+'.pdf';
+          link.click();
+          setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+        }catch{status('error');}
+      };
+      row.append(text,download); rows.append(row);
     }
+    lib('Items').replaceChildren(rows);
+  }
+  function refreshReader(){
     updateLocalMatomeBtnUi();
-    return added;
+    const q=state.queue[state.currentIdx];
+    if(q && !$('qExplanation').classList.contains('hidden')) renderMainPdfReaders(q);
   }
-  async function tryRestoreLocalDirHandle() {
-    // 1. Instantly restore permanently cached PDF keys from local IndexedDB (0 permission prompts ever!)
-    const keys = await listSavedLocalPdfKeysIdb();
-    keys.forEach(lid => {
-      if (!localPdfFileMap[lid]) localPdfFileMap[lid] = { kind: 'idb', name: lid + '.pdf' };
-    });
-    if (keys.length > 0) {
-      updateLocalMatomeBtnUi();
-      const curQ = state && state.queue ? state.queue[state.currentIdx] : null;
-      const expEl = document.getElementById('qExplanation');
-      if (curQ && expEl && !expEl.classList.contains('hidden')) renderMainPdfReaders(curQ);
-    }
-  }
-  const quizHeader = document.querySelector('header.opaque-header');
-  new ResizeObserver(() => document.documentElement.style.setProperty('--quiz-header',quizHeader.offsetHeight+'px')).observe(quizHeader);
-  const cloudIds = new Set();
-  const libraryModal = document.getElementById('libraryModal'), libraryStatus = document.getElementById('libraryStatus'), librarySync = document.getElementById('librarySync');
-  let cloud = null, uploading = false;
-  function refreshReader() {
-    updateLocalMatomeBtnUi();
-    const q = state.queue[state.currentIdx];
-    if (q && !$('qExplanation').classList.contains('hidden')) renderMainPdfReaders(q);
-  }
-  const libraryDrive = document.getElementById('libraryDrive');
-  let candidate;
-  async function prepareLibrary() {
-    if (cloud || uploading) return;
-    libraryDrive.disabled = true;
-    candidate = window.MED_QUIZ_ZK?.libraryClient();
-    if (!candidate) {
-      libraryStatus.textContent = 'Guest PDFs stay in this page until you reload. Sign in before linking to save and sync them.';
-      return;
-    }
-    libraryStatus.textContent = 'Loading Google sign-in…';
-    try {
-      await candidate.prepare();
-      libraryDrive.disabled = false;
-      libraryStatus.textContent = 'On another device, connect the same Google account to read synced PDFs.';
-    } catch (e) {
-      libraryStatus.textContent = e.message;
-    }
-  }
-  function disconnectLibrary() {
-    cloud?.disconnect();
-    cloud = null;
-    for (const id of cloudIds) if (!localPdfFileMap[id]) delete pdfDocCache[id];
+  function replaceCloudIds(ids){
+    for(const id of cloudIds) if(!localPdfFileMap[id]) delete pdfDocCache[id];
     cloudIds.clear();
-    librarySync.disabled = true;
-    libraryDrive.textContent = 'Connect Google Drive';
-    refreshReader();
-    if (libraryModal.open) prepareLibrary();
+    for(const id of ids) cloudIds.add(id);
   }
-  libraryDrive.onclick = async () => {
-    if (cloud) return disconnectLibrary();
-    const client = candidate;
-    libraryDrive.disabled = true;
-    libraryStatus.textContent = 'Connecting to Google Drive…';
+  function disconnectLibrary(){
+    cloud?.disconnect(); cloud=null; candidate=null;
+    destination=''; folderMode=false; selectedPdfs.clear();
+    replaceCloudIds([]); lib('Folder').replaceChildren();
+    status(''); refreshReader();
+    if(libraryModal.open) prepareLibrary();
+  }
+  async function prepareLibrary(){
+    if(cloud || preparing) return;
+    candidate=window.MED_QUIZ_ZK?.libraryClient();
+    if(!candidate){ status('guest'); libraryControls(); return; }
+    preparing=true; libraryControls();
+    try { await candidate.prepare(); }
+    catch { candidate=null; status('error'); }
+    finally { preparing=false; libraryControls(); }
+  }
+  async function task(action){
+    if(busy) return;
+    busy=true; status('busy'); updateLocalMatomeBtnUi();
+    try { await action(); }
+    catch { status('error'); }
+    finally { busy=false; refreshReader(); }
+  }
+  async function loadFolder(client,id){
+    if(!id){destination=''; replaceCloudIds([]); status('folderHelp'); return;}
+    const ids=await client.list(id);
+    if(client!==cloud) return;
+    destination=id;
+    replaceCloudIds(ids);
+    status(folderMode?'ready':'private');
+  }
+  async function connect(folders){
+    const client=window.MED_QUIZ_ZK.libraryClient();
     try {
-      await client.connect();
-      const ids = await client.list();
-      if (candidate !== client) return client.disconnect();
-      cloud = client;
-      ids.forEach(id=>cloudIds.add(id));
-      librarySync.disabled = false;
-      libraryDrive.textContent = 'Disconnect Drive';
-      libraryStatus.textContent = 'Drive connected. Sync PDFs adds missing files from this device.';
-      refreshReader();
-    } catch (e) {
-      client.disconnect();
-      libraryStatus.textContent = e.message;
-    } finally {
-      libraryDrive.disabled = false;
-    }
+      await client.connect(folders);
+      const listing=folders ? await client.folders() : await client.list();
+      if(pageOwner!==libraryOwner()) throw Error();
+      cloud?.disconnect(); cloud=client; folderMode=folders;
+      selectedPdfs.clear();
+      destination=folders?'':'appDataFolder';
+      replaceCloudIds(folders?[]:listing);
+      lib('Folder').replaceChildren(new Option(word('folders'),''));
+      if(folders) for(const entry of listing) lib('Folder').add(new Option(entry.name,entry.id));
+      status(folders?'folderHelp':'ready');
+    }catch(e){client?.disconnect();throw e;}
+  }
+  lib('Drive').onclick=()=>{
+    if(!cloud) return task(()=>connect(false));
+    if(window.confirm(word('confirm'))) disconnectLibrary();
   };
-  async function syncLibrary() {
-    if (uploading || !cloud) return;
-    uploading = true;
-    libraryDrive.disabled = true;
-    librarySync.disabled = true;
-    const client = cloud;
-    try {
-      const ids = await client.list();
-      cloudIds.clear();
-      ids.forEach(id=>cloudIds.add(id));
-      const pending = Object.keys(localPdfFileMap).filter(id=>!cloudIds.has(id));
-      for (const [index,id] of pending.entries()) {
-        libraryStatus.textContent = 'Syncing ' + (index+1) + ' of ' + pending.length + ' · Keep this tab open';
-        const rec = await loadLocalPdfBlobIdb(id);
-        const bytes = await rec.blob.arrayBuffer();
-        if (!await pdfMatches(id,bytes)) throw Error('PDF edition mismatch.');
-        await client.put(id,bytes);
-        cloudIds.add(id);
-        updateLocalMatomeBtnUi();
-      }
-      libraryStatus.textContent = cloudIds.size ? 'Sync complete. Use the same Med-Quiz and Google accounts on your other device.' : 'Link a folder first.';
-      refreshReader();
-    } catch (e) {
-      libraryStatus.textContent = 'Sync paused. ' + e.message + ' Retry to resume.';
-    } finally {
-      uploading = false;
-      librarySync.disabled = !cloud;
-      libraryDrive.disabled = false;
-    }
-  }
-  librarySync.onclick = syncLibrary;
-  document.getElementById('libraryClose').onclick = () => libraryModal.close();
-  window.addEventListener('DOMContentLoaded', async () => {
-    await tryRestoreLocalDirHandle().catch(() => {});
-    updateLocalMatomeBtnUi();
+  lib('Folders').onclick=()=>task(()=>connect(true));
+  lib('Folder').onchange=()=>task(async()=>{
+    selectedPdfs.clear();
+    try { await loadFolder(cloud,lib('Folder').value); }
+    finally { lib('Folder').value=destination; }
   });
-  window.addEventListener('mq:expired', () => {
-    candidate = null;
-    for (const id of Object.keys(localPdfFileMap)) delete localPdfFileMap[id];
-    for (const id of Object.keys(pdfDocCache)) delete pdfDocCache[id];
+  async function addFolder(pick){
+    const client=cloud;
+    let entry;
+    if(pick){
+      libraryModal.close();
+      try { entry=await client.pickFolder(); }
+      finally { if(!libraryModal.open) libraryModal.showModal(); }
+    }else{
+      const name=prompt(word('create'),'Med-Quiz')?.trim();
+      if(name) entry=await client.createFolder(name);
+    }
+    if(!entry || client!==cloud) return status('folderHelp');
+    if(![...lib('Folder').options].some(o=>o.value===entry.id)) lib('Folder').add(new Option(entry.name,entry.id));
+    selectedPdfs.clear();
+    await loadFolder(client,entry.id);
+    lib('Folder').value=entry.id;
+  }
+  lib('Create').onclick=()=>task(()=>addFolder(false));
+  lib('Pick').onclick=()=>task(()=>addFolder(true));
+  lib('Recent').onclick=()=>{
+    selectedPdfs.clear();
+    for(const id of pendingIds()) if(lastImport.has(id)) selectedPdfs.add(id);
+    updateLocalMatomeBtnUi();
+  };
+  lib('All').onchange=()=>{
+    selectedPdfs.clear();
+    if(lib('All').checked) pendingIds().forEach(id=>selectedPdfs.add(id));
+    updateLocalMatomeBtnUi();
+  };
+  lib('Sync').onclick=()=>task(async()=>{
+    const client=cloud;
+    const ids=await client.list();
+    if(client!==cloud) throw Error();
+    replaceCloudIds(ids);
+    const pending=pendingIds().filter(id=>selectedPdfs.has(id));
+    for(const [i,id] of pending.entries()){
+      status('busy',(i+1)+' / '+pending.length);
+      const rec=await loadLocalPdfBlobIdb(id);
+      const bytes=await rec.blob.arrayBuffer();
+      if(await pdfId(bytes)!==id || client!==cloud) throw Error();
+      await client.put(id,bytes,rec.name);
+      if(client!==cloud) throw Error();
+      selectedPdfs.delete(id); cloudIds.add(id);
+    }
+    status('done');
+  });
+  async function pdfId(bytes){
+    if(!new TextDecoder().decode(bytes.slice(0,1024)).includes('%PDF-')) return null;
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+    const manifest=await ensurePdfManifest();
+    return Object.keys(manifest).find(id=>manifest[id].sha256===hash) || 'P'+hash;
+  }
+  async function importPdfs(input){
+    const files=[...input.files].filter(f=>/\.pdf$/i.test(f.name));
+    input.value='';
+    let skipped=0;
+    lastImport.clear();
+    selectedPdfs.clear();
+    for(const [i,file] of files.entries()){
+      status('busy',(i+1)+' / '+files.length);
+      if(pageOwner!==libraryOwner()) throw Error();
+      try {
+        const id=await pdfId(await file.arrayBuffer());
+        if(!id || pageOwner!==libraryOwner() || !await saveLocalPdfBlobIdb(id,file.name,file)){skipped++;continue;}
+        lastImport.add(id);
+        localPdfFileMap[id]={name:file.name};
+        delete pdfDocCache[id];
+      }catch{skipped++;}
+    }
+    if(skipped || !files.length) status('skipped',String(skipped));
+    else status(pageOwner?'':'guest');
+  }
+  lib('Link').onclick=()=>document.getElementById('localMatomeFallbackInput').click();
+  lib('Files').onclick=()=>lib('FileInput').click();
+  for(const input of [lib('FileInput'),document.getElementById('localMatomeFallbackInput')]){
+    input.onchange=()=>task(()=>importPdfs(input));
+  }
+  lib('Close').onclick=()=>libraryModal.close();
+  document.getElementById('localMatomeBtn').onclick=()=>{
+    libraryModal.showModal();
+    updateLocalMatomeBtnUi(); prepareLibrary();
+  };
+  lib('Language').onchange=()=>{
+    siteLangSel.value=lib('Language').value;
+    siteLangSel.dispatchEvent(new Event('change'));
+  };
+  window.addEventListener('DOMContentLoaded',async()=>{
+    pageOwner=libraryOwner();
+    lib('Language').innerHTML=siteLangOptsHtml;
+    updateLocalMatomeBtnUi();
+    const index=await localPdfIndex();
+    if(pageOwner!==libraryOwner()) return;
+    for(const [id,name] of index) localPdfFileMap[id]={name};
+    refreshReader();
+  });
+  window.addEventListener('mq:expired',()=>{
+    for(const id of Object.keys(localPdfFileMap)) delete localPdfFileMap[id];
+    for(const id of Object.keys(pdfDocCache)) delete pdfDocCache[id];
     disconnectLibrary();
   });
-  window.addEventListener('pageshow', e => {
-    if (e.persisted && libraryOwner() !== pageOwner) location.reload();
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted && libraryOwner()!==pageOwner) location.reload();
   });
-  let pageOwner;
-  window.addEventListener('DOMContentLoaded', () => { pageOwner = libraryOwner(); });
-  window.addEventListener('mq:drive-expired', disconnectLibrary);
+  window.addEventListener('mq:drive-expired',()=>{disconnectLibrary();status('error');});
 
-  const _lmBtn = document.getElementById('localMatomeBtn');
-  const _lmFallback = document.getElementById('localMatomeFallbackInput');
-  if (_lmBtn) {
-    _lmBtn.addEventListener('click', () => {
-      updateLocalMatomeBtnUi();
-      libraryModal.showModal();
-      prepareLibrary();
-    });
-    document.getElementById('libraryLink').addEventListener('click', async () => {
-      libraryModal.close();
-      if (typeof window.showDirectoryPicker === 'function') {
-        try {
-          const h = await window.showDirectoryPicker({ mode: 'read' });
-          const n = await scanLocalDirHandle(h);
-          showToast(n > 0 ? `Linked ${n} PDFs. Open My Library to check sync availability.` : 'No matching PDFs saved. Check the edition and browser storage.');
-          const curQ = state.queue[state.currentIdx];
-          if (curQ && !document.getElementById('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
-        } catch (err) {
-          if (err && err.name !== 'AbortError') showToast('Could not open local folder: ' + (err.message || err));
-        }
-      } else if (_lmFallback) {
-        _lmFallback.click();
-      }
-    });
-  }
-  if (_lmFallback) {
-    async function importMatome(e) {
-      const files = Array.from(e.target.files || []);
-      let n = 0;
-      showToast('Adding PDFs to My Library…');
-      for (const f of files) {
-        if (/\.pdf$/i.test(f.name) && /まとめ/i.test(f.name)) {
-          const lid = parseLecIdFromFilename(f.name);
-          if (lid) {
-            if (!await saveLocalPdfBlobIdb(lid, f.name, f)) continue;
-            localPdfFileMap[lid] = { kind: 'idb', name: f.name };
-            delete pdfDocCache[lid];
-            n++;
-          }
-        }
-      }
-      updateLocalMatomeBtnUi();
-      showToast(n > 0 ? `Linked ${n} PDFs. Open My Library to check sync availability.` : 'No matching PDFs saved. Check the edition and browser storage.');
-      const curQ = state.queue[state.currentIdx];
-      if (curQ && !document.getElementById('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
-      e.target.value = '';
-    }
-    _lmFallback.addEventListener('change', importMatome);
-  }
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v80');
+      const res = await fetch('./pdfs/manifest.json?v=v81');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1431,11 +1533,11 @@ const MATOME_CLIPS = {};
   }
 
   async function fetchDomain(domId, background) {
-    const cacheKey = 'med_quiz_dom_v80_' + domId;
+    const cacheKey = 'med_quiz_dom_v81_' + domId;
     let blocks;
     try { blocks = JSON.parse(sessionStorage.getItem(cacheKey)); } catch (_) {}
     if (!blocks) {
-      const res = await fetch('./data/' + domId + '.json?v=v80', {priority:background ? 'low' : 'auto'});
+      const res = await fetch('./data/' + domId + '.json?v=v81', {priority:background ? 'low' : 'auto'});
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       blocks = JSON.parse(text);
@@ -2197,15 +2299,7 @@ const MATOME_CLIPS = {};
       return doc;
     }
     if (!localEntry) throw new Error('LOCAL_PDF_NOT_LINKED');
-    let fObj = null;
-    if (localEntry.kind === 'idb') {
-      const rec = await loadLocalPdfBlobIdb(lecId);
-      fObj = rec && rec.blob ? rec.blob : null;
-    } else if (localEntry.kind === 'handle') {
-      fObj = await localEntry.handle.getFile();
-    } else {
-      fObj = localEntry.file;
-    }
+    const fObj = (await loadLocalPdfBlobIdb(lecId))?.blob;
     if (!fObj) throw new Error('LOCAL_PDF_NOT_FOUND');
     const buf = await fObj.arrayBuffer();
     if (!await pdfMatches(lecId, buf)) throw new Error('PDF_VERSION');
@@ -4142,7 +4236,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v80`);
+        const res = await fetch(`./rag/${domId}.json?v=v81`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -5159,6 +5253,7 @@ const MATOME_CLIPS = {};
       siteUiLang = siteLangSel.value;
       try { localStorage.setItem(SITE_UI_LANG_KEY, siteUiLang); } catch(_) {}
       applyQuizUiI18n(siteUiLang);
+      updateLocalMatomeBtnUi();
     });
   }
   window.addEventListener('storage', ev => {
@@ -5166,6 +5261,7 @@ const MATOME_CLIPS = {};
       siteUiLang = ev.newValue;
       if (siteLangSel) siteLangSel.value = siteUiLang;
       applyQuizUiI18n(siteUiLang);
+      updateLocalMatomeBtnUi();
     }
   });
 
@@ -5365,6 +5461,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v80"></script>
+<script src="./zk-auth.js?v=v81"></script>
 </body>
 </html>

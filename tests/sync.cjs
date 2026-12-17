@@ -8,7 +8,7 @@ const env={OWNER_TOKEN:'local-test',DB:{prepare(sql){
   const s=db.prepare(sql);
   return {bind:(...a)=>({first:()=>s.get(...a),run:()=>({meta:s.run(...a)})})};
 }}};
-const bucket=new Map();
+const bucket=new Map(), parents=new Map(), folders=[];
 global.caches={default:{match:async()=>null,put:async()=>{}}};
 const service=require('../cloudflare-worker/worker.js').default;
 const host='https://med-quiz.github.io';
@@ -31,7 +31,7 @@ async function device(browser,configured=true){
    if(u.href==='https://accounts.google.com/gsi/client')return r.fulfill({contentType:'application/javascript',body:`
      window.google={accounts:{oauth2:{initTokenClient:opts=>({requestAccessToken(){
        if(!/^[0-9]+-[a-z0-9]+[.]apps[.]googleusercontent[.]com$/.test(opts.client_id))throw Error('Invalid Drive client ID');
-       if(opts.scope!=='https://www.googleapis.com/auth/drive.appdata'||opts.include_granted_scopes!==false)throw Error('Wrong scope');
+       if(!['https://www.googleapis.com/auth/drive.appdata','https://www.googleapis.com/auth/drive.file'].includes(opts.scope)||opts.include_granted_scopes!==false)throw Error('Wrong scope');
        opts.callback({access_token:'drive-only',scope:opts.scope,expires_in:3600});
      }})}}};`});
    if(u.hostname==='www.googleapis.com'){
@@ -39,18 +39,25 @@ async function device(browser,configured=true){
      const headers={'access-control-allow-origin':host,'access-control-expose-headers':'Location'};
      if(req.method()==='POST'){
        const meta=req.postDataJSON();
-       assert.deepEqual(meta.parents,['appDataFolder']);
+       if(meta.mimeType==='application/vnd.google-apps.folder'){
+         const folder={id:'folder'+folders.length,name:meta.name};folders.push(folder);
+         return r.fulfill({headers,json:folder});
+       }
+       assert(['appDataFolder','folder0'].includes(meta.parents[0]));
+       parents.set(meta.name,meta.parents[0]);
        assert.equal(u.searchParams.get('uploadType'),'resumable');
        return r.fulfill({headers:{...headers,location:u.origin+'/upload/'+meta.name}});
      }
-     const id=u.pathname.split('/').pop();
+     const id=decodeURIComponent(u.pathname.split('/').pop());
      if(req.method()==='PUT'){
        bucket.set(id,req.postDataBuffer());
        return r.fulfill({headers,json:{id}});
      }
      if(u.searchParams.get('alt')==='media')return r.fulfill({headers,body:bucket.get(id)});
-     assert.equal(u.searchParams.get('spaces'),'appDataFolder');
-     return r.fulfill({headers,json:{files:[...bucket.keys()].map(name=>({name,id:name})).concat({name:'foreign-L02',id:'other'})}});
+     const q=u.searchParams.get('q');
+     if(q.includes('mimeType'))return r.fulfill({headers,json:{files:folders}});
+     const parent=u.searchParams.get('spaces')==='drive'?q.split("'")[1]:'appDataFolder';
+     return r.fulfill({headers,json:{files:[...bucket.keys()].filter(k=>parents.get(k)===parent).map(name=>({name,id:name})).concat({name:'foreign-L02',id:'other'})}});
    }
    if(!u.pathname.startsWith('/auth/') && u.pathname!='/sync')return r.abort();
    const res=await service.fetch(new Request(u,{method:req.method(),headers:{...req.headers(),origin:host},body:req.postData()}),env,{});
@@ -186,6 +193,7 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     await fresh.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('1 on this device'));
     await fresh.click('#localMatomeBtn');
     await fresh.click('#libraryDrive');
+    await fresh.check('#libraryAll');
     await fresh.click('#librarySync');
     await fresh.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Sync complete'));
     const other=await device(b);
@@ -199,6 +207,10 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     await other.waitForSelector('.pdf-reader-card[data-lec="L43"] canvas');
     assert.match(await other.innerText('.pdf-page-ind'),/1 \/ 4/);
     await other.click('#localMatomeBtn');
+    other.once('dialog',d=>d.dismiss());
+    await other.click('#libraryDrive');
+    assert.match(await other.innerText('#libraryDrive'),/Disconnect/);
+    other.once('dialog',d=>d.accept());
     await other.click('#libraryDrive');
     await other.waitForSelector('.pdf-reader-card[data-lec="L43"] canvas',{state:'detached'});
     assert.equal(bucket.size,2);
@@ -207,6 +219,55 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     await other.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Reconnect'));
     assert(await other.isDisabled('#librarySync'));
     assert(await other.isEnabled('#libraryLink'));
+    await fresh.selectOption('#libraryLanguage','vi');
+    assert.equal(await fresh.innerText('#libraryTitle'),'Thư viện của tôi');
+    assert.equal(await fresh.evaluate(()=>localStorage.med_quiz_ui_lang_v1),'vi');
+    await fresh.selectOption('#libraryLanguage','en');
+    await fresh.setInputFiles('#libraryFileInput',Array.from({length:40},(_,i)=>({
+      name:'Private '+i+'.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 fixture '+i)
+    })));
+    await fresh.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('41 on this device'));
+    await fresh.click('#libraryFolders');
+    fresh.once('dialog',d=>d.accept('Exam'));
+    await fresh.click('#libraryCreate');
+    await fresh.waitForFunction(()=>document.querySelector('#libraryFolder').value==='folder0');
+    await fresh.click('#libraryRecent');
+    assert.equal(await fresh.locator('#libraryItems input:checked').count(),40);
+    await fresh.locator('#libraryAll').check();
+    await fresh.uncheck('#libraryAll');
+    await fresh.locator('#libraryItems input').last().check();
+    await fresh.click('#librarySync');
+    await fresh.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Sync complete'));
+    assert.equal(bucket.size,3);
+    assert(![...bucket.keys()].join('').includes('Private'));
+    await fresh.check('#libraryAll');
+    assert.equal(await fresh.locator('#libraryItems input:checked').count(),40);
+    await fresh.click('#librarySync');
+    await fresh.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Sync complete'));
+    assert.equal(bucket.size,43);
+    await fresh.selectOption('#libraryFolder','');
+    await fresh.selectOption('#libraryFolder','folder0');
+    await fresh.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('41 synced'));
+    const mobile=await device(b);
+    assert.equal(await login(mobile,false,'fixture-two'),200);
+    await mobile.setViewportSize({width:360,height:720});
+    await openQuiz(mobile);
+    await mobile.evaluate(()=>document.querySelector('#localMatomeBtn').click());
+    await mobile.click('#libraryFolders');
+    await mobile.selectOption('#libraryFolder','folder0');
+    await mobile.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('41 synced'));
+    for(const lang of ['vi','ja','ko','lo','zh-CN','en']){
+      await mobile.selectOption('#libraryLanguage',lang);
+      assert.equal(await mobile.inputValue('#siteLangSelect'),lang);
+      assert(await mobile.locator('#libraryModal').evaluate(el=>el.scrollWidth<=el.clientWidth+1),lang);
+    }
+    const saved=mobile.waitForEvent('download');
+    await mobile.locator('#libraryItems label').filter({hasText:'Private 39.pdf'}).locator('button').click();
+    const download=await saved;
+    assert.equal(download.suggestedFilename(),'Private 39.pdf');
+    assert.equal(fs.readFileSync(await download.path(),'utf8'),'%PDF-1.4 fixture 39');
+    await mobile.close();
+    console.log('Folder destination, 41 PDFs, selection, confirmation and language passed');
     await fresh.goto(host+'/account.html');
     await fresh.evaluate(()=>{localStorage.clear();sessionStorage.clear()});
     assert.equal(await login(fresh,true,'fixture-new','second'),201);
