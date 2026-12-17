@@ -33,11 +33,13 @@ const fs=require('node:fs'), path=require('node:path'),assert=require('node:asse
   assert.match(await p.innerText('#qCounter'),/4$/);
   const first=await p.innerText('#qPrompt');
   await p.click('#shuffleBtn');
-  assert.match(await p.textContent('#shuffleBtn'),/Undo/);
+  assert.equal(await p.getAttribute('#shuffleBtn','aria-label'),'Undo shuffle');
+  assert.equal(await p.getAttribute('#shuffleBtn','aria-pressed'),'true');
   const shuffled=await p.innerText('#qPrompt');
   await p.reload();await p.waitForSelector('.opt-btn');
   assert.equal(await p.innerText('#qPrompt'),shuffled);
-  assert.match(await p.textContent('#shuffleBtn'),/Undo/);
+  assert.equal(await p.getAttribute('#shuffleBtn','aria-label'),'Undo shuffle');
+  assert.equal(await p.getAttribute('#shuffleBtn','aria-pressed'),'true');
   await p.click('#shuffleBtn');for(let i=0;i<3 && await p.isEnabled('#prevBtn');i++)await p.click('#prevBtn');
   assert.equal(await p.innerText('#qPrompt'),first);
   await check('quiz');

@@ -67,6 +67,37 @@ const fs=require('node:fs'), path=require('node:path'),assert=require('node:asse
   await p.waitForSelector('.opt-btn');
   assert.match(await p.innerText('#activeTitle'),/Viral Infections/);
   assert.match(await p.innerText('#qPrompt'),/zoster/i);
+  await p.setViewportSize({width:1440,height:900});
+  p.setDefaultTimeout(6000);
+  const block=async id=>{
+    if(await p.isHidden('#blockDrawerWrap'))await p.click('#toggleBlockDrawerBtn');
+    const btn=p.locator('#blockList [data-domain="'+id+'"]');
+    const title=await btn.locator('span').nth(1).textContent();
+    assert.equal(await btn.locator('p').count(),0);
+    await btn.click();
+    await p.waitForFunction(t=>document.querySelector('#activeTitle').textContent.includes(t),title);
+  };
+  const viral=await p.innerText('#qPrompt');
+  await block('fungal');
+  const shuffle=p.locator('#shuffleBtn');
+  await shuffle.hover();
+  assert.equal(await shuffle.locator('svg').count(),1);
+  assert.equal(await shuffle.evaluate(el=>getComputedStyle(el,'::after').content),'"Shuffle"');
+  await shuffle.click();
+  assert.equal(await shuffle.getAttribute('aria-label'),'Undo shuffle');
+  await p.click('#nextBtn');
+  await p.click('#nextBtn');
+  const fungal=await p.innerText('#qPrompt');
+  await block('viral');
+  assert.equal(await p.innerText('#qPrompt'),viral);
+  await p.reload();
+  await p.waitForSelector('.opt-btn');
+  await block('fungal');
+  assert.equal(await p.innerText('#qPrompt'),fungal);
+  assert.match(await p.innerText('#qCounter'),/^Q3 \//);
+  await shuffle.click();
+  assert.equal(await p.innerText('#qPrompt'),fungal);
+  console.log('Block positions, reload, shuffle tooltip and undo passed.');
   assert.deepEqual(errors,[]);
   console.log(ids.length,'questions loaded. Batch, reload, flag, resizing and mobile widths passed.');
  } finally {await browser.close()}

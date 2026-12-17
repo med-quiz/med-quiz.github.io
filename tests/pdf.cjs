@@ -41,6 +41,21 @@ const fs=require('node:fs'), path=require('node:path'), assert=require('node:ass
       });
       assert(offset<=1 && extra===0 && actual>0,JSON.stringify({offset,extra,actual}));
       if(width===1600)assert(actual>820);
+      if(width===390 || width===1280){
+        await p.click('.pdf-zoom-in');
+        await p.waitForFunction(()=>{
+          const c=document.querySelector('.pdf-canvas');
+          return c.parentElement.scrollWidth>c.parentElement.clientWidth && Math.abs(c.width-c.clientWidth)<=1;
+        });
+        assert.equal(await p.innerText('.pdf-zoom-fit'),'125%');
+        assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+        await p.click('.pdf-zoom-fit');
+        assert.equal(await canvas.evaluate(c=>c.clientWidth===c.parentElement.clientWidth),true);
+        await p.click('.pdf-zoom-out');
+        assert.equal(await p.innerText('.pdf-zoom-fit'),'75%');
+        assert(await canvas.evaluate(c=>Math.abs(c.clientWidth-c.parentElement.clientWidth*.75)<1));
+        await p.click('.pdf-zoom-fit');
+      }
       console.log(width,actual,'px centered');
     }
     await p.click('.pdf-next');

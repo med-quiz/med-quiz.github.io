@@ -128,8 +128,19 @@
   }
   .pdf-reader-card { min-width: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--card); overflow: hidden; }
   .pdf-reader-bar { padding: 8px 12px; background: var(--content); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; }
-  .pdf-reader-body { width: 100%; min-width: 0; background: var(--content); }
-  .pdf-reader-body .pdf-canvas { display: block; margin-inline: auto; width: 100%; height: auto; background: #fff; }
+  #shuffleBtn { display:inline-grid; place-items:center; position:relative; min-width:36px; min-height:34px; }
+  #shuffleBtn[aria-pressed="true"] { background:var(--primary); color:var(--background); }
+  #shuffleBtn:is(:hover,:focus-visible)::after {
+    content:attr(aria-label); position:absolute; top:calc(100% + 5px); left:50%; transform:translateX(-50%);
+    white-space:nowrap; z-index:10; pointer-events:none; padding:5px 9px; border-radius:6px;
+    background:var(--foreground); color:var(--background); font-size:12px;
+  }
+  .pdf-zoom { display:flex; align-items:center; gap:3px; }
+  .pdf-zoom button { border:1px solid var(--border); border-radius:6px; min-width:32px; min-height:32px; padding:0 6px; background:var(--card); font-weight:600; }
+  .pdf-zoom button:disabled { opacity:.4; }
+  .pdf-zoom-fit { font-size:12px; font-variant-numeric:tabular-nums; }
+  .pdf-reader-body { overflow-x:auto; width: 100%; min-width: 0; background: var(--content); }
+  .pdf-reader-body .pdf-canvas { max-width:none; display: block; margin-inline: auto; width: 100%; height: auto; background: #fff; }
   .pdf-pg-pill { padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; cursor: pointer; }
   .pdf-pg-pill.active, .pdf-pg-pill:hover { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
 
@@ -612,8 +623,10 @@
             <div id="mockTimerBox" class="hidden px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs font-mono font-bold text-[var(--warning)]">
               <span id="mockTimerText">60:00</span>
             </div>
-            <button id="shuffleBtn" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)]" title="Shuffle current queue">
-              Shuffle
+            <button id="shuffleBtn" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)]" aria-label="Shuffle" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h2c6 0 8 12 14 12h2m-4-4 4 4-4 4M3 18h2c2 0 3.5-1.5 5-3.5M14 9c1.5-2 3-3 5-3h2m-4-4 4 4-4 4"/>
+              </svg>
             </button>
             <button id="modeToggleBtn" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)]" title="Switch between Study Mode and Exam Mode">
               Mode: Study
@@ -1216,7 +1229,7 @@ const MATOME_CLIPS = {};
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v73');
+      const res = await fetch('./pdfs/manifest.json?v=v74');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1232,7 +1245,7 @@ const MATOME_CLIPS = {};
       LOADED_DOMAINS[domId] = true;
       return;
     }
-    const cacheKey = `med_quiz_dom_v73_${domId}`;
+    const cacheKey = `med_quiz_dom_v74_${domId}`;
     try {
       const cached = sessionStorage.getItem(cacheKey);
       if (cached) {
@@ -1242,7 +1255,7 @@ const MATOME_CLIPS = {};
       }
     } catch (_) {}
     try {
-      const res = await fetch(`./data/${domId}.json?v=v73`);
+      const res = await fetch(`./data/${domId}.json?v=v74`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const rawTxt = await res.text();
       const blocksArr = JSON.parse(rawTxt);
@@ -1286,6 +1299,7 @@ const MATOME_CLIPS = {};
     currentIdx: 0,
     activeMatomePage: 1,
     shuffleOrders: {},
+    blockPositions: {},
     mockIds: [],
     mockSubmitted: false,
     mockSecondsLeft: 3600,
@@ -1349,6 +1363,7 @@ const MATOME_CLIPS = {};
     const p=detail.progress || {};
     const selectedId=state.queue[state.currentIdx]?.id;
     state.shuffleOrders=p.shuffleOrders || {};
+    state.blockPositions=p.blockPositions || {};
     state.answers=currentAnswers(p.answers);
     state.flags=currentFlags(p.flags);
     state.highlights=p.highlights || {};
@@ -1383,6 +1398,7 @@ const MATOME_CLIPS = {};
       quizMode: state.quizMode,
       currentQId: curQ ? curQ.id : state.pendingRestoreQId,
       shuffleOrders: state.shuffleOrders,
+      blockPositions: state.blockPositions,
       mockIds: state.mockIds,
       mockSubmitted: state.mockSubmitted,
       mockSecondsLeft: state.mockSecondsLeft
@@ -1446,6 +1462,7 @@ const MATOME_CLIPS = {};
 
     if (!merge) {
       state.shuffleOrders = data.shuffleOrders || {};
+      state.blockPositions = data.blockPositions || {};
       const validModes = ['domain', 'STAR_ALL', 'MOCK_50', 'REVIEW_QUEUE'];
       if (data.activeMode && validModes.includes(data.activeMode)) state.activeMode = data.activeMode;
       else if (data.activeMode === 'block') state.activeMode = 'domain';
@@ -1549,6 +1566,7 @@ const MATOME_CLIPS = {};
   }
 
   function saveState() {
+    rememberBlockQuestion();
     const snap = buildSnapshot();
     persist.lastSavedAt = snap.savedAt;
     persist.dirtySinceExport = true;
@@ -1716,6 +1734,7 @@ const MATOME_CLIPS = {};
     updateSaveIndicator();
   }
 
+  let blockRequest = 0;
   function renderSidebar() {
     const term = ($('blockSearch').value || '').trim().toLowerCase();
     const container = $('blockList');
@@ -1752,6 +1771,7 @@ const MATOME_CLIPS = {};
 
       const btn = document.createElement('button');
       btn.type = 'button';
+      btn.dataset.domain = dom.id;
       btn.className = `w-full text-left px-3 py-2.5 rounded-xl border transition-colors mb-1.5 ${isDomActive ? 'border-[var(--primary)] bg-[var(--card)]' : 'border-[var(--border)] bg-[var(--content)] hover:bg-[var(--card)] hover:border-[var(--primary)]'}`;
       if (isDomActive) btn.style.boxShadow = 'inset 3px 0 0 var(--primary)';
       btn.innerHTML = `
@@ -1762,7 +1782,6 @@ const MATOME_CLIPS = {};
           </div>
           <span class="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] shrink-0">${total}Q</span>
         </div>
-        <p class="text-[11px] text-[var(--muted-foreground)] mt-1 line-clamp-2 leading-snug">${dom.desc}</p>
         <div class="flex items-center justify-between gap-2 mt-2">
           <div class="flex-1 h-1.5 rounded-full bg-[var(--background)] overflow-hidden">
             <div class="h-full rounded-full" style="width:${pct}%; background: ${dDone && dCorr === dDone ? 'var(--success)' : 'var(--primary)'};"></div>
@@ -1771,15 +1790,18 @@ const MATOME_CLIPS = {};
         </div>
       `;
       btn.addEventListener('click', async () => {
+        const request = ++blockRequest;
+        closeMobileSidebar();
+        await loadDomain(dom.id);
+        if (request !== blockRequest) return;
         stopMockTimer();
+        rememberBlockQuestion();
         state.activeMode = 'domain';
         state.activeDomainId = dom.id;
         state.filter = 'all';
-        state.currentIdx = 0;
-        closeMobileSidebar();
-        await loadDomain(dom.id);
-        saveState();
+        state.pendingRestoreQId = state.blockPositions[blockPositionKey(dom.id)] || null;
         rebuildQueue(false);
+        saveState();
         renderAll();
         syncUrlHash(true);
       });
@@ -2022,6 +2044,11 @@ const MATOME_CLIPS = {};
           <div class="pdf-reader-bar">
             <span class="font-semibold text-[var(--foreground)] truncate flex-1 min-w-[160px]" title="${escapeHtml(r.info.title)}">${escapeHtml(r.info.title)}</span>
             <div class="flex items-center gap-1 flex-wrap">${pills}</div>
+            <div class="pdf-zoom" role="group" aria-label="PDF zoom">
+              <button type="button" class="pdf-zoom-out" aria-label="Zoom out">−</button>
+              <button type="button" class="pdf-zoom-fit" aria-label="Fit to width" title="Fit to width">100%</button>
+              <button type="button" class="pdf-zoom-in" aria-label="Zoom in">+</button>
+            </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" class="pdf-prev px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)]">‹</button>
               <span class="pdf-page-ind font-mono text-[11px] text-[var(--muted-foreground)] px-1">p. ${firstPage}</span>
@@ -2048,7 +2075,23 @@ const MATOME_CLIPS = {};
       let docRef = null;
       let renderTask = null, drawSeq = 0;
       const bodyEl = card.querySelector('.pdf-reader-body');
-      let renderedWidth = 0, resizeTimer;
+      let renderedWidth = 0, resizeTimer, zoom = 100;
+      const zoomIn = card.querySelector('.pdf-zoom-in');
+      const zoomOut = card.querySelector('.pdf-zoom-out');
+      const fit = card.querySelector('.pdf-zoom-fit');
+      function setZoom(value) {
+        const center = (bodyEl.scrollLeft + bodyEl.clientWidth / 2) / canvas.clientWidth;
+        zoom = Math.max(50, Math.min(300, value));
+        zoomIn.disabled = zoom === 300;
+        zoomOut.disabled = zoom === 50;
+        fit.textContent = zoom + '%';
+        canvas.style.width = zoom + '%';
+        bodyEl.scrollLeft = (Number.isFinite(center) ? center : 0.5) * canvas.clientWidth - bodyEl.clientWidth / 2;
+        drawPage(curPage);
+      }
+      zoomIn.onclick = () => setZoom(zoom + 25);
+      zoomOut.onclick = () => setZoom(zoom - 25);
+      fit.onclick = () => setZoom(100);
       const observer = new ResizeObserver(() => {
         clearTimeout(resizeTimer);
         if (docRef && bodyEl.clientWidth && bodyEl.clientWidth !== renderedWidth) {
@@ -2079,7 +2122,7 @@ const MATOME_CLIPS = {};
           if (!bodyW) return;
           renderedWidth = bodyW;
           const baseVp = page.getViewport({ scale: 1 });
-          const cssScale = bodyW / baseVp.width;
+          const cssScale = bodyW * (zoom / 100) / baseVp.width;
           // Bound the backing bitmap independently of the CSS width on wide displays.
           const dpr = Math.min(window.devicePixelRatio || 1, 2, 4096 / (cssScale * Math.max(baseVp.width, baseVp.height)));
           const vp = page.getViewport({ scale: cssScale * dpr });
@@ -2806,7 +2849,7 @@ const MATOME_CLIPS = {};
   }
   function updateShuffleLabel() {
     const btn=$('shuffleBtn'), on=!!state.shuffleOrders[orderKey()];
-    btn.textContent=on ? 'Undo shuffle' : 'Shuffle';
+    btn.setAttribute('aria-label',on ? 'Undo shuffle' : 'Shuffle');
     btn.setAttribute('aria-pressed',String(on));
     btn.disabled=state.queue.length<2;
   }
@@ -2968,7 +3011,19 @@ const MATOME_CLIPS = {};
   window.__onMatomeClipsUpdate = function () {};
 
   // ==================== URL HASH ROUTING (#domain/index & #session/<id>) ====================
+  function blockPositionKey(domain) {
+    return JSON.stringify([state.activeSessionId || null, domain]);
+  }
+
+  function rememberBlockQuestion() {
+    const q = state.queue[state.currentIdx];
+    if (state.activeMode === 'domain' && q && q._domainId === state.activeDomainId) {
+      state.blockPositions[blockPositionKey(state.activeDomainId)] = q.id;
+    }
+  }
+
   function persistActiveSessionIdx() {
+    rememberBlockQuestion();
     if (!state.activeSessionId) return;
     try {
       const list = JSON.parse(localStorage.getItem('iuhw_sessions_v1') || '[]');
@@ -3018,7 +3073,7 @@ const MATOME_CLIPS = {};
     if (!raw) return false;
     const parts = raw.split('/');
     const key = parts[0];
-    const num = parts[1] ? parseInt(parts[1], 10) : 1;
+    const num = parts[1] ? parseInt(parts[1], 10) : NaN;
 
     // Resume a persistent Question Session — ALWAYS opens the latest recently opened question (even if user switched Blocks or used Browser Back!)
     if (key === 'session' && parts[1]) {
@@ -3136,6 +3191,7 @@ const MATOME_CLIPS = {};
     if (DOMAINS.some(d => d.id === key)) {
       state.activeMode = 'domain';
       state.activeDomainId = key;
+      state.pendingRestoreQId = state.blockPositions[blockPositionKey(key)] || state.pendingRestoreQId;
       await loadDomain(key);
     } else if (presetModes.includes(key)) {
       state.activeMode = key;
@@ -3812,7 +3868,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v73`);
+        const res = await fetch(`./rag/${domId}.json?v=v74`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -5034,6 +5090,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v73"></script>
+<script src="./zk-auth.js?v=v74"></script>
 </body>
 </html>
