@@ -496,7 +496,7 @@
 </style>
 <script src="./question-ids.js?v=85"></script>
 <script src="./course.js?v=86"></script>
-<script src="./medical-rag.js?v=87"></script>
+<script src="./medical-rag.js?v=88"></script>
 <script src="./quiz-markdown.js?v=63"></script>
 <style>
 .ai-msg-bot,.ai-bubble-bot { min-width:0; overflow-wrap:anywhere; white-space:normal; }
@@ -1598,7 +1598,7 @@ const MATOME_CLIPS = {};
   let manifestRequest;
   async function fetchManifest(){
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v87',{signal:AbortSignal.timeout(8000)});
+      const res = await fetch('./pdfs/manifest.json?v=v88',{signal:AbortSignal.timeout(8000)});
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     return pdfManifest || {};
@@ -1639,11 +1639,11 @@ const MATOME_CLIPS = {};
   }
 
   async function fetchDomain(domId, background) {
-    const cacheKey = 'med_quiz_dom_v87_' + domId;
+    const cacheKey = 'med_quiz_dom_v88_' + domId;
     let blocks;
     try { blocks = JSON.parse(sessionStorage.getItem(cacheKey)); } catch (_) {}
     if (!blocks) {
-      const res = await fetch('./data/' + domId + '.json?v=v87', {priority:background ? 'low' : 'auto'});
+      const res = await fetch('./data/' + domId + '.json?v=v88', {priority:background ? 'low' : 'auto'});
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       blocks = JSON.parse(text);
@@ -5054,7 +5054,7 @@ const MATOME_CLIPS = {};
     if (myCtrl.signal.aborted) { bDiv.textContent = 'Stopped.'; setChatBusy(false); return; }
 
     const slideRagBlock = slideHits.length
-      ? `\n\nRETRIEVED COURSE NOTES:\n` +
+      ? `\n\nSTUDY NOTES (AP IDs are OpenStax Anatomy and Physiology 2e glossary entries, not lecture slides):\n` +
         slideHits.map((c, i) => `[${c.id}: ${c.l}]\n${c.t.slice(0, maxChunkLen)}`).join('\n---\n')
       : '';
     const bankRagBlock = bankHits.length
@@ -5158,7 +5158,7 @@ const MATOME_CLIPS = {};
 
     const normAsk = txt.toLowerCase().replace(/\s+/g, ' ').slice(0, 90);
     const sharedTutorCacheKey = (q && chatHistory.length === 0)
-      ? `tutor_v5_${ragSlideOn ? "rag" : "base"}_${q.id}_${quickKey || normAsk}_${aiEffort}_${chatLang === 'auto' ? uiLang : chatLang}_${ragWebOn ? 'w1' : 'w0'}`
+      ? `tutor_v6_${ragSlideOn ? "rag" : "base"}_${q.id}_${quickKey || normAsk}_${aiEffort}_${chatLang === 'auto' ? uiLang : chatLang}_${ragWebOn ? 'w1' : 'w0'}`
       : '';
 
     try {
@@ -5193,7 +5193,9 @@ const MATOME_CLIPS = {};
       const chips = [];
       const sourceLabels = window.MedicalRag?.labels(chatLang === 'auto' ? uiLang : chatLang) || ['Notes','Questions'];
       if (slideHits.length) {
-        slideHits.slice(0, 3).forEach(c => {
+        slideHits.forEach(c => {
+          const reference = window.MedicalRag?.sourceLink(c.id);
+          if (reference) { chips.push(reference); return; }
           const shortLbl = c.id;
           chips.push(`<span class="rag-src-chip slide" title="${escapeHtml(c.l)}">${sourceLabels[0]}: ${escapeHtml(shortLbl)}</span>`);
         });
@@ -5630,6 +5632,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v87"></script>
+<script src="./zk-auth.js?v=v88"></script>
 </body>
 </html>

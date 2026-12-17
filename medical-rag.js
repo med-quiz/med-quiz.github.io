@@ -4,6 +4,22 @@ window.MedicalRag = (() => {
   const stop = new Set('the and for are which when with how what why can this that from explain about between these answer correct incorrect patient question cho toi cua voi tai sao giai thich cau nay dap an nhung cac trong'.split(' '));
   const normalize = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/gu,'').replace(/đ/g,'d');
   const aliases = [
+    ['insulin','インスリン','인슐린','胰岛素','ອິນຊູລິນ','ອິນຊູລີນ'],
+    ['hemoglobin','huyet sac to','ヘモグロビン','헤모글로빈','血红蛋白','ຮີໂມໂກລບິນ'],
+    ['antibody','khang the','抗体','항체','抗體','ພູມຕ້ານທານ'],
+    ['neuron','te bao than kinh','ニューロン','神経細胞','뉴런','신경세포','神经元','ຈຸລັງປະສາດ'],
+    ['blood pressure','huyet ap','血圧','혈압','血压','ຄວາມດັນເລືອດ'],
+    ['cardiac output','cung luong tim','心拍出量','심박출량','心输出量','ປະລິມານເລືອດທີ່ຫົວໃຈສູບ'],
+    ['thyroid gland','tuyen giap','甲状腺','갑상선','甲狀腺','ຕ່ອມໄທຣອຍ'],
+    ['kidney renal','benh than','腎臓','신장','肾脏','ໝາກໄຂ່ຫຼັງ'],
+    ['nephron','don vi than','ネフロン','네프론','肾单位','ໜ່ວຍໄຕ'],
+    ['alveolus alveoli','phe nang','肺胞','폐포','肺泡','ຖົງລົມປອດ'],
+    ['mitosis','nguyen phan','有糸分裂','유사분열','有丝分裂','ໄມໂຕຊິສ'],
+    ['action potential','dien the hoat dong','活動電位','활동전위','动作电位','ສັກໄຟຟ້າກະທຳ'],
+    ['liver hepatic','la gan','肝臓','간장','肝脏','ຕັບ'],
+    ['heart cardiac','trai tim','心臓','심장','心脏','ຫົວໃຈ'],
+    ['glucose','duong huyet','ブドウ糖','포도당','葡萄糖','ກລູໂຄສ'],
+    ['cell','te bao','細胞','세포','细胞','ຈຸລັງ'],
     ['hepatitis b hbv','b형 간염','乙型肝炎','乙肝','ຕັບອັກເສບບີ'],
     ['hepatitis','간염','肝炎','ຕັບອັກເສບ'],
     ['malaria plasmodium','말라리아','疟疾','ມາລາເຣຍ','ໄຂ້ຍຸງ'],
@@ -46,17 +62,27 @@ window.MedicalRag = (() => {
   ];
   function tokens(text, expand=false) {
     let s = normalize(text);
-    if (expand) for (const [en,...terms] of aliases) {
-      if (terms.some(t => /[a-z]/.test(t[0]) && /^[a-z ]+$/.test(t) ?
-          (' '+s.replace(/[^a-z0-9]+/g,' ')+' ').includes(' '+t+' ') : s.includes(normalize(t)))) s+=' '+en;
+    if (expand) {
+      const matches=[];
+      const latin=' '+s.replace(/[^a-z0-9]+/g,' ')+' ';
+      for (const [en,...terms] of aliases) {
+        for (const term of terms) {
+          const t=normalize(term);
+          if (/^[a-z ]+$/.test(t) ? latin.includes(' '+t+' ') : s.includes(t)) matches.push({en,t});
+        }
+      }
+      // A specific phrase such as hepatitis B takes precedence over the word liver.
+      for (const {en,t} of matches) {
+        if (!matches.some(m=>m.t.length>t.length && m.t.includes(t))) s+=' '+en;
+      }
     }
     return (s.match(/[a-z][a-z0-9]+/g)||[]).filter(t=>!stop.has(t));
   }
   let pending;
   async function load() {
-    const lists = await Promise.all([...domains,'quiz_kb'].map(async name=>{
+    const lists = await Promise.all([...domains,'quiz_kb','foundations'].map(async name=>{
       try {
-        const r=await fetch('./rag/'+name+'.json?v=87',{signal:AbortSignal.timeout(3000)});
+        const r=await fetch('./rag/'+name+'.json?v=88',{signal:AbortSignal.timeout(3000)});
         if (!r.ok) return [];
         const rows=await r.json();
         return rows.filter(x=>x.t && (x.tg || x.l)).map(x=>({id:x.id||x.b,l:x.tg||x.l,t:x.t,bank:!!x.id}));
@@ -86,6 +112,10 @@ window.MedicalRag = (() => {
         const idf=Math.log((docs.length+1)/(df.get(term)+0.5));
         score+=(primary.has(term)?3:1)*idf*f*2.5/(f+1.5*(0.25+0.75*len/avg));
       }
+      if (score>0 && primary.size<=4 && row.id.startsWith('AP-')) {
+        const label=tokens(row.l);
+        if (label.length && label.every(t=>primary.has(t))) score+=30;
+      }
       if (score>0) ranked.push({row,score});
     }
     const seen=new Set(), hits=[];
@@ -110,5 +140,11 @@ window.MedicalRag = (() => {
     'zh-CN':['开启','关闭','搜索 Med-Quiz 笔记和题目','搜索网络'],
     lo:['ເປີດ','ປິດ','ຄົ້ນຫາບັນທຶກ ແລະ ຄຳຖາມໃນ Med-Quiz','ຄົ້ນຫາໃນເວັບ']
   };
-  return {search, controls: lang => controls[lang] || controls.en, labels: lang => labels[lang] || labels.en};
+  function sourceLink(id) {
+    const m=/^AP-(m[0-9]+)-[0-9]+$/.exec(id);
+    if (!m) return '';
+    const base='https://github.com/openstax/osbooks-anatomy-physiology/blob/b0058a743bdd2cc08196abaaa7d5469970c0d80c/';
+    return `<a target="_blank" rel="noopener noreferrer" href="${base}modules/${m[1]}/index.cnxml">OpenStax · Anatomy &amp; Physiology 2e · ${id}</a> · <a href="./rag/credits.html" target="_blank" rel="noopener">CC BY 4.0</a>`;
+  }
+  return {search, sourceLink, controls: lang => controls[lang] || controls.en, labels: lang => labels[lang] || labels.en};
 })();

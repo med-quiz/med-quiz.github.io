@@ -85,7 +85,7 @@ assert len(ids)==len(set(ids))==48
 assert all(0<p<=manifest[lid]['count'] for group in bank.values() for q in group for lid,pp in q['readerPages'].items() for p in pp)
 meta={'domains':{},'totalQuestions':len(ids)}
 with ZipFile(root.parent/'Med-Quiz-Hybrid.zip','w',ZIP_DEFLATED) as out:
-    for path in ['index.html','account.html','question-ids.js','zk-auth.js','quiz-markdown.js','medical-rag.js','favicon.svg','pdfs/manifest.json']:
+    for path in ['index.html','account.html','question-ids.js','zk-auth.js','quiz-markdown.js','medical-rag.js','rag/foundations.json','rag/credits.html','favicon.svg','pdfs/manifest.json']:
         if path == 'index.html':
             out.writestr(path, read(path).replace('818',str(len(ids))).replace('id="slideScope"', 'id="slideScope" style="display:none"'))
         else:

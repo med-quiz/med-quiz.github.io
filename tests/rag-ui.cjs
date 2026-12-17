@@ -1,9 +1,9 @@
-﻿const {chromium}=require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const {chromium}=require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const fs=require('node:fs'), assert=require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({channel:'msedge'});
  try {
-  for (const hub of [true,false]) {
+  for (const anatomy of [false,true]) for (const hub of [true,false]) {
    const page=await browser.newPage();
    const errors=[], payloads=[];
    page.on('pageerror',e=>errors.push(e.message));
@@ -22,17 +22,17 @@ const fs=require('node:fs'), assert=require('node:assert/strict');
      await page.selectOption(hub?'#aiPageLang':'#chatLangSelect',lang,{timeout:2500,force:true});
      if (!hub) assert(await page.evaluate(lang=>document.getElementById('ragSlideToggle').title===MedicalRag.controls(lang)[2],lang),lang);
    }
-   await page.evaluate(hub=>{
+   await page.evaluate(({hub,anatomy})=>{
      const input=document.getElementById(hub?'aiPageInput':'aiChatInput');
-     input.value='말라리아';
+     input.value=anatomy?'인슐린':'말라리아';
      input.form.requestSubmit();
-   },hub);
-   const chip=hub?'.ai-rag-chip':'.rag-src-chip';
+   },{hub,anatomy});
+   const chip=anatomy?'a[href*="openstax/osbooks-anatomy"]':hub?'.ai-rag-chip':'.rag-src-chip';
    try {await page.waitForSelector(chip,{state:'attached',timeout:5000});}
    catch(e){console.log(errors,payloads.map(p=>p.mode),await page.locator('.ai-bubble-bot').allTextContents());throw e;}
    const prompt=payloads.find(p=>p.mode==='tutor').body.systemInstruction.parts[0].text;
-   assert.match(prompt,/plasmodium|malaria/i);
-   assert.match(await page.locator(chip).first().textContent(),/노트|문제/);
+   assert.match(prompt,anatomy?/insulin/i:/plasmodium|malaria/i);
+   assert.match(await page.locator(chip).first().textContent(),anatomy?/OpenStax/:/노트|문제/);
    assert.deepEqual(errors,[]);
    console.log(hub?'AI Mode':'AI Tutor','retrieved context, rendered sources');
    await page.close();
