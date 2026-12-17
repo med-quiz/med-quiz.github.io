@@ -25,7 +25,7 @@ def upload(token):
     for start in range(0,len(rows),40):
         req=urllib.request.Request('https://med-quiz-ai-proxy.med-quiz-iuhw.workers.dev/rag/ingest',
             data=json.dumps({'chunks':rows[start:start+40]}).encode(),
-            headers={'Content-Type':'application/json','X-RAG-Ingest-Token':token})
+            headers={'User-Agent':'Med-Quiz-Public-Importer/1.0','Content-Type':'application/json','X-RAG-Ingest-Token':token})
         with client.open(req,timeout=45) as response:
             result=json.load(response)
             if result.get('ok') is not True:
