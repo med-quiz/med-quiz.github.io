@@ -9,7 +9,9 @@ vm.runInNewContext(code,{window,AbortSignal,fetch:async path=>{
   return {ok:true,json:async()=>JSON.parse(fs.readFileSync(path.split('?')[0]))};
 }});
 (async()=>{
-  const {search,labels}=window.MedicalRag;
+  const {search,labels,cleanAnswer}=window.MedicalRag;
+  for(const x of ['Theo slide 17, Test','Test (Lecture 36)','Test [L36-P02]','Test (スライド 14)','Test (슬라이드 17)','Test (幻灯片 2)','Test (ສະໄລ້ 2)','Test\nNguồn: まとめ.pdf']) assert.equal(cleanAnswer(x),'Test');
+  assert.equal(cleanAnswer('L1 vertebra (T12–L1)'),'L1 vertebra (T12–L1)');
   assert.equal((await search('malaria')).length,0);
   offline=false;
   const languages=['en','vi','ja','ko','zh-CN','lo'];

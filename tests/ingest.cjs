@@ -1,11 +1,17 @@
-﻿const assert=require('node:assert/strict');
+const assert=require('node:assert/strict');
 const {DatabaseSync}=require('node:sqlite');
 const service=require('../cloudflare-worker/worker.js').default;
 const db=new DatabaseSync(':memory:');
 db.exec('CREATE TABLE zk_rag_chunks(src_type TEXT, src_id TEXT, page INTEGER, title TEXT, body TEXT)');
+db.exec(require('node:fs').readFileSync('cloudflare-worker/rag-index.sql','utf8'));
 const key='a'.repeat(48);
 const env={RAG_INGEST_TOKEN:key,OWNER_TOKEN:'b'.repeat(48),DB:{
- prepare(sql){const stmt=db.prepare(sql);return {
+ prepare(sql){
+   if (sql.includes('NOT EXISTS')) {
+     const plan=db.prepare('EXPLAIN QUERY PLAN '+sql).all();
+     assert(plan.some(r=>r.detail.includes('SEARCH zk_rag_chunks USING COVERING INDEX zk_rag_source_page')));
+   }
+   const stmt=db.prepare(sql);return {
    bind(...args){return {run:()=>({meta:stmt.run(...(sql.includes('?1')?[Object.fromEntries(args.map((x,i)=>[i+1,x]))]:args))})}},
    first(){return stmt.get()}
  }},

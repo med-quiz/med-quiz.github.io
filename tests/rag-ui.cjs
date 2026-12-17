@@ -12,7 +12,7 @@ const fs=require('node:fs'), assert=require('node:assert/strict');
      if (u.hostname==='mq.test' && fs.existsSync(file)) return route.fulfill({path:file});
      if (u.hostname.endsWith('workers.dev')){
        if(req.method()==='POST') payloads.push(req.postDataJSON());
-       return route.fulfill({json:{text:'Mock reply'},headers:{'access-control-allow-origin':'*'}});
+       return route.fulfill({json:{text:'According to Slide 17, Mock reply (Lecture 36).\nRef: まとめ.pdf p. 3'},headers:{'access-control-allow-origin':'*'}});
      }
      return route.abort();
    });
@@ -27,12 +27,14 @@ const fs=require('node:fs'), assert=require('node:assert/strict');
      input.value=anatomy?'인슐린':'말라리아';
      input.form.requestSubmit();
    },{hub,anatomy});
-   const chip=anatomy?'a[href*="openstax/osbooks-anatomy"]':hub?'.ai-rag-chip':'.rag-src-chip';
+   const chip=anatomy?'a[href*="openstax/osbooks-anatomy"]':'text=Mock reply.';
    try {await page.waitForSelector(chip,{state:'attached',timeout:5000});}
    catch(e){console.log(errors,payloads.map(p=>p.mode),await page.locator('.ai-bubble-bot').allTextContents());throw e;}
    const prompt=payloads.find(p=>p.mode==='tutor').body.systemInstruction.parts[0].text;
    assert.match(prompt,anatomy?/insulin/i:/plasmodium|malaria/i);
-   assert.match(await page.locator(chip).first().textContent(),anatomy?/OpenStax/:/노트|문제/);
+   assert.doesNotMatch(prompt,/L[0-9]{2} pp\.|\[Bank L[0-9]/);
+   assert.equal(await page.locator('.ai-rag-chip,.rag-src-chip.slide,.rag-src-chip.bank').count(),0);
+   assert.equal(await page.getByText('Mock reply.',{exact:true}).count(),1);
    assert.deepEqual(errors,[]);
    console.log(hub?'AI Mode':'AI Tutor','retrieved context, rendered sources');
    await page.close();

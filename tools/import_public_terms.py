@@ -1,8 +1,9 @@
-﻿"""Import only the pinned public glossary. Never accept user-supplied file paths."""
+"""Import only the pinned public glossary. Never accept user-supplied file paths."""
 import getpass
 import json
 import re
 import urllib.request
+import urllib.error
 from pathlib import Path
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -26,11 +27,16 @@ def upload(token):
         req=urllib.request.Request('https://med-quiz-ai-proxy.med-quiz-iuhw.workers.dev/rag/ingest',
             data=json.dumps({'chunks':rows[start:start+40]}).encode(),
             headers={'User-Agent':'Med-Quiz-Public-Importer/1.0','Content-Type':'application/json','X-RAG-Ingest-Token':token})
-        with client.open(req,timeout=45) as response:
-            result=json.load(response)
+        try:
+            with client.open(req,timeout=45) as response:
+                result=json.load(response)
+        except urllib.error.HTTPError as exc:
+            raise SystemExit(f'HTTP {exc.code} after {start} confirmed records. Check D1 limits and source index before retrying.') from None
+        else:
             if result.get('ok') is not True:
                 raise RuntimeError('Import rejected')
             added+=result['inserted']
+            print(f'Confirmed {min(start+40,len(rows))}/{len(rows)}, total D1 rows: {result["totalChunks"]}', flush=True)
     print('Public entries processed:',len(rows),'added:',added)
 
 if __name__=='__main__':

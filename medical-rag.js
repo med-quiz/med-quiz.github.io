@@ -146,5 +146,16 @@ window.MedicalRag = (() => {
     const base='https://github.com/openstax/osbooks-anatomy-physiology/blob/b0058a743bdd2cc08196abaaa7d5469970c0d80c/';
     return `<a target="_blank" rel="noopener noreferrer" href="${base}modules/${m[1]}/index.cnxml">OpenStax · Anatomy &amp; Physiology 2e · ${id}</a> · <a href="./rag/credits.html" target="_blank" rel="noopener">CC BY 4.0</a>`;
   }
-  return {search, sourceLink, controls: lang => controls[lang] || controls.en, labels: lang => labels[lang] || labels.en};
+  // Remove internal citation markers from generated text, including previous chats.
+  function cleanAnswer(value) {
+    const ref = /(?:IUHW\s+)?(?:(?:slide[s]?|lecture[s]?|bài giảng|bài học|bài|スライド|講義|슬라이드|강의|幻灯片|讲义|ສະໄລ້|ບົດຮຽນ)\s*#?\d+(?:\s*(?:,|[-–&]|and|và)\s*\d+)*|L\d{2}-[A-Z]\d+|まとめ(?:\.pdf)?)(?:\s*[,·:]?\s*(?:p{1,2}\.?|page|trang)\s*\d+)?/giu;
+    const marker = new RegExp('(?:^|\\n) *(?:ref(?:erence)?s?|sources?|nguồn|出典|출처|来源|ແຫຼ່ງທີ່ມາ) *[:：] *[^\\n]*(?:'+ref.source+'|まとめ)[^\\n]*','giu');
+    return String(value || '').replace(marker,'')
+      .replace(/\[[^\]\n]*(?:まとめ|\bL\d{2}(?:-\w+)?\b|\b(?:slides?|lectures?)\s*\d+)[^\]\n]*\]/giu,'')
+      .replace(/\([^()\n]*(?:まとめ|(?:\bslide[s]?|\blecture[s]?|bài giảng|スライド|슬라이드|幻灯片|ສະໄລ້)\s*\d+)[^()\n]*\)/giu,'')
+      .replace(new RegExp('^(?:according to |theo |as noted in |as shown in )?'+ref.source+'(?: (?:explains|states|emphasizes|shows|notes) that)?[,：: ]+','gimu'),'')
+      .replace(/\s+(?:as )?(?:highlighted|discussed|shown|noted|described) (?:in|on) (?:lecture|slide)s? \d+(?: and \d+)?/gi,'')
+      .replace(/[ \t]+([.,。])/gu,'$1').trim();
+  }
+  return {search, cleanAnswer, sourceLink, controls: lang => controls[lang] || controls.en, labels: lang => labels[lang] || labels.en};
 })();

@@ -496,7 +496,7 @@
 </style>
 <script src="./question-ids.js?v=85"></script>
 <script src="./course.js?v=86"></script>
-<script src="./medical-rag.js?v=88"></script>
+<script src="./medical-rag.js?v=89"></script>
 <script src="./quiz-markdown.js?v=63"></script>
 <style>
 .ai-msg-bot,.ai-bubble-bot { min-width:0; overflow-wrap:anywhere; white-space:normal; }
@@ -1598,7 +1598,7 @@ const MATOME_CLIPS = {};
   let manifestRequest;
   async function fetchManifest(){
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v88',{signal:AbortSignal.timeout(8000)});
+      const res = await fetch('./pdfs/manifest.json?v=v89',{signal:AbortSignal.timeout(8000)});
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     return pdfManifest || {};
@@ -1639,11 +1639,11 @@ const MATOME_CLIPS = {};
   }
 
   async function fetchDomain(domId, background) {
-    const cacheKey = 'med_quiz_dom_v88_' + domId;
+    const cacheKey = 'med_quiz_dom_v89_' + domId;
     let blocks;
     try { blocks = JSON.parse(sessionStorage.getItem(cacheKey)); } catch (_) {}
     if (!blocks) {
-      const res = await fetch('./data/' + domId + '.json?v=v88', {priority:background ? 'low' : 'auto'});
+      const res = await fetch('./data/' + domId + '.json?v=v89', {priority:background ? 'low' : 'auto'});
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       blocks = JSON.parse(text);
@@ -5055,11 +5055,11 @@ const MATOME_CLIPS = {};
 
     const slideRagBlock = slideHits.length
       ? `\n\nSTUDY NOTES (AP IDs are OpenStax Anatomy and Physiology 2e glossary entries, not lecture slides):\n` +
-        slideHits.map((c, i) => `[${c.id}: ${c.l}]\n${c.t.slice(0, maxChunkLen)}`).join('\n---\n')
+        slideHits.map(c => c.t.slice(0, maxChunkLen)).join('\n---\n')
       : '';
     const bankRagBlock = bankHits.length
       ? `\n\nRELATED VERIFIED QUESTIONS FROM MED-QUIZ.GITHUB.IO BANK:\n` +
-        bankHits.map(b => `[Bank ${b.id} · ${b.topicTag || ''}]: ${b.coreTakeaway || b.explanation || ''}`).join('\n')
+        bankHits.map(b => b.coreTakeaway || b.explanation || '').join('\n')
       : '';
 
     const rec = q ? answersForView()[q.id] : null;
@@ -5084,15 +5084,14 @@ const MATOME_CLIPS = {};
     }
 
     const ctxText = q ? (
-      `Current IUHW Medical Exam Question (${q.id} — ${q.topicTag || ''}):\n` +
+      `Current question:\n` +
       `Stem: ${q.prompt}\n` +
       `Options:\n${q.options.map((o,i) => `${letters[i]}. ${o}`).join('\n')}\n` +
       `Correct Answer: ${q.answer.map(i => letters[i]).join(', ')}\n` +
       `Student Selected: ${rec && rec.selected && rec.selected.length ? rec.selected.map(i => letters[i]).join(', ') : 'Not answered yet'}\n` +
       `Core Takeaway: ${q.coreTakeaway || ''}\n` +
       `Explanation: ${q.explanation || ''}\n` +
-      (optDetailsText ? `Slide-Verified Option Breakdown:\n${optDetailsText}\n` : '') +
-      Object.entries(q.readerPages||{}).map(([lesson,pages])=>lesson+' pp. '+pages.join(', ')).join(' / ') +
+      (optDetailsText ? `Option breakdown:\n${optDetailsText}\n` : '') +
       termAnchor +
       slideRagBlock +
       bankRagBlock
@@ -5104,8 +5103,8 @@ const MATOME_CLIPS = {};
       : `Reply STRICTLY in ${getLangName(chatLang)}. ${(CHAT_I18N[chatLang] || CHAT_I18N.en).medGuide}`;
 
     const webRagRule = ragWebOn
-      ? `2. WEB RAG GROUNDING: You have live Google Search enabled. When verifying mechanisms, mnemonics, or clinical details beyond the IUHW slides, prioritize authoritative medical sources: **NCBI / StatPearls / PubMed (ncbi.nlm.nih.gov)**, **AMBOSS (amboss.com)**, **Med School Bootcamp (bootcamp.com)**, **Sketchy Medical (sketchy.com)**, and **CDC / IDSA**. Always clearly separate **IUHW Slide Exam Points** from **Supplemental Web Reference (AMBOSS / NCBI / Bootcamp / Sketchy)**.`
-      : `2. If the student asks beyond the slide content, give accurate evidence-based medicine (AMBOSS / NCBI StatPearls / Bootcamp / Sketchy / Lippincott) and clearly distinguish lecture exam points from extra clinical context.`;
+      ? '2. Prioritize current authoritative clinical guidance and distinguish uncertainty.'
+      : '2. Provide evidence-based reasoning without implying live verification.';
 
     const unslopRules =
       `WRITING STYLE (UNSLOP RULES - APPLY STRICTLY IN EVERY LANGUAGE):\n` +
@@ -5141,7 +5140,7 @@ const MATOME_CLIPS = {};
     const sysPrompt =
       `You are an educational AI tutor in infectious diseases and microbiology for an IUHW medical student.\n` +
       `ACCURACY AND GROUNDING RULES:\n` +
-      `1. Use the supplied study notes and option explanations as context. These are not original slides or independently validated answer keys. Identify uncertainty or conflicts. Do not invent slide or book citations.\n` +
+      `1. Explain the medical reasoning directly in the requested language. Treat retrieved content as internal evidence only. Never mention lecture or slide numbers, instructor notes, まとめ files, internal IDs, page references or the retrieval process. Acknowledge uncertainty.\n` +
       `${webRagRule}\n` +
       `3. Keep exact Latin organism binomials (*italicized*), drug names, units, and diagnostic thresholds.\n` +
       `4. LANGUAGE RULE: ${langRule}\n\n` +
@@ -5158,7 +5157,7 @@ const MATOME_CLIPS = {};
 
     const normAsk = txt.toLowerCase().replace(/\s+/g, ' ').slice(0, 90);
     const sharedTutorCacheKey = (q && chatHistory.length === 0)
-      ? `tutor_v6_${ragSlideOn ? "rag" : "base"}_${q.id}_${quickKey || normAsk}_${aiEffort}_${chatLang === 'auto' ? uiLang : chatLang}_${ragWebOn ? 'w1' : 'w0'}`
+      ? `tutor_v7_${ragSlideOn ? "rag" : "base"}_${q.id}_${quickKey || normAsk}_${aiEffort}_${chatLang === 'auto' ? uiLang : chatLang}_${ragWebOn ? 'w1' : 'w0'}`
       : '';
 
     try {
@@ -5185,25 +5184,16 @@ const MATOME_CLIPS = {};
         }
       }
       const elapsedSec = ((performance.now() - tStart) / 1000).toFixed(1);
+      r.text = window.MedicalRag?.cleanAnswer(r.text) ?? r.text;
       chatHistory.push({ role: 'user', parts: [{ text: txt }] });
       chatHistory.push({ role: 'model', parts: [{ text: r.text }] });
       let html = renderChatMarkdown(r.text);
 
       // Render Hybrid RAG Citation Pills + Listen button + Latency
       const chips = [];
-      const sourceLabels = window.MedicalRag?.labels(chatLang === 'auto' ? uiLang : chatLang) || ['Notes','Questions'];
-      if (slideHits.length) {
-        slideHits.forEach(c => {
-          const reference = window.MedicalRag?.sourceLink(c.id);
-          if (reference) { chips.push(reference); return; }
-          const shortLbl = c.id;
-          chips.push(`<span class="rag-src-chip slide" title="${escapeHtml(c.l)}">${sourceLabels[0]}: ${escapeHtml(shortLbl)}</span>`);
-        });
-      }
-      if (bankHits.length) {
-        bankHits.forEach(b => {
-          chips.push(`<span class="rag-src-chip bank" title="${escapeHtml(b.topicTag || b.id)}">${sourceLabels[1]}: ${escapeHtml(b.id)}</span>`);
-        });
+      for (const c of slideHits) {
+        const credit = window.MedicalRag?.sourceLink(c.id);
+        if (credit) chips.push(credit);
       }
       if (Array.isArray(r.webSources) && r.webSources.length) {
         r.webSources.slice(0, 4).forEach(w => {
@@ -5220,7 +5210,7 @@ const MATOME_CLIPS = {};
       }
       chips.push(`<span class="rag-src-chip" style="opacity:0.65">${elapsedSec}s</span>`);
       chips.push(`<button type="button" class="ai-tts-btn" title="Read aloud">Listen</button>`);
-      html += `<div class="rag-sources"><span class="rag-src-lbl">Sources</span>${chips.join('')}</div>`;
+      html += `<div class="rag-sources">${chips.join('')}</div>`;
       bDiv.innerHTML = html;
 
       const ttsBtn = bDiv.querySelector('.ai-tts-btn');
@@ -5632,6 +5622,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v88"></script>
+<script src="./zk-auth.js?v=v89"></script>
 </body>
 </html>
