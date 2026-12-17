@@ -8,6 +8,12 @@ const env={OWNER_TOKEN:'local-test',DB:{prepare(sql){
   const s=db.prepare(sql);
   return {bind:(...a)=>({first:()=>s.get(...a),run:()=>({meta:s.run(...a)})})};
 }}};
+const bucket=new Map();
+env.LIBRARY={
+  list:async({prefix})=>({objects:[...bucket.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key}))}),
+  put:async(k,body)=>bucket.set(k,Buffer.from(await new Response(body).arrayBuffer())),
+  get:async k=>bucket.has(k)?{body:bucket.get(k)}:null
+};
 global.caches={default:{match:async()=>null,put:async()=>{}}};
 const service=require('../cloudflare-worker/worker.js').default;
 const host='https://med-quiz.github.io';
@@ -17,7 +23,21 @@ async function device(browser){
  p.on('pageerror',console.error);
  await p.route('**/*',async r=>{
    const req=r.request(),u=new URL(req.url());
-   if(u.origin===host) return r.fulfill({path:u.pathname==='/zk-auth.js'?'zk-auth.js':'account.html'});
+   if(u.origin===host) {
+     const file=u.pathname.slice(1)||'account.html';
+     return fs.existsSync(file)?r.fulfill({path:file}):r.abort();
+   }
+   if(process.env.PDFJS_DIR && u.hostname==='cdnjs.cloudflare.com' && u.pathname.endsWith('.js')){
+     const file=require('node:path').join(process.env.PDFJS_DIR,require('node:path').basename(u.pathname));
+     if(fs.existsSync(file))return r.fulfill({path:file});
+   }
+   if(u.pathname.startsWith('/library')){
+     const body=req.postDataBuffer();
+     const headers={...req.headers(),origin:host};
+     if(body)headers['content-length']=String(body.length);
+     const res=await service.fetch(new Request(u,{method:req.method(),headers,body}),env,{});
+     return r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())});
+   }
    if(!u.pathname.startsWith('/auth/') && u.pathname!='/sync')return r.abort();
    const res=await service.fetch(new Request(u,{method:req.method(),headers:{...req.headers(),origin:host},body:req.postData()}),env,{});
    let body=await res.text();
@@ -82,6 +102,21 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
   },ts);
   await sync(a);await sync(c);
   assert.equal(await c.evaluate(()=>JSON.parse(localStorage.iuhw_id_quiz_progress_v3).answers.A.ts),300);
+  a.setDefaultTimeout(20000);
+  await a.evaluate(async()=>{
+    const bytes=new Uint8Array(1533193-28).fill(77);
+    await MED_QUIZ_ZK.libraryClient().put('L37',bytes);
+  });
+  assert.equal(bucket.size,1);
+  assert(![...bucket.values()][0].includes(Buffer.alloc(100,77)));
+  const libraryCheck=async p=>p.evaluate(async()=>{
+    const client=MED_QUIZ_ZK.libraryClient();
+    const file=new Uint8Array(await client.get('L37'));
+    return [await client.list(),file.length,file.every(b=>b===77)];
+  });
+  assert.deepEqual(await libraryCheck(c),[['L37'],1533193-28,true]);
+  const denied=await service.fetch(new Request('https://mq.test/library/L37'),env,{});
+  assert.equal(denied.status,401);
   await a.reload();
   await a.evaluate(()=>{
     for(const [id,v] of Object.entries({cpUid:'fixture',cpOldPw:'fixture-one',cpNewPw:'fixture-two',cpNewPw2:'fixture-two'}))document.getElementById(id).value=v;
@@ -117,6 +152,31 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
   await fresh.waitForURL(host+'/');
   assert.deepEqual(await ids(fresh),['A','B','C']);
   assert.equal(await login(await device(b),false,'fixture-two'),200);
+  assert.deepEqual(await libraryCheck(fresh),[['L37'],1533193-28,true]);
+  if(process.env.PDFJS_DIR && process.env.LOCAL_PDF_43){
+    async function openQuiz(p){
+      p.setDefaultTimeout(20000);
+      await p.evaluate(()=>localStorage.iuhw_sessions_v1=JSON.stringify([{id:'pdf',qIds:['L43-Q01'],quizMode:'study'}]));
+      await p.goto(host+'/infectious-diseases-quiz.html#session/pdf');
+      await p.waitForSelector('.opt-btn');
+    }
+    await openQuiz(fresh);
+    await fresh.locator('#localMatomeFallbackInput').evaluate(el=>el.removeAttribute('webkitdirectory'));
+    await fresh.setInputFiles('#localMatomeFallbackInput',process.env.LOCAL_PDF_43);
+    await fresh.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('1 on this device'));
+    await fresh.click('#localMatomeBtn');
+    await fresh.click('#librarySync');
+    await fresh.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Sync complete'));
+    const other=await device(b);
+    assert.equal(await login(other,false,'fixture-two'),200);
+    await openQuiz(other);
+    await other.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('0 on this device · 2 synced'));
+    await other.click('#checkBtn');
+    await other.waitForSelector('.pdf-reader-card[data-lec="L43"] canvas');
+    assert.match(await other.innerText('.pdf-page-ind'),/1 \/ 4/);
+    console.log('My Library upload and PDF rendering on a fresh device passed');
+  }
+  console.log('Private library, second browser and password rotation passed');
   console.log('Recovery from an old encrypted snapshot passed');
   console.log('Concurrent progress, password change, stale session and re-login passed');
  }finally{await b.close()}

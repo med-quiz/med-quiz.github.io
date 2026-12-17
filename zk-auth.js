@@ -321,7 +321,7 @@
     return {vault,updatedAt};
   }
 
-  async function sync(token, explicitProfile) {
+  async function sync(token, explicitProfile, createLibrary) {
     try {
       const sess = loadZkSession();
       if (!token || sess?.token !== token) return {ok:false,error:'Please sign in again.'};
@@ -346,6 +346,10 @@
         const local=collectLocalVaultPayload(sess.profile);
         const merged=merge(base,local,remote || {});
         merged.profile=explicitProfile || remote?.profile || local.profile;
+        // Keep a stable random file key inside the encrypted vault across password changes.
+        // On a conflicting first upload the winning revision supplies the key.
+        if(remote?.libraryKey) merged.libraryKey=remote.libraryKey;
+        else if(createLibrary) merged.libraryKey=bufToB64(crypto.getRandomValues(new Uint8Array(32)).buffer);
         merged.updatedAt=remote?.updatedAt;
         let version=data.updatedAt;
         if(!same(merged,remote)) {
@@ -373,12 +377,12 @@
       return {ok:false,error:e.message};
     }
   }
-  function pushEncryptedVaultNow(profile) {
+  function pushEncryptedVaultNow(profile, createLibrary = false) {
     const token=loadZkSession()?.token;
     const run=async()=>{
       if (!current(token)) return {ok:false,error:'Please sign in again.'};
       window.dispatchEvent(new CustomEvent('mq:status',{detail:{pending:true}}));
-      const result=await sync(token,profile);
+      const result=await sync(token,profile,createLibrary);
       if(current(token)) window.dispatchEvent(new CustomEvent('mq:status',{detail:result}));
       return result;
     };
@@ -469,7 +473,7 @@
     const a = document.createElement('a');
     a.id = 'zkAccountNavBtn';
     a.className = 'zk-nav-btn';
-    a.href = './account.html?v=v76';
+    a.href = './account.html?v=v77';
     target.parentNode.insertBefore(a, target.nextSibling);
     renderNavAccountBtn();
 
@@ -489,7 +493,52 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
+  function libraryClient() {
+    const token=loadZkSession()?.token;
+    if(!token) return null;
+    const uid=token.split('.')[0];
+    const check=()=>{ if(!current(token)) throw Error('Account changed. Reopen My Library.'); };
+    async function request(path,body) {
+      check();
+      const res=await fetch(PROXY_BASE+'/library'+path,{
+        method:body?'PUT':'GET', headers:{Authorization:'Bearer '+token},
+        body,cache:'no-store',signal:AbortSignal.timeout(180000)
+      });
+      check();
+      if(!res.ok) throw Error(res.status===401?'Sign in again.':'Library sync unavailable ('+res.status+').');
+      return res;
+    }
+    async function key(create) {
+      if(!baseline(uid)?.libraryKey) {
+        check();
+        const result=await pushEncryptedVaultNow(undefined,create);
+        if(!result.ok) throw Error(result.error);
+      }
+      check();
+      const secret=baseline(uid)?.libraryKey;
+      if(!secret) throw Error('Library key missing. Sign in again.');
+      return crypto.subtle.importKey('raw',b64ToBuf(secret),'AES-GCM',false,['encrypt','decrypt']);
+    }
+    const params=(id,iv)=>({name:'AES-GCM',iv,additionalData:te.encode(uid+'/'+id)});
+    return {
+      async list(){return (await (await request('')).json()).ids;},
+      async put(id,bytes){
+        const iv=crypto.getRandomValues(new Uint8Array(12));
+        const cipher=await crypto.subtle.encrypt(params(id,iv),await key(true),bytes);
+        await request('/'+id,new Blob([iv,cipher],{type:'application/octet-stream'}));
+      },
+      async get(id){
+        const secret=await key(false);
+        const bytes=await (await request('/'+id)).arrayBuffer();
+        const plain=await crypto.subtle.decrypt(params(id,new Uint8Array(bytes,0,12)),secret,new Uint8Array(bytes,12));
+        check();
+        return plain;
+      }
+    };
+  }
+
   window.MED_QUIZ_ZK = {
+    libraryClient,
     PROXY_BASE,
     AVATAR_COLORS,
     deriveZkKeys,

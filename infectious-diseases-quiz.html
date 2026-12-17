@@ -135,6 +135,12 @@
     white-space:nowrap; z-index:10; pointer-events:none; padding:5px 9px; border-radius:6px;
     background:var(--foreground); color:var(--background); font-size:12px;
   }
+  #libraryModal { margin:auto; width:min(420px,92vw); padding:22px; color:var(--foreground); background:var(--card); border:1px solid var(--border); border-radius:16px; }
+  #libraryModal::backdrop { background:#11182770; }
+  #libraryModal p { margin:12px 0; font-size:14px; line-height:1.55; }
+  #libraryModal button { border-radius:8px; padding:10px 12px; font-weight:600; background:var(--content); border:1px solid var(--border); }
+  #libraryModal button:disabled { opacity:.55; }
+  #libraryModal #librarySync { background:var(--primary);color:var(--primary-foreground); }
   .pdf-zoom { display:flex; align-items:center; gap:3px; }
   .pdf-zoom button { border:1px solid var(--border); border-radius:6px; min-width:32px; min-height:32px; padding:0 6px; background:var(--card); font-weight:600; }
   .pdf-zoom button:disabled { opacity:.4; }
@@ -527,9 +533,9 @@
           <span id="saveStatusDot" class="w-2 h-2 rounded-full inline-block" style="background:var(--success)"></span>
           <span id="saveBtnLabel">Save / Load</span>
         </button>
-        <button id="localMatomeBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)] flex items-center gap-1.5" title="Link your local まとめ.pdf folder on your PC (100% private, never uploaded)">
+        <button id="localMatomeBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)] flex items-center gap-1.5" title="My Library">
           <span id="localMatomeDot" class="w-2 h-2 rounded-full inline-block" style="background:var(--muted-foreground)"></span>
-          <span id="localMatomeLbl">Local まとめ</span>
+          <span id="localMatomeLbl">My Library</span>
         </button>
         <input id="localMatomeFallbackInput" type="file" webkitdirectory multiple accept=".pdf" class="hidden" />
         <button id="blueprintBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold hover:border-[var(--primary)] inline-flex items-center gap-1.5">
@@ -771,6 +777,19 @@
 </div>
 
 <!-- SAVE / LOAD PROGRESS MODAL -->
+<dialog id="libraryModal" aria-labelledby="libraryTitle">
+  <div class="flex items-center justify-between gap-2">
+    <strong id="libraryTitle">My Library</strong>
+    <button type="button" aria-label="Close library" id="libraryClose">×</button>
+  </div>
+  <p id="libraryStats"></p>
+  <p>Link a folder to read PDFs. Open My Library to check sync availability. Sync uploads encrypted copies of matching PDFs to your account. Only sync materials you have permission to store.</p>
+  <div class="flex flex-wrap gap-2">
+    <button id="libraryLink" type="button">Link folder</button>
+    <button id="librarySync" type="button">Sync PDFs</button>
+  </div>
+  <p id="libraryStatus" role="status"></p>
+</dialog>
 <div id="progressModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-4">
   <div class="max-w-xl w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4 max-h-[90vh] overflow-y-auto pill-scroll" onclick="event.stopPropagation()">
     <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
@@ -1095,12 +1114,14 @@ const MATOME_CLIPS = {};
     return 'L' + String(parseInt(m[1], 10)).padStart(2, '0');
   }
   function updateLocalMatomeBtnUi() {
-    const cnt = Object.keys(localPdfFileMap).length;
+    const cnt = new Set([...Object.keys(localPdfFileMap), ...cloudIds]).size;
+    document.getElementById('libraryStats').textContent =
+      Object.keys(localPdfFileMap).length + ' on this device · ' + cloudIds.size + ' synced';
     const dot = document.getElementById('localMatomeDot');
     const lbl = document.getElementById('localMatomeLbl');
     if (dot) dot.style.background = cnt > 0 ? 'var(--success)' : 'var(--muted-foreground)';
-    if (lbl) lbl.closest('button').title = 'PDFs are stored only in this browser. Link them once per device.';
-    if (lbl) lbl.textContent = cnt > 0 ? `Local まとめ (${cnt})` : 'Local まとめ';
+    if (lbl) lbl.closest('button').title = 'My Library · Link a folder or sync encrypted PDFs';
+    if (lbl) lbl.textContent = cnt > 0 ? `My Library (${cnt})` : 'My Library';
   }
   function openLocalPdfIdb() {
     return new Promise(res => {
@@ -1155,7 +1176,7 @@ const MATOME_CLIPS = {};
   }
   async function scanLocalDirHandle(dirHandle) {
     let added = 0;
-    showToast('Saving local まとめ.pdf files to browser cache (1-time setup)...');
+    showToast('Adding PDFs to My Library…');
     for await (const entry of dirHandle.values()) {
       if (entry.kind === 'file' && /\.pdf$/i.test(entry.name) && /まとめ/i.test(entry.name)) {
         const lid = parseLecIdFromFilename(entry.name);
@@ -1189,19 +1210,93 @@ const MATOME_CLIPS = {};
       if (curQ && expEl && !expEl.classList.contains('hidden')) renderMainPdfReaders(curQ);
     }
   }
-  tryRestoreLocalDirHandle().catch(() => updateLocalMatomeBtnUi());
+  const cloudIds = new Set();
+  const libraryModal = document.getElementById('libraryModal'), libraryStatus = document.getElementById('libraryStatus'), librarySync = document.getElementById('librarySync');
+  let cloud = null, uploading = false;
+  function refreshReader() {
+    updateLocalMatomeBtnUi();
+    const q = state.queue[state.currentIdx];
+    if (q && !$('qExplanation').classList.contains('hidden')) renderMainPdfReaders(q);
+  }
+  async function discoverLibrary() {
+    if (uploading) return;
+    cloud = window.MED_QUIZ_ZK?.libraryClient();
+    librarySync.disabled = true;
+    if (!cloud) {
+      libraryStatus.textContent = 'Sign in to sync your PDFs.';
+      return;
+    }
+    try {
+      const ids = await cloud.list();
+      if (!cloud || uploading) return;
+      librarySync.disabled = false;
+      const changed = ids.some(id => !cloudIds.has(id));
+      ids.forEach(id => cloudIds.add(id));
+      if (changed) refreshReader();
+      if (!uploading) libraryStatus.textContent = 'Sync adds missing PDFs. Keep this tab open until it finishes.';
+    } catch {
+      if (!uploading) libraryStatus.textContent = 'Cloud library unavailable. Local PDFs still work.';
+    }
+  }
+  async function syncLibrary() {
+    if (uploading || !cloud) return;
+    uploading = true;
+    librarySync.disabled = true;
+    const client = cloud;
+    try {
+      (await client.list()).forEach(id=>cloudIds.add(id));
+      const pending = Object.keys(localPdfFileMap).filter(id=>!cloudIds.has(id));
+      for (const [index,id] of pending.entries()) {
+        libraryStatus.textContent = 'Syncing ' + (index+1) + ' of ' + pending.length + ' · Keep this tab open';
+        const rec = await loadLocalPdfBlobIdb(id);
+        const bytes = await rec.blob.arrayBuffer();
+        if (!await pdfMatches(id,bytes)) throw Error('PDF edition mismatch.');
+        await client.put(id,bytes);
+        cloudIds.add(id);
+        updateLocalMatomeBtnUi();
+      }
+      libraryStatus.textContent = cloudIds.size ? 'Sync complete. Sign in on another device to read these PDFs.' : 'Link a folder first.';
+      refreshReader();
+    } catch (e) {
+      libraryStatus.textContent = 'Sync paused. ' + e.message + ' Retry to resume.';
+    } finally {
+      uploading = false;
+      librarySync.disabled = !cloud;
+    }
+  }
+  librarySync.onclick = syncLibrary;
+  document.getElementById('libraryClose').onclick = () => libraryModal.close();
+  window.addEventListener('DOMContentLoaded', async () => {
+    await tryRestoreLocalDirHandle().catch(() => {});
+    updateLocalMatomeBtnUi();
+    discoverLibrary();
+  });
+  window.addEventListener('online', discoverLibrary);
+  window.addEventListener('mq:expired', () => {
+    cloud = null;
+    for (const id of cloudIds) delete pdfDocCache[id];
+    cloudIds.clear();
+    refreshReader();
+    discoverLibrary();
+  });
 
   const _lmBtn = document.getElementById('localMatomeBtn');
   const _lmFallback = document.getElementById('localMatomeFallbackInput');
   if (_lmBtn) {
-    _lmBtn.addEventListener('click', async () => {
+    _lmBtn.addEventListener('click', () => {
+      updateLocalMatomeBtnUi();
+      libraryModal.showModal();
+      if (librarySync.disabled && !uploading) discoverLibrary();
+    });
+    document.getElementById('libraryLink').addEventListener('click', async () => {
+      libraryModal.close();
       if (typeof window.showDirectoryPicker === 'function') {
         try {
           const h = await window.showDirectoryPicker({ mode: 'read' });
           localDirHandle = h;
           await saveLocalDirHandleIdb(h);
           const n = await scanLocalDirHandle(h);
-          showToast(n > 0 ? `Linked ${n} PDFs on this device.` : 'No matching PDFs saved. Check the edition and browser storage.');
+          showToast(n > 0 ? `Linked ${n} PDFs. Open My Library to check sync availability.` : 'No matching PDFs saved. Check the edition and browser storage.');
           const curQ = state.queue[state.currentIdx];
           if (curQ && !document.getElementById('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
         } catch (err) {
@@ -1216,7 +1311,7 @@ const MATOME_CLIPS = {};
     async function importMatome(e) {
       const files = Array.from(e.target.files || []);
       let n = 0;
-      showToast('Saving local まとめ.pdf files to browser cache (1-time setup)...');
+      showToast('Adding PDFs to My Library…');
       for (const f of files) {
         if (/\.pdf$/i.test(f.name) && /まとめ/i.test(f.name)) {
           const lid = parseLecIdFromFilename(f.name);
@@ -1229,7 +1324,7 @@ const MATOME_CLIPS = {};
         }
       }
       updateLocalMatomeBtnUi();
-      showToast(n > 0 ? `Linked ${n} PDFs on this device.` : 'No matching PDFs saved. Check the edition and browser storage.');
+      showToast(n > 0 ? `Linked ${n} PDFs. Open My Library to check sync availability.` : 'No matching PDFs saved. Check the edition and browser storage.');
       const curQ = state.queue[state.currentIdx];
       if (curQ && !document.getElementById('qExplanation').classList.contains('hidden')) renderMainPdfReaders(curQ);
       e.target.value = '';
@@ -1239,7 +1334,7 @@ const MATOME_CLIPS = {};
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v76');
+      const res = await fetch('./pdfs/manifest.json?v=v77');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1270,11 +1365,11 @@ const MATOME_CLIPS = {};
   }
 
   async function fetchDomain(domId, background) {
-    const cacheKey = 'med_quiz_dom_v76_' + domId;
+    const cacheKey = 'med_quiz_dom_v77_' + domId;
     let blocks;
     try { blocks = JSON.parse(sessionStorage.getItem(cacheKey)); } catch (_) {}
     if (!blocks) {
-      const res = await fetch('./data/' + domId + '.json?v=v76', {priority:background ? 'low' : 'auto'});
+      const res = await fetch('./data/' + domId + '.json?v=v77', {priority:background ? 'low' : 'auto'});
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       blocks = JSON.parse(text);
@@ -2026,6 +2121,14 @@ const MATOME_CLIPS = {};
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
     const localEntry = localPdfFileMap[lecId];
+    if (!localEntry && cloud && cloudIds.has(lecId)) {
+      const data = await cloud.get(lecId);
+      if (!await pdfMatches(lecId,data)) throw new Error('PDF_VERSION');
+      const doc = await pdfjsLib.getDocument({data, isEvalSupported:false}).promise;
+      if (!cloud || !cloudIds.has(lecId)) { doc.destroy(); throw Error('Session changed'); }
+      pdfDocCache[lecId] = doc;
+      return doc;
+    }
     if (!localEntry) throw new Error('LOCAL_PDF_NOT_LINKED');
     let fObj = null;
     if (localEntry.kind === 'idb') {
@@ -2061,7 +2164,7 @@ const MATOME_CLIPS = {};
     await ensurePdfManifest();
     if (seq !== pdfRenderSeq) return;
     const allRefs = parsePdfRefs(q);
-    const refs = allRefs.filter(r => !!localPdfFileMap[r.lecId]);
+    const refs = allRefs.filter(r => localPdfFileMap[r.lecId] || cloudIds.has(r.lecId));
     wrap.classList.remove('pdf-grid-1', 'pdf-grid-2', 'pdf-grid-odd');
     wrap.classList.toggle('hidden', !refs.length);
     wrap.replaceChildren();
@@ -2090,7 +2193,7 @@ const MATOME_CLIPS = {};
               <button type="button" class="pdf-prev px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)]">‹</button>
               <span class="pdf-page-ind font-mono text-[11px] text-[var(--muted-foreground)] px-1">p. ${firstPage}</span>
               <button type="button" class="pdf-next px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)]">›</button>
-              <span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[10px] font-semibold text-[var(--success)]">Local</span>
+              <span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[10px] font-semibold text-[var(--success)]">${localPdfFileMap[r.lecId] ? 'Local' : 'My Library'}</span>
             </div>
           </div>
           <div class="pdf-reader-body">
@@ -2248,7 +2351,7 @@ const MATOME_CLIPS = {};
         if (seq !== pdfRenderSeq) return;
         if (err.message === 'PDF_VERSION') {
           statusEl.textContent = 'Different PDF edition. Re-link the matching file on this device.';
-        } else statusEl.textContent = 'Unable to display the local PDF. Check the viewer or link the file again.';
+        } else statusEl.textContent = 'Unable to display this PDF. Check My Library and your connection.';
       });
     });
   }
@@ -2993,7 +3096,7 @@ const MATOME_CLIPS = {};
 
   // Keyboard shortcuts
   document.addEventListener('keydown', e => {
-    if (e.defaultPrevented || e.isComposing || e.target.isContentEditable ||
+    if (libraryModal.open || e.defaultPrevented || e.isComposing || e.target.isContentEditable ||
         e.target.closest?.('input,textarea,select,.pdf-zoom')) return;
     if (e.key === 'r' || e.key === 'R') {
       const retry = $('clearAnsBtn');
@@ -3960,7 +4063,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v76`);
+        const res = await fetch(`./rag/${domId}.json?v=v77`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -5183,6 +5286,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v76"></script>
+<script src="./zk-auth.js?v=v77"></script>
 </body>
 </html>

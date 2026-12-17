@@ -111,4 +111,4 @@ with ZipFile(root.parent/'Med-Quiz-Hybrid.zip','w',ZIP_DEFLATED) as out:
     out.writestr('course.js',course)
     quiz=re.sub(r'window\.(DOMAIN|COURSE)_META = .*?;',lambda m:'window.'+m[1]+'_META = '+dump(meta)+';',read('infectious-diseases-quiz.html'))
     out.writestr('infectious-diseases-quiz.html',quiz)
-    out.writestr('README.txt','Educational review only. No medical advice or institutional endorsement. Serve via HTTPS. Local PDFs stay on the current device. No original exam questions are included.')
+    out.writestr('README.txt','Educational review only. No medical advice or institutional endorsement. Serve via HTTPS. PDFs stay on this device unless you choose encrypted library sync. No original exam questions are included.')

@@ -25,6 +25,10 @@ const fs=require('node:fs'), path=require('node:path'), assert=require('node:ass
     await p.locator('#localMatomeFallbackInput').evaluate(el=>el.removeAttribute('webkitdirectory'));
     await p.setInputFiles('#localMatomeFallbackInput',LOCAL_PDF_43);
     await p.waitForFunction(()=>document.querySelector('#localMatomeLbl').textContent.includes('(1)'));
+    await p.click('#localMatomeBtn');
+    assert.match(await p.innerText('#libraryStats'),/1 on this device/);
+    assert(await p.isDisabled('#librarySync'));
+    await p.click('#libraryClose');
     await p.click('#checkBtn');
     const canvas=p.locator('.pdf-reader-card[data-lec="L43"] canvas');
     await canvas.waitFor();
