@@ -342,38 +342,6 @@ async function callGroqFallback(groqKey, bodyObj, effort, mode) {
   throw new Error(lastErr);
 }
 
-// Registered PDF lengths plus 12-byte IV and 16-byte AES-GCM tag.
-// Only these slots can be written, and only under the authenticated account.
-const librarySizes = {"L01": 4886696, "L02": 5006188, "L03": 4071303, "L04": 3827247, "L05": 4551572, "L06": 3226039, "L07": 4861439, "L08": 5215152, "L09": 3901110, "L11": 18943285, "L12": 4712587, "L13": 2389225, "L14": 4369489, "L15": 3018062, "L16": 3871829, "L18": 3968282, "L19": 3826001, "L20": 3122130, "L23": 6414598, "L24": 10297747, "L27": 10659155, "L28": 8278568, "L29": 1913790, "L30": 2110549, "L31": 2162344, "L32": 3342183, "L33": 7531367, "L34": 2826141, "L35": 10016652, "L36": 5346868, "L37": 1533193, "L38": 11351074, "L39": 19634809, "L40": 10349990, "L41": 4031842, "L42": 3708484, "L43": 8038111, "L44": 3885111};
-async function libraryRequest(request, env, origin, path) {
-  const reply = (body,status=200) => jsonResp(body,status,origin,{'Cache-Control':'private, no-store'});
-  if (!env.LIBRARY || !env.DB) return reply({error:'Library sync unavailable'},503);
-  const token = (request.headers.get('Authorization') || '').match(/^Bearer (.+)$/)?.[1];
-  const uid = await verifySessionToken(token,env);
-  if (!uid) return reply({error:'Sign in again'},401);
-  const prefix = 'v1/' + uid + '/';
-  if (path === '/library' && request.method === 'GET') {
-    const result = await env.LIBRARY.list({prefix,limit:100});
-    return reply({ids:result.objects.map(o=>o.key.slice(prefix.length)).filter(id=>Object.hasOwn(librarySizes,id))});
-  }
-  const id = path.match(/^\/library\/(L\d{2})$/)?.[1];
-  if (!id || !librarySizes[id]) return reply({error:'Unknown lecture'},404);
-  const key = prefix + id;
-  if (request.method === 'PUT') {
-    if (!request.body || Number(request.headers.get('Content-Length')) !== librarySizes[id])
-      return reply({error:'Unexpected file size'},413);
-    await env.LIBRARY.put(key, request.body);
-    return reply({ok:true});
-  }
-  if (request.method === 'GET') {
-    const obj = await env.LIBRARY.get(key);
-    if (!obj) return reply({error:'Not found'},404);
-    return new Response(obj.body,{headers:{...corsHeaders(origin),'Content-Type':'application/octet-stream',
-      'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
-  }
-  return reply({error:'Method not allowed'},405);
-}
-
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
@@ -389,15 +357,9 @@ export default {
         keysConfigured: keys.length,
         hasGroqFallback: !!(env.GROQ_API_KEY && env.GROQ_API_KEY.trim()),
         hasZkSync: !!env.DB,
-        hasLibrary: !!env.LIBRARY,
         syncProtocol: 2,
         dailyLimitPerUser: parseInt(env.DAILY_LIMIT || String(DEFAULT_DAILY_LIMIT), 10)
       }, 200, origin);
-    }
-
-    if (url.pathname === '/library' || url.pathname.startsWith('/library/')) {
-      try { return await libraryRequest(request, env, origin, url.pathname); }
-      catch { return jsonResp({error:'Library temporarily unavailable'},503,origin); }
     }
 
     // Free 6-language TTS proxy

@@ -783,10 +783,11 @@
     <button type="button" aria-label="Close library" id="libraryClose">×</button>
   </div>
   <p id="libraryStats"></p>
-  <p>Link a folder to read PDFs. Open My Library to check sync availability. Sync uploads encrypted copies of matching PDFs to your account. Only sync materials you have permission to store.</p>
+  <p>Link a folder to read PDFs locally. Sync PDFs saves encrypted copies to private app storage in your Google Drive. Only sync files you have permission to store.</p>
   <div class="flex flex-wrap gap-2">
     <button id="libraryLink" type="button">Link folder</button>
-    <button id="librarySync" type="button">Sync PDFs</button>
+    <button id="libraryDrive" type="button" disabled>Connect Google Drive</button>
+    <button id="librarySync" type="button" disabled>Sync PDFs</button>
   </div>
   <p id="libraryStatus" role="status"></p>
 </dialog>
@@ -1218,33 +1219,67 @@ const MATOME_CLIPS = {};
     const q = state.queue[state.currentIdx];
     if (q && !$('qExplanation').classList.contains('hidden')) renderMainPdfReaders(q);
   }
-  async function discoverLibrary() {
-    if (uploading) return;
-    cloud = window.MED_QUIZ_ZK?.libraryClient();
-    librarySync.disabled = true;
-    if (!cloud) {
-      libraryStatus.textContent = 'Sign in to sync your PDFs.';
+  const libraryDrive = document.getElementById('libraryDrive');
+  let candidate;
+  async function prepareLibrary() {
+    if (cloud || uploading) return;
+    libraryDrive.disabled = true;
+    candidate = window.MED_QUIZ_ZK?.libraryClient();
+    if (!candidate) {
+      libraryStatus.textContent = 'Sign in to Med-Quiz to sync your PDFs.';
       return;
     }
+    libraryStatus.textContent = 'Loading Google sign-in…';
     try {
-      const ids = await cloud.list();
-      if (!cloud || uploading) return;
-      librarySync.disabled = false;
-      const changed = ids.some(id => !cloudIds.has(id));
-      ids.forEach(id => cloudIds.add(id));
-      if (changed) refreshReader();
-      if (!uploading) libraryStatus.textContent = 'Sync adds missing PDFs. Keep this tab open until it finishes.';
-    } catch {
-      if (!uploading) libraryStatus.textContent = 'Cloud library unavailable. Local PDFs still work.';
+      await candidate.prepare();
+      libraryDrive.disabled = false;
+      libraryStatus.textContent = 'On another device, connect the same Google account to read synced PDFs.';
+    } catch (e) {
+      libraryStatus.textContent = e.message;
     }
   }
+  function disconnectLibrary() {
+    cloud?.disconnect();
+    cloud = null;
+    for (const id of cloudIds) if (!localPdfFileMap[id]) delete pdfDocCache[id];
+    cloudIds.clear();
+    librarySync.disabled = true;
+    libraryDrive.textContent = 'Connect Google Drive';
+    refreshReader();
+    if (libraryModal.open) prepareLibrary();
+  }
+  libraryDrive.onclick = async () => {
+    if (cloud) return disconnectLibrary();
+    const client = candidate;
+    libraryDrive.disabled = true;
+    libraryStatus.textContent = 'Connecting to Google Drive…';
+    try {
+      await client.connect();
+      const ids = await client.list();
+      if (candidate !== client) return client.disconnect();
+      cloud = client;
+      ids.forEach(id=>cloudIds.add(id));
+      librarySync.disabled = false;
+      libraryDrive.textContent = 'Disconnect Drive';
+      libraryStatus.textContent = 'Drive connected. Sync PDFs adds missing files from this device.';
+      refreshReader();
+    } catch (e) {
+      client.disconnect();
+      libraryStatus.textContent = e.message;
+    } finally {
+      libraryDrive.disabled = false;
+    }
+  };
   async function syncLibrary() {
     if (uploading || !cloud) return;
     uploading = true;
+    libraryDrive.disabled = true;
     librarySync.disabled = true;
     const client = cloud;
     try {
-      (await client.list()).forEach(id=>cloudIds.add(id));
+      const ids = await client.list();
+      cloudIds.clear();
+      ids.forEach(id=>cloudIds.add(id));
       const pending = Object.keys(localPdfFileMap).filter(id=>!cloudIds.has(id));
       for (const [index,id] of pending.entries()) {
         libraryStatus.textContent = 'Syncing ' + (index+1) + ' of ' + pending.length + ' · Keep this tab open';
@@ -1255,13 +1290,14 @@ const MATOME_CLIPS = {};
         cloudIds.add(id);
         updateLocalMatomeBtnUi();
       }
-      libraryStatus.textContent = cloudIds.size ? 'Sync complete. Sign in on another device to read these PDFs.' : 'Link a folder first.';
+      libraryStatus.textContent = cloudIds.size ? 'Sync complete. Use the same Med-Quiz and Google accounts on your other device.' : 'Link a folder first.';
       refreshReader();
     } catch (e) {
       libraryStatus.textContent = 'Sync paused. ' + e.message + ' Retry to resume.';
     } finally {
       uploading = false;
       librarySync.disabled = !cloud;
+      libraryDrive.disabled = false;
     }
   }
   librarySync.onclick = syncLibrary;
@@ -1269,16 +1305,9 @@ const MATOME_CLIPS = {};
   window.addEventListener('DOMContentLoaded', async () => {
     await tryRestoreLocalDirHandle().catch(() => {});
     updateLocalMatomeBtnUi();
-    discoverLibrary();
   });
-  window.addEventListener('online', discoverLibrary);
-  window.addEventListener('mq:expired', () => {
-    cloud = null;
-    for (const id of cloudIds) delete pdfDocCache[id];
-    cloudIds.clear();
-    refreshReader();
-    discoverLibrary();
-  });
+  window.addEventListener('mq:expired', disconnectLibrary);
+  window.addEventListener('mq:drive-expired', disconnectLibrary);
 
   const _lmBtn = document.getElementById('localMatomeBtn');
   const _lmFallback = document.getElementById('localMatomeFallbackInput');
@@ -1286,7 +1315,7 @@ const MATOME_CLIPS = {};
     _lmBtn.addEventListener('click', () => {
       updateLocalMatomeBtnUi();
       libraryModal.showModal();
-      if (librarySync.disabled && !uploading) discoverLibrary();
+      prepareLibrary();
     });
     document.getElementById('libraryLink').addEventListener('click', async () => {
       libraryModal.close();
@@ -1334,7 +1363,7 @@ const MATOME_CLIPS = {};
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v77');
+      const res = await fetch('./pdfs/manifest.json?v=v78');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1365,11 +1394,11 @@ const MATOME_CLIPS = {};
   }
 
   async function fetchDomain(domId, background) {
-    const cacheKey = 'med_quiz_dom_v77_' + domId;
+    const cacheKey = 'med_quiz_dom_v78_' + domId;
     let blocks;
     try { blocks = JSON.parse(sessionStorage.getItem(cacheKey)); } catch (_) {}
     if (!blocks) {
-      const res = await fetch('./data/' + domId + '.json?v=v77', {priority:background ? 'low' : 'auto'});
+      const res = await fetch('./data/' + domId + '.json?v=v78', {priority:background ? 'low' : 'auto'});
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       blocks = JSON.parse(text);
@@ -2122,10 +2151,11 @@ const MATOME_CLIPS = {};
     }
     const localEntry = localPdfFileMap[lecId];
     if (!localEntry && cloud && cloudIds.has(lecId)) {
-      const data = await cloud.get(lecId);
+      const client = cloud;
+      const data = await client.get(lecId);
       if (!await pdfMatches(lecId,data)) throw new Error('PDF_VERSION');
       const doc = await pdfjsLib.getDocument({data, isEvalSupported:false}).promise;
-      if (!cloud || !cloudIds.has(lecId)) { doc.destroy(); throw Error('Session changed'); }
+      if (cloud !== client || !cloudIds.has(lecId)) { doc.destroy(); throw Error('Session changed'); }
       pdfDocCache[lecId] = doc;
       return doc;
     }
@@ -4063,7 +4093,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v77`);
+        const res = await fetch(`./rag/${domId}.json?v=v78`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -5286,6 +5316,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v77"></script>
+<script src="./zk-auth.js?v=v78"></script>
 </body>
 </html>

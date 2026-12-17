@@ -9,15 +9,10 @@ const env={OWNER_TOKEN:'local-test',DB:{prepare(sql){
   return {bind:(...a)=>({first:()=>s.get(...a),run:()=>({meta:s.run(...a)})})};
 }}};
 const bucket=new Map();
-env.LIBRARY={
-  list:async({prefix})=>({objects:[...bucket.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key}))}),
-  put:async(k,body)=>bucket.set(k,Buffer.from(await new Response(body).arrayBuffer())),
-  get:async k=>bucket.has(k)?{body:bucket.get(k)}:null
-};
 global.caches={default:{match:async()=>null,put:async()=>{}}};
 const service=require('../cloudflare-worker/worker.js').default;
 const host='https://med-quiz.github.io';
-async function device(browser){
+async function device(browser,configured=true){
  const p=await browser.newPage();
  p.setDefaultTimeout(5000);
  p.on('pageerror',console.error);
@@ -25,18 +20,36 @@ async function device(browser){
    const req=r.request(),u=new URL(req.url());
    if(u.origin===host) {
      const file=u.pathname.slice(1)||'account.html';
+     if(file==='zk-auth.js')return r.fulfill({contentType:'application/javascript',
+       body:fs.readFileSync(file,'utf8').replace(/const DRIVE_CLIENT_ID = .*?;/,"const DRIVE_CLIENT_ID = '"+(configured?"fixture.apps.googleusercontent.com":"")+"';")});
      return fs.existsSync(file)?r.fulfill({path:file}):r.abort();
    }
    if(process.env.PDFJS_DIR && u.hostname==='cdnjs.cloudflare.com' && u.pathname.endsWith('.js')){
      const file=require('node:path').join(process.env.PDFJS_DIR,require('node:path').basename(u.pathname));
      if(fs.existsSync(file))return r.fulfill({path:file});
    }
-   if(u.pathname.startsWith('/library')){
-     const body=req.postDataBuffer();
-     const headers={...req.headers(),origin:host};
-     if(body)headers['content-length']=String(body.length);
-     const res=await service.fetch(new Request(u,{method:req.method(),headers,body}),env,{});
-     return r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())});
+   if(u.href==='https://accounts.google.com/gsi/client')return r.fulfill({contentType:'application/javascript',body:`
+     window.google={accounts:{oauth2:{initTokenClient:opts=>({requestAccessToken(){
+       if(opts.scope!=='https://www.googleapis.com/auth/drive.appdata'||opts.include_granted_scopes!==false)throw Error('Wrong scope');
+       opts.callback({access_token:'drive-only',scope:opts.scope,expires_in:3600});
+     }})}}};`});
+   if(u.hostname==='www.googleapis.com'){
+     assert.equal(req.headers().authorization,'Bearer drive-only');
+     const headers={'access-control-allow-origin':host,'access-control-expose-headers':'Location'};
+     if(req.method()==='POST'){
+       const meta=req.postDataJSON();
+       assert.deepEqual(meta.parents,['appDataFolder']);
+       assert.equal(u.searchParams.get('uploadType'),'resumable');
+       return r.fulfill({headers:{...headers,location:u.origin+'/upload/'+meta.name}});
+     }
+     const id=u.pathname.split('/').pop();
+     if(req.method()==='PUT'){
+       bucket.set(id,req.postDataBuffer());
+       return r.fulfill({headers,json:{id}});
+     }
+     if(u.searchParams.get('alt')==='media')return r.fulfill({headers,body:bucket.get(id)});
+     assert.equal(u.searchParams.get('spaces'),'appDataFolder');
+     return r.fulfill({headers,json:{files:[...bucket.keys()].map(name=>({name,id:name})).concat({name:'foreign-L02',id:'other'})}});
    }
    if(!u.pathname.startsWith('/auth/') && u.pathname!='/sync')return r.abort();
    const res=await service.fetch(new Request(u,{method:req.method(),headers:{...req.headers(),origin:host},body:req.postData()}),env,{});
@@ -76,6 +89,10 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
  try{
   const a=await device(b),c=await device(b);
   assert.equal(await login(a,true),201);assert.equal(await login(c),200);
+  const offline=await device(b,false);
+  assert.equal(await login(offline),200);
+  await assert.rejects(offline.evaluate(()=>MED_QUIZ_ZK.libraryClient().prepare()),/not configured/);
+  await offline.close();
   await update(a,'A');await update(c,'B');
   for(const result of await Promise.all([sync(a),sync(c)]))assert(result.ok,result.error);
   await sync(a);await sync(c);
@@ -105,18 +122,20 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
   a.setDefaultTimeout(20000);
   await a.evaluate(async()=>{
     const bytes=new Uint8Array(1533193-28).fill(77);
-    await MED_QUIZ_ZK.libraryClient().put('L37',bytes);
+    const client=MED_QUIZ_ZK.libraryClient();
+    await client.prepare();await client.connect();
+    await client.put('L37',bytes);
   });
   assert.equal(bucket.size,1);
   assert(![...bucket.values()][0].includes(Buffer.alloc(100,77)));
   const libraryCheck=async p=>p.evaluate(async()=>{
     const client=MED_QUIZ_ZK.libraryClient();
+    await client.prepare();await client.connect();await client.list();
     const file=new Uint8Array(await client.get('L37'));
     return [await client.list(),file.length,file.every(b=>b===77)];
   });
   assert.deepEqual(await libraryCheck(c),[['L37'],1533193-28,true]);
-  const denied=await service.fetch(new Request('https://mq.test/library/L37'),env,{});
-  assert.equal(denied.status,401);
+  assert.equal(await c.evaluate(()=>JSON.stringify(localStorage).includes('drive-only')),false);
   await a.reload();
   await a.evaluate(()=>{
     for(const [id,v] of Object.entries({cpUid:'fixture',cpOldPw:'fixture-one',cpNewPw:'fixture-two',cpNewPw2:'fixture-two'}))document.getElementById(id).value=v;
@@ -165,15 +184,28 @@ const ids=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage.iuhw_id_quiz_pro
     await fresh.setInputFiles('#localMatomeFallbackInput',process.env.LOCAL_PDF_43);
     await fresh.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('1 on this device'));
     await fresh.click('#localMatomeBtn');
+    await fresh.click('#libraryDrive');
     await fresh.click('#librarySync');
     await fresh.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Sync complete'));
     const other=await device(b);
     assert.equal(await login(other,false,'fixture-two'),200);
     await openQuiz(other);
+    await other.click('#localMatomeBtn');
+    await other.click('#libraryDrive');
     await other.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('0 on this device · 2 synced'));
+    await other.click('#libraryClose');
     await other.click('#checkBtn');
     await other.waitForSelector('.pdf-reader-card[data-lec="L43"] canvas');
     assert.match(await other.innerText('.pdf-page-ind'),/1 \/ 4/);
+    await other.click('#localMatomeBtn');
+    await other.click('#libraryDrive');
+    await other.waitForSelector('.pdf-reader-card[data-lec="L43"] canvas',{state:'detached'});
+    assert.equal(bucket.size,2);
+    await other.route('https://www.googleapis.com/**',r=>r.fulfill({status:401,headers:{'access-control-allow-origin':host}}));
+    await other.click('#libraryDrive');
+    await other.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('Reconnect'));
+    assert(await other.isDisabled('#librarySync'));
+    assert(await other.isEnabled('#libraryLink'));
     console.log('My Library upload and PDF rendering on a fresh device passed');
   }
   console.log('Private library, second browser and password rotation passed');

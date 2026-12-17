@@ -473,7 +473,7 @@
     const a = document.createElement('a');
     a.id = 'zkAccountNavBtn';
     a.className = 'zk-nav-btn';
-    a.href = './account.html?v=v77';
+    a.href = './account.html?v=v78';
     target.parentNode.insertBefore(a, target.nextSibling);
     renderNavAccountBtn();
 
@@ -493,19 +493,68 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
+  // Public Google OAuth Web client identifier. Never use a client secret here.
+  const DRIVE_CLIENT_ID = '';
+  const driveScope = 'https://www.googleapis.com/auth/drive.appdata';
+  const googleApi = 'https://www.googleapis.com';
+  let gisReady;
+  function prepareDrive() {
+    if (!DRIVE_CLIENT_ID) throw Error('Drive sync is not configured yet. You can still link a folder.');
+    if (window.google?.accounts?.oauth2) return Promise.resolve();
+    return gisReady ||= new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://accounts.google.com/gsi/client';
+      script.onload=()=>resolve();
+      script.onerror=()=>{
+        gisReady=null;
+        script.remove();
+        reject(Error('Google sign-in unavailable. Reopen My Library to retry.'));
+      };
+      document.head.append(script);
+    });
+  }
   function libraryClient() {
     const token=loadZkSession()?.token;
     if(!token) return null;
     const uid=token.split('.')[0];
-    const check=()=>{ if(!current(token)) throw Error('Account changed. Reopen My Library.'); };
-    async function request(path,body) {
-      check();
-      const res=await fetch(PROXY_BASE+'/library'+path,{
-        method:body?'PUT':'GET', headers:{Authorization:'Bearer '+token},
-        body,cache:'no-store',signal:AbortSignal.timeout(180000)
+    const files=new Map();
+    let bearer, timer, prefix;
+    function disconnect(){
+      clearTimeout(timer);
+      bearer=null;
+      files.clear();
+    }
+    function expire(){
+      disconnect();
+      window.dispatchEvent(new Event('mq:drive-expired'));
+    }
+    function check(){
+      if(!current(token)) throw Error('Account changed. Reopen My Library.');
+      if(!bearer) throw Error('Reconnect Google Drive.');
+    }
+    async function connect(){
+      const result=await new Promise((resolve,reject)=>{
+        const fail=()=>reject(Error('Google sign-in cancelled or blocked. Try again.'));
+        google.accounts.oauth2.initTokenClient({
+          client_id:DRIVE_CLIENT_ID,scope:driveScope,include_granted_scopes:false,
+          callback:r=>r.access_token && r.scope?.split(' ').includes(driveScope) ? resolve(r) : fail(),
+          error_callback:fail
+        }).requestAccessToken({prompt:'select_account'});
       });
+      prefix='medquiz-v1-'+await sha256Hex('drive:'+uid)+'-';
+      if(!current(token)) throw Error('Sign in again.');
+      disconnect();
+      bearer=result.access_token;
+      timer=setTimeout(expire,Math.max(1,Number(result.expires_in)-30)*1000);
+    }
+    async function request(url,options={}) {
       check();
-      if(!res.ok) throw Error(res.status===401?'Sign in again.':'Library sync unavailable ('+res.status+').');
+      if(new URL(url).origin!==googleApi) throw Error('Invalid Drive endpoint.');
+      const res=await fetch(url,{...options,redirect:'error',cache:'no-store',
+        headers:{...options.headers,Authorization:'Bearer '+bearer},signal:AbortSignal.timeout(180000)});
+      check();
+      if(res.status===401) expire();
+      if(!res.ok) throw Error(res.status===401?'Reconnect Google Drive.':'Drive request failed ('+res.status+').');
       return res;
     }
     async function key(create) {
@@ -521,15 +570,46 @@
     }
     const params=(id,iv)=>({name:'AES-GCM',iv,additionalData:te.encode(uid+'/'+id)});
     return {
-      async list(){return (await (await request('')).json()).ids;},
+      prepare:prepareDrive,connect,disconnect,
+      async list(){
+        const params=new URLSearchParams({spaces:'appDataFolder',q:'trashed = false',
+          fields:'nextPageToken,files(id,name)',pageSize:'100'});
+        const found=new Map();
+        do {
+          const page=await (await request(googleApi+'/drive/v3/files?'+params)).json();
+          check();
+          for(const file of page.files || []){
+            const id=file.name.slice(prefix.length);
+            if(file.name.startsWith(prefix) && /^L\d{2}$/.test(id)) found.set(id,file.id);
+          }
+          if(!page.nextPageToken) break;
+          params.set('pageToken',page.nextPageToken);
+        } while(true);
+        files.clear();
+        found.forEach((value,id)=>files.set(id,value));
+        return [...files.keys()];
+      },
       async put(id,bytes){
+        check();
+        if(!/^L\d{2}$/.test(id)) throw Error('Invalid library item.');
+        if(files.has(id)) return;
         const iv=crypto.getRandomValues(new Uint8Array(12));
         const cipher=await crypto.subtle.encrypt(params(id,iv),await key(true),bytes);
-        await request('/'+id,new Blob([iv,cipher],{type:'application/octet-stream'}));
+        const body=new Blob([iv,cipher],{type:'application/octet-stream'});
+        const session=await request(googleApi+'/upload/drive/v3/files?uploadType=resumable&fields=id',{
+          method:'POST',headers:{'Content-Type':'application/json','X-Upload-Content-Type':body.type},
+          body:JSON.stringify({name:prefix+id,parents:['appDataFolder']})
+        });
+        const upload=await request(session.headers.get('Location'),{method:'PUT',body});
+        const file=await upload.json();
+        check();
+        files.set(id,file.id);
       },
       async get(id){
+        check();
+        if(!files.has(id)) throw Error('PDF missing in Drive.');
         const secret=await key(false);
-        const bytes=await (await request('/'+id)).arrayBuffer();
+        const bytes=await (await request(googleApi+'/drive/v3/files/'+encodeURIComponent(files.get(id))+'?alt=media')).arrayBuffer();
         const plain=await crypto.subtle.decrypt(params(id,new Uint8Array(bytes,0,12)),secret,new Uint8Array(bytes,12));
         check();
         return plain;
