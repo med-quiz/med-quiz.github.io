@@ -334,7 +334,9 @@
   .ai-msg-bot li { display: list-item !important; margin: 3px 0 !important; }
 
   /* AMBOSS Question Session Layout (Images 1-3) */
+  #blockList [aria-busy="true"] { cursor:progress; opacity:.65; }
   .amb-q-item {
+    content-visibility:auto; contain-intrinsic-size:auto 17px;
     display: flex; align-items: center; gap: 7px; width: 100%; text-align: left;
     padding: 7px 9px; border-radius: 8px; border: 1px solid transparent;
     background: transparent; color: var(--muted-foreground); font-size: 12px; font-weight: 400; cursor: pointer;
@@ -344,8 +346,11 @@
   .amb-q-item .amb-q-preview { color: var(--muted-foreground); opacity: 0.72; font-weight: 400; }
   .amb-q-item.current { background: var(--content); border-color: var(--border); color: var(--foreground); font-weight: 700; }
   .amb-q-item.current .amb-q-preview { color: var(--foreground); opacity: 1; font-weight: 700; }
-  .amb-q-hammers { display: inline-flex; align-items: center; gap: 1px; flex-shrink: 0; }
-  .amb-q-hammers svg { width: 10px; height: 10px; display: block; }
+  .amb-q-hammers {
+    flex:0 0 55px; height:11px; opacity:.78;
+    background:linear-gradient(to right,var(--muted-foreground) var(--level),var(--border) var(--level));
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.7 3.3a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4l-2.3 2.3a1 1 0 0 1-1.4 0l-1-1-8.7 8.7a1.5 1.5 0 0 1-2.1 0l-.5-.5a1.5 1.5 0 0 1 0-2.1l8.7-8.7-1-1a1 1 0 0 1 0-1.4l2.3-2.3Z'/%3E%3C/svg%3E") left center / 11px 11px repeat-x;
+  }
   .amb-q-dot { width: 16px; height: 16px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; }
   .amb-action-bar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
@@ -476,7 +481,6 @@
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-<svg style="display:none" aria-hidden="true"><symbol id="ambHmr" viewBox="0 0 24 24" fill="currentColor"><path d="M14.7 3.3a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4l-2.3 2.3a1 1 0 0 1-1.4 0l-1-1-8.7 8.7a1.5 1.5 0 0 1-2.1 0l-.5-.5a1.5 1.5 0 0 1 0-2.1l8.7-8.7-1-1a1 1 0 0 1 0-1.4l2.3-2.3Z"/></symbol></svg>
 
 <div id="app" class="min-h-screen lg:h-screen flex flex-col">
   <!-- TOP HEADER -->
@@ -1235,7 +1239,7 @@ const MATOME_CLIPS = {};
   async function ensurePdfManifest() {
     if (pdfManifest) return pdfManifest;
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v75');
+      const res = await fetch('./pdfs/manifest.json?v=v76');
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     if (!pdfManifest) pdfManifest = {};
@@ -1245,33 +1249,55 @@ const MATOME_CLIPS = {};
     await ensurePdfManifest();
   }
 
-  async function loadDomain(domId) {
-    if (!domId || LOADED_DOMAINS[domId]) return;
-    if (typeof window.__DATA_MODE !== 'string' || window.__DATA_MODE !== 'split') {
-      LOADED_DOMAINS[domId] = true;
-      return;
+  const domainLoads = new Map();
+  async function loadDomain(domId, background = false) {
+    if (!domId || LOADED_DOMAINS[domId]) return true;
+    if (window.__DATA_MODE !== 'split') return true;
+    if (!domainLoads.has(domId)) {
+      const task = fetchDomain(domId, background).finally(() => domainLoads.delete(domId));
+      domainLoads.set(domId, task);
     }
-    const cacheKey = `med_quiz_dom_v75_${domId}`;
     try {
-      const cached = sessionStorage.getItem(cacheKey);
-      if (cached) {
-        registerBlocks(JSON.parse(cached));
-        LOADED_DOMAINS[domId] = true;
-        return;
+      await domainLoads.get(domId);
+      return true;
+    } catch (err) {
+      if (!background) {
+        console.error('Failed to load domain', domId, err);
+        showToast('Failed to load block data: ' + domId);
       }
-    } catch (_) {}
-    try {
-      const res = await fetch(`./data/${domId}.json?v=v75`);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const rawTxt = await res.text();
-      const blocksArr = JSON.parse(rawTxt);
-      registerBlocks(blocksArr);
-      LOADED_DOMAINS[domId] = true;
-      try { sessionStorage.setItem(cacheKey, rawTxt); } catch (_) {}
-    } catch (e) {
-      console.error('Failed to load domain', domId, e);
-      showToast('⚠️ Failed to load block data: ' + domId);
+      return false;
     }
+  }
+
+  async function fetchDomain(domId, background) {
+    const cacheKey = 'med_quiz_dom_v76_' + domId;
+    let blocks;
+    try { blocks = JSON.parse(sessionStorage.getItem(cacheKey)); } catch (_) {}
+    if (!blocks) {
+      const res = await fetch('./data/' + domId + '.json?v=v76', {priority:background ? 'low' : 'auto'});
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      blocks = JSON.parse(text);
+      if (!background) {
+        try { sessionStorage.setItem(cacheKey, text); } catch (_) {}
+      }
+    }
+    registerBlocks(blocks);
+    LOADED_DOMAINS[domId] = true;
+  }
+
+  function warmBlocks() {
+    if (navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType)) return;
+    const pending = DOMAINS.filter(d => !LOADED_DOMAINS[d.id]);
+    function next() {
+      const domain = pending.shift();
+      if (!domain) return;
+      const run = () => loadDomain(domain.id, true).then(next);
+      if (window.requestIdleCallback) requestIdleCallback(run, {timeout:500});
+      else setTimeout(run, 32);
+    }
+    next();
+    next();
   }
 
   async function loadDomainsForQIds(qIds) {
@@ -1798,8 +1824,12 @@ const MATOME_CLIPS = {};
       btn.addEventListener('click', async () => {
         const request = ++blockRequest;
         closeMobileSidebar();
-        await loadDomain(dom.id);
-        if (request !== blockRequest) return;
+        if (!LOADED_DOMAINS[dom.id]) {
+          btn.setAttribute('aria-busy','true');
+          const ok = await loadDomain(dom.id);
+          btn.removeAttribute('aria-busy');
+          if (!ok || request !== blockRequest) return;
+        }
         stopMockTimer();
         rememberBlockQuestion();
         state.activeMode = 'domain';
@@ -2430,7 +2460,6 @@ const MATOME_CLIPS = {};
 
     _palKey = sig;
     _palPrevIdx = state.currentIdx;
-    const hUse = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ambHmr"/></svg>';
     const rows = new Array(state.queue.length);
     for (let i = 0; i < state.queue.length; i++) {
       const q = state.queue[i];
@@ -2447,15 +2476,8 @@ const MATOME_CLIPS = {};
       }
       const rawPreview = String(q.prompt || '').replace(/\s+/g, ' ').trim();
 
-      let hamHtml = '';
-      if (typeof getQuestionHammers === 'function') {
-        const h = getQuestionHammers(q);
-        let icons = '';
-        for (let k = 1; k <= 5; k++) {
-          icons += `<span style="color:${k <= h ? 'var(--muted-foreground)' : 'var(--border)'}; opacity:${k <= h ? '0.78' : '0.4'};">${hUse}</span>`;
-        }
-        hamHtml = `<span class="amb-q-hammers" title="Difficulty: ${h}/5 hammers">${icons}</span>`;
-      }
+      const h = getQuestionHammers(q);
+      const hamHtml = '<span class="amb-q-hammers" style="--level:'+ (h * 20) +'%" title="Difficulty: '+ h +'/5 hammers"></span>';
       rows[i] = `<button type="button" class="amb-q-item${isCur ? ' current' : ''}" data-q-idx="${i}"><span class="amb-q-dot" style="${dotStyle}">${dotChar}</span><span class="font-mono text-[11px] shrink-0 w-5">${i + 1}</span><span class="amb-q-preview truncate flex-1 text-[11.5px]">${escapeHtml(rawPreview)}</span>${state.flags[q.id] ? '<span title="Flagged" aria-label="Flagged" style="color:var(--warning)">⚑</span>' : ''}${hamHtml}</button>`;
     }
     pal.innerHTML = rows.join('');
@@ -3938,7 +3960,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v75`);
+        const res = await fetch(`./rag/${domId}.json?v=v76`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -5146,7 +5168,7 @@ STRICT RULES:
     });
   }
 
-  // Initial fast boot: start PDF manifest in background (non-blocking!) & load ONLY active session/domain!
+  // Paint the requested questions before warming other blocks.
   (async function bootFast() {
     ensureClipLabels(); // non-blocking background fetch
     const routed = await applyHashRoute();
@@ -5157,9 +5179,10 @@ STRICT RULES:
       renderAll();
       syncUrlHash(false);
     }
+    requestAnimationFrame(warmBlocks);
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v75"></script>
+<script src="./zk-auth.js?v=v76"></script>
 </body>
 </html>
