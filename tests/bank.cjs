@@ -61,6 +61,12 @@ for (const [domain, count] of Object.entries(course.domains)) {
   for (const block of blocks) for (const q of selectCourse(block)) {
     assert(!active.has(q.id) && !q.outsideScope, q.id);
     active.add(q.id);
+    const visible = [q.prompt, ...q.options, q.explanation, q.coreTakeaway, ...q.optionDetails.map(d => d.why)];
+    for (const text of visible) {
+      assert.doesNotMatch(text, /\b(?:slides?\s*[★#]?\s*\d+|lectures?|mnemonics?|red.boxed|highlighted|self.assessment|the slide places|V-T-A-L-D-T|IUHW|quiz|memorize|Fig\. \d+|Table \d+)\b|まとめ/i, q.id);
+    }
+    if (['L36-P02','L36-P12','L36-P13'].includes(q.id)) assert.equal(domain,'bacterial');
+    if (['L18-Q17','L32-Q28'].includes(q.id)) assert.equal(domain,'stewardship');
     assert.doesNotMatch(q.prompt, /\b(?:lecture|mnemonic)\b/i);
     if (q.id === 'L43-Q01') {
       assert.equal(domain,'bacterial');

@@ -101,7 +101,7 @@ const courseAdditions = {
         "why": "Plasmodium illustrates multiple fission."
       },
       {
-        "why": "The lecture pairs Toxoplasma with internal budding."
+        "why": "Endodyogeny is a form of internal budding seen in Toxoplasma."
       },
       {
         "why": "The table pairs Trypanosoma with binary fission."
@@ -322,11 +322,11 @@ const courseAdditions = {
     "answer": [
       2
     ],
-    "explanation": "These three viruses are important in occupational exposure assessment. Management depends on the exposure and individual immunity.",
-    "coreTakeaway": "These three viruses are important in occupational exposure assessment. Management depends on the exposure and individual immunity.",
+    "explanation": "Hepatitis B, hepatitis C and HIV are the major bloodborne viral infections considered after an occupational blood exposure.",
+    "coreTakeaway": "Hepatitis B, hepatitis C and HIV are the major bloodborne viral infections considered after an occupational blood exposure.",
     "optionDetails": [
       {
-        "why": "The lecture groups these infections separately from bloodborne exposures."
+        "why": "These infections are typically associated with respiratory exposure."
       },
       {
         "why": "These are respiratory viruses."
@@ -512,8 +512,8 @@ const courseAdditions = {
     "answer": [
       0
     ],
-    "explanation": "Contact precautions address interactions with the patient and the surrounding environment. The lecture also emphasizes appropriate placement and dedicated equipment.",
-    "coreTakeaway": "Contact precautions address interactions with the patient and the surrounding environment. The lecture also emphasizes appropriate placement and dedicated equipment.",
+    "explanation": "Contact precautions use a gown and gloves to reduce transfer of infectious material between the patient, healthcare personnel and the environment.",
+    "coreTakeaway": "Contact precautions use a gown and gloves to reduce transfer of infectious material between the patient, healthcare personnel and the environment.",
     "optionDetails": [
       {
         "why": "Gown and gloves reduce contamination during contact."

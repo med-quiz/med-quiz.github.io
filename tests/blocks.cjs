@@ -59,7 +59,7 @@ const fs=require('node:fs'), assert=require('node:assert/strict');
   await p.waitForFunction(()=>quizState().queue.length===818,null,{timeout:5000});
   await p.evaluate(()=>{
     const q=quizState().queue[quizState().currentIdx];
-    localStorage.setItem('iuhw_tr_full_v9_'+q.id+'_vi',JSON.stringify({prompt:q.prompt,options:q.options,
+    localStorage.setItem('iuhw_tr_full_v10_'+q.id+'_vi',JSON.stringify({prompt:q.prompt,options:q.options,
       explanation:'Example',optionWhy:q.options.map((_,i)=>q.answer.includes(i)?'Correct \u2014 Yes':'Incorrect \u2014 No')}));
     document.querySelector('#checkBtn').click();
   });

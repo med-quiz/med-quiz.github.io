@@ -495,7 +495,7 @@
   }
 </style>
 <script src="./question-ids.js?v=85"></script>
-<script src="./course.js?v=80"></script>
+<script src="./course.js?v=86"></script>
 <script src="./quiz-markdown.js?v=63"></script>
 <style>
 .ai-msg-bot,.ai-bubble-bot { min-width:0; overflow-wrap:anywhere; white-space:normal; }
@@ -1597,7 +1597,7 @@ const MATOME_CLIPS = {};
   let manifestRequest;
   async function fetchManifest(){
     try {
-      const res = await fetch('./pdfs/manifest.json?v=v85',{signal:AbortSignal.timeout(8000)});
+      const res = await fetch('./pdfs/manifest.json?v=v86',{signal:AbortSignal.timeout(8000)});
       if (res.ok) pdfManifest = await res.json();
     } catch (e) {}
     return pdfManifest || {};
@@ -1638,11 +1638,11 @@ const MATOME_CLIPS = {};
   }
 
   async function fetchDomain(domId, background) {
-    const cacheKey = 'med_quiz_dom_v85_' + domId;
+    const cacheKey = 'med_quiz_dom_v86_' + domId;
     let blocks;
     try { blocks = JSON.parse(sessionStorage.getItem(cacheKey)); } catch (_) {}
     if (!blocks) {
-      const res = await fetch('./data/' + domId + '.json?v=v85', {priority:background ? 'low' : 'auto'});
+      const res = await fetch('./data/' + domId + '.json?v=v86', {priority:background ? 'low' : 'auto'});
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       blocks = JSON.parse(text);
@@ -4285,7 +4285,7 @@ const MATOME_CLIPS = {};
   // Expose active translated prompt so renderPromptWithHighlights NEVER resets back to English!
   window.__getActiveTranslatedPrompt = function (qId) {
     if (qLang === 'en') return null;
-    const cacheKey = `iuhw_tr_full_v9_${qId}_${qLang}`;
+    const cacheKey = `iuhw_tr_full_v10_${qId}_${qLang}`;
     let tr = trMemCache[cacheKey];
     if (!tr) {
       try { const s = localStorage.getItem(cacheKey); if (s) { tr = JSON.parse(s); trMemCache[cacheKey] = tr; } } catch(e) {}
@@ -4321,7 +4321,7 @@ const MATOME_CLIPS = {};
 
   const inflightTr = {};
   async function getUnifiedTranslation(q, langCode) {
-    const cacheKey = `iuhw_tr_full_v9_${q.id}_${langCode}`;
+    const cacheKey = `iuhw_tr_full_v10_${q.id}_${langCode}`;
     let tr = trMemCache[cacheKey];
     if (tr) return tr;
     try { const s = localStorage.getItem(cacheKey); if (s) { tr = JSON.parse(s); trMemCache[cacheKey] = tr; return tr; } } catch(e) {}
@@ -4364,7 +4364,7 @@ const MATOME_CLIPS = {};
       return;
     }
     const targetLang = qLang;
-    const cacheKey = `iuhw_tr_full_v9_${q.id}_${targetLang}`;
+    const cacheKey = `iuhw_tr_full_v10_${q.id}_${targetLang}`;
     if (!trMemCache[cacheKey]) {
       $('qPrompt').innerHTML = `<span class="text-[var(--muted-foreground)] italic">Translating question to ${escapeHtml(getLangName(targetLang))}...</span>`;
     }
@@ -4494,7 +4494,7 @@ const MATOME_CLIPS = {};
       if (!domId) return [];
       if (ragDomainCache[domId]) return ragDomainCache[domId];
       try {
-        const res = await fetch(`./rag/${domId}.json?v=v85`);
+        const res = await fetch(`./rag/${domId}.json?v=v86`);
         if (!res.ok) return [];
         const data = await res.json();
         ragDomainCache[domId] = Array.isArray(data) ? data : [];
@@ -5155,14 +5155,14 @@ const MATOME_CLIPS = {};
     const rec = q ? answersForView()[q.id] : null;
     const letters = ['A','B','C','D','E','F'];
     const optDetailsText = (q && Array.isArray(q.optionDetails))
-      ? q.optionDetails.map((d, i) => `${letters[i]} (${q.answer.includes(i) ? 'CORRECT' : 'WRONG'}): ${d.why || ''}${d.ref ? ` [Ref: ${d.ref}]` : ''}`).join('\n')
+      ? q.optionDetails.map((d, i) => `${letters[i]} (${q.answer.includes(i) ? 'CORRECT' : 'WRONG'}): ${d.why || ''}`).join('\n')
       : '';
     // Include active cached v3 translation terms (if any) so AI Tutor uses 100% consistent terminology with the quiz!
     let termAnchor = '';
     if (q) {
       const targetTrLang = chatLang !== 'auto' ? chatLang : (expLang !== 'en' ? expLang : qLang);
       if (targetTrLang && targetTrLang !== 'en') {
-        const ck = `iuhw_tr_full_v9_${q.id}_${targetTrLang}`;
+        const ck = `iuhw_tr_full_v10_${q.id}_${targetTrLang}`;
         let cachedTr = trMemCache[ck];
         if (!cachedTr) { try { const s = localStorage.getItem(ck); if (s) cachedTr = JSON.parse(s); } catch(e) {} }
         if (cachedTr) {
@@ -5248,7 +5248,7 @@ const MATOME_CLIPS = {};
 
     const normAsk = txt.toLowerCase().replace(/\s+/g, ' ').slice(0, 90);
     const sharedTutorCacheKey = (q && chatHistory.length === 0)
-      ? `tutor_v3_${q.id}_${quickKey || normAsk}_${aiEffort}_${chatLang === 'auto' ? uiLang : chatLang}_${ragWebOn ? 'w1' : 'w0'}`
+      ? `tutor_v4_${q.id}_${quickKey || normAsk}_${aiEffort}_${chatLang === 'auto' ? uiLang : chatLang}_${ragWebOn ? 'w1' : 'w0'}`
       : '';
 
     try {
@@ -5719,6 +5719,6 @@ STRICT RULES:
   })();
 })();
 </script>
-<script src="./zk-auth.js?v=v85"></script>
+<script src="./zk-auth.js?v=v86"></script>
 </body>
 </html>
