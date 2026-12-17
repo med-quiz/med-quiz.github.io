@@ -592,7 +592,7 @@
   @media (max-width: 560px) { .theme-lbl { display: none; } main { padding-top: 24px; } }
 </style>
 <script src="./question-ids.js?v=73"></script>
-<script src="./course.js?v=73"></script>
+<script src="./course.js?v=80"></script>
 <script src="./quiz-markdown.js?v=63"></script>
 <style>
 .ai-msg-bot,.ai-bubble-bot { min-width:0; overflow-wrap:anywhere; white-space:normal; }
@@ -1101,7 +1101,7 @@ const AI_LABELS_KEY = 'iuhw_ai_labels_v1';
 const GLOW_KEY = 'med_quiz_glow_v1';
 const OWNER_KEY = 'iuhw_owner_token';
 const API_KEY = 'iuhw_gemini_api_key';
-const QUIZ_VER = 'v79';
+const QUIZ_VER = 'v80';
 
 const HUB_I18N = {
   en: {
@@ -2687,12 +2687,12 @@ const SB_BLOCKS = [
       { id:'parasitic', name:'Parasitic Infections', blocks:['L07','L08','L24'] },
       { id:'viral', name:'Viral Infections', blocks:['L11','L14','L30','L31','L35','L41','L43','L44'] },
       { id:'fungal', name:'Fungal Infections', blocks:['L34','L39'] },
-      { id:'syndrome', name:'Organ-System Clinical Syndromes', blocks:['L09','L12','L19','L20','L23','L28','L33','L38','L40'] },
+      { id:'syndrome', name:'Mixed Infections', blocks:['L09','L12','L19','L20','L23','L28','L33','L38','L40'] },
       { id:'stewardship', name:'Antimicrobials, Vaccines & HAI', blocks:['L17','L18','L21','L27','L29','L32','L42'] }
     ];
     document.getElementById('anDomMount').innerHTML = DOM_META.map(dm => {
-      const bSet = new Set(dm.blocks);
-      const dRecs = rangedRecs.filter(r => bSet.has(questionBlock(r.qid)));
+
+      const dRecs = rangedRecs.filter(r => studyDomain(r.qid, DOM_META) === dm.id);
       const dc = dRecs.filter(r => r.correct && !r.usedHint).length;
       const dh = dRecs.filter(r => r.correct && r.usedHint).length;
       const dw = dRecs.filter(r => !r.correct).length;
@@ -2757,7 +2757,8 @@ const SB_BLOCKS = [
     const ans = currentAnswers(saved.answers), flg = currentFlags(saved.flags);
     return sbAllBankCache.filter(q => {
       if (document.getElementById("slidesOnly").checked && !q.slideRef) return false;
-      if (!sbSelectedBlocks.has(q._blockId)) return false;
+      const group = SB_DOMAIN_GROUPS.find(d => d.id === studyDomain(q.id, SB_DOMAIN_GROUPS));
+      if (!group?.blocks.some(id => sbSelectedBlocks.has(id))) return false;
       if (!sbHammers.has(calcHammers(q))) return false;
       const r = ans[q.id];
       if (sbStatus === 'unanswered' && r && r.checked) return false;
@@ -2787,7 +2788,7 @@ const SB_BLOCKS = [
     { id:'parasitic', title:'03 Parasitic Infections', blocks:['L07','L08','L24'] },
     { id:'viral', title:'04 Viral Infections', blocks:['L11','L14','L30','L31','L35','L41','L43','L44'] },
     { id:'fungal', title:'05 Fungal Infections', blocks:['L34','L39'] },
-    { id:'syndrome', title:'06 Organ-System Clinical Syndromes', blocks:['L09','L12','L19','L20','L23','L28','L33','L38','L40'] },
+    { id:'syndrome', title:'06 Mixed Infections', blocks:['L09','L12','L19','L20','L23','L28','L33','L38','L40'] },
     { id:'stewardship', title:'07 Antimicrobials, Vaccines, Travel & HAI', blocks:['L17','L18','L21','L27','L29','L32','L42'] }
   ];
   const sbCollapsedDomains = new Set(['bacterial','parasitic','viral','fungal','syndrome','stewardship']);
@@ -2834,15 +2835,15 @@ const SB_BLOCKS = [
   function renderBlocksTreeInto(listEl) {
     if (!listEl) return;
     const countsByBlk = {};
-    if (sbAllBankCache) sbAllBankCache.forEach(q => { countsByBlk[q._blockId] = (countsByBlk[q._blockId] || 0) + 1; });
+    if (sbAllBankCache) sbAllBankCache.forEach(q => { const subject = studyDomain(q.id, SB_DOMAIN_GROUPS); countsByBlk[subject] = (countsByBlk[subject] || 0) + 1; });
 
     listEl.innerHTML = SB_DOMAIN_GROUPS.map(dom => {
       const domSelCnt = dom.blocks.filter(id => sbSelectedBlocks.has(id)).length;
       const domChecked = domSelCnt > 0;
-      const domTotalQs = dom.blocks.reduce((s, id) => s + (countsByBlk[id] || 0), 0);
+      const domTotalQs = countsByBlk[dom.id] || 0;
 
       return `
-        <label class="sb-chk-row" style="padding:7px 9px;">
+        <label class="sb-chk-row" title="${dom.title}" style="padding:7px 9px;">
           <span style="display:inline-flex; align-items:center; gap:8px; min-width:0;">
             <input type="checkbox" data-sb-dom-chk="${dom.id}" ${domChecked ? 'checked' : ''} style="accent-color:var(--accent-teal); cursor:pointer;" />
             <span style="font-size:0.78rem; font-weight:600; color:var(--fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(dom.title)}</span>
@@ -2997,6 +2998,6 @@ const SB_BLOCKS = [
   renderSessionsAndDonut();
 })();
 </script>
-<script src="./zk-auth.js?v=v79"></script>
+<script src="./zk-auth.js?v=v80"></script>
 </body>
 </html>

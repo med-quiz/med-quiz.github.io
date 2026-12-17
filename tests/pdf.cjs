@@ -24,7 +24,8 @@ const fs=require('node:fs'), path=require('node:path'), assert=require('node:ass
     assert.match(await p.innerText('body'),/Typhimurium/);
     await p.locator('#localMatomeFallbackInput').evaluate(el=>el.removeAttribute('webkitdirectory'));
     await p.setInputFiles('#localMatomeFallbackInput',LOCAL_PDF_43);
-    await p.waitForFunction(()=>document.querySelector('#localMatomeLbl').textContent.includes('(1)'));
+    await p.waitForFunction(()=>document.querySelector('#libraryStats').textContent.includes('1 on this device'));
+    assert.equal(await p.textContent('#localMatomeLbl'),'My Library');
     await p.click('#localMatomeBtn');
     assert.match(await p.innerText('#libraryStats'),/1 on this device/);
     assert(await p.isDisabled('#librarySync'));
@@ -58,9 +59,12 @@ const fs=require('node:fs'), path=require('node:path'), assert=require('node:ass
         await p.click('.pdf-zoom-out');
         assert.equal(await p.inputValue('.pdf-zoom-value'),'75');
         await p.waitForFunction(()=>{const c=document.querySelector('.pdf-canvas');return Math.abs(c.clientWidth-c.parentElement.clientWidth*.75)<1});
+        const size = () => canvas.evaluate(c=>[c.parentElement.offsetWidth,c.parentElement.offsetHeight]);
+        const beforeZoom = await size();
         await p.fill('.pdf-zoom-value','137.5');
         await p.press('.pdf-zoom-value','Enter');
         await p.waitForFunction(()=>{const c=document.querySelector('.pdf-canvas');return Math.abs(c.clientWidth-c.parentElement.clientWidth*1.375)<2});
+        assert.deepEqual(await size(),beforeZoom);
         const sizes=await canvas.evaluate(async c=>{
           const wheel=(dy,ctrlKey=true)=>c.dispatchEvent(new WheelEvent('wheel',{deltaY:dy,ctrlKey,bubbles:true,cancelable:true,clientX:200,clientY:300}));
           const before=c.clientWidth, normal=wheel(10,false);

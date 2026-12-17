@@ -117,3 +117,7 @@ for (const [id,block] of Object.entries({
   'L19-Q14':'L18','L12-Q25':'L18','L27-Q13':'L08','L09-Q20':'L07',
   'L09-Q07':'L09','L39-P01':'L03','L16-S01':'L01','L40-P21':'L28'
 })) assert.equal(getBlock(id),block,id);
+
+assert.doesNotMatch(bank.get('L09-P01').prompt,/Case [12]|ETEC|Shigella/i);
+assert.doesNotMatch(bank.get('L12-Q20').prompt,/cured|lupus|no syphilis history/i);
+assert.doesNotMatch(bank.get('L12-Q17').options.join(' '),/painful|painless/i);

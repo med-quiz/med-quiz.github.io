@@ -621,3 +621,29 @@ function courseQuestions(block) {
 function sessionQuestionIds(ids) {
   return currentIds(ids).filter(id => !withdrawnIds.has(id));
 }
+
+// Group practice by the tested subject while retaining the lecture for PDF and tutor lookup.
+const studySubjects = new Map();
+[
+  'L09-Q06 L09-Q12 L09-Q14 L09-Q17 L09-P01 L09-P03',
+  'L38-P20 L38-P22 L38-P21 L38-P01 L38-P02 L38-P03 L38-P04 L38-P05 L38-P06 L38-P07 L38-P08 L38-P09 L38-P10 L38-P11 L38-P12 L38-P13 L38-P16 L38-P17 L38-P18',
+  'L40-P20 L40-P21 L40-P19 L40-P22 L40-P01 L40-P02 L40-P03 L40-P04 L40-P06 L40-P07 L40-P08 L40-P09 L40-P10 L40-P11 L40-P12 L40-P13 L40-P14 L40-P15 L40-P16 L40-P17 L40-P18 L40-P24',
+  'L05-Q18 L05-Q08',
+  'L12-Q01 L12-Q02 L12-Q03 L12-Q04 L12-Q05 L12-Q06 L12-Q13 L12-Q14 L12-Q15 L12-Q17 L12-Q19 L12-Q20 L12-Q21 L12-Q22 L12-Q23',
+  'L19-Q01 L19-Q08 L19-Q16 L19-Q17 L19-Q18 L19-P01 L19-P05 L19-P06',
+  'L20-Q03 L20-Q05 L20-Q06 L20-Q07 L20-Q08 L20-Q13 L20-Q16 L20-Q17 L20-Q18',
+  'L23-Q09 L23-Q10 L23-Q11 L23-Q12 L23-Q13 L23-Q14 L23-Q16 L23-Q17 L23-Q18 L23-P02 L23-P03 L23-Q05 L23-Q06',
+  'L17-Q19',
+  'L28-Q01 L28-Q02 L28-Q03 L28-Q05 L28-Q08 L28-Q09 L28-Q10 L28-Q11 L28-Q13 L28-Q14 L28-Q15 L28-Q16 L28-P01 L28-P02 L28-P03 L28-P04 L28-P05 L28-P06 L28-S01',
+  'L33-Q06 L33-Q07 L33-Q08 L33-Q09 L33-Q10 L33-Q12 L33-Q13 L33-Q14 L33-Q15 L33-Q16 L33-Q17 L33-Q18 L33-S01',
+].join(' ').split(' ').forEach(id => studySubjects.set(id, 'bacterial'));
+'L19-Q12 L20-Q09 L20-Q11 L20-Q12 L23-S01 L38-P14 L38-P15'.split(' ').forEach(id => studySubjects.set(id, 'overview'));
+'L12-Q16'.split(' ').forEach(id => studySubjects.set(id, 'parasitic'));
+'L09-Q07 L09-Q08 L12-Q09 L12-Q18 L12-Q24 L12-S01'.split(' ').forEach(id => studySubjects.set(id, 'viral'));
+'L09-Q11 L09-Q13 L09-S01'.split(' ').forEach(id => studySubjects.set(id, 'overview'));
+'L12-Q08 L12-Q26'.split(' ').forEach(id => studySubjects.set(id, 'stewardship'));
+'L03-Q08 L03-Q09'.split(' ').forEach(id => studySubjects.set(id, 'viral'));
+'L01-Q11 L01-Q12 L03-Q11 L03-P05 L09-Q10 L43-Q04 L39-P01 L14-Q02 L30-Q22 L08-Q14 L34-Q02'.split(' ').forEach(id => studySubjects.set(id, 'syndrome'));
+function studyDomain(id, groups) {
+  return studySubjects.get(id) || groups.find(g => g.blocks.includes(questionBlock(id)))?.id;
+}

@@ -66,7 +66,9 @@ const fs=require('node:fs'), path=require('node:path'),assert=require('node:asse
   await p.goto('https://mq.test/infectious-diseases-quiz.html#session/moved');
   await p.waitForSelector('.opt-btn');
   assert.match(await p.innerText('#activeTitle'),/Viral Infections/);
-  assert.match(await p.innerText('#qPrompt'),/zoster/i);
+  const moved = JSON.parse(fs.readFileSync('data/viral.json','utf8')).flatMap(b=>b.questions).find(q=>q.id==='L17-Q05');
+  assert.equal((await p.innerText('#qPrompt')).trim(),moved.prompt);
+  assert.doesNotMatch(moved.prompt,/zoster|shingles/i);
   await p.setViewportSize({width:1440,height:900});
   p.setDefaultTimeout(6000);
   const block=async id=>{
