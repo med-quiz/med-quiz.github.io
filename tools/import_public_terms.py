@@ -10,7 +10,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args):
         return None
 
-def upload(token):
+def upload(token, *, existing_ids=frozenset()):
     if len(token)<32:
         raise ValueError('RAG_INGEST_TOKEN must contain at least 32 characters')
     data=json.loads((Path(__file__).resolve().parents[1]/'rag/foundations.json').read_text('utf8'))
@@ -18,6 +18,8 @@ def upload(token):
     for x in data:
         if not re.fullmatch(r'AP-m[0-9]+-[0-9]+',x['b']):
             raise ValueError('Unexpected source')
+        if x['b'] in existing_ids:
+            continue
         rows.append(dict(src_type='public',src_id=x['b'],page=1,
             title='OpenStax Anatomy and Physiology 2e | '+x['section'][:150],
             body='OpenStax Anatomy and Physiology 2e (CC BY 4.0, glossary entry, not a page citation) — '+x['t']))
